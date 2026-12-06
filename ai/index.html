@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Распознавание проекта дома (ИИ) → расчёт газобетона</title>
+<meta name="description" content="Загрузите план этажей и фасады — ИИ (Claude) распознает размеры дома, этажность, окна и двери по фасадам. Вы проверяете и передаёте данные в расчёт объёмов газобетона." />
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--page,#f5f6f8);color:var(--ink,#1b1f26);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+a{color:var(--acc-ink,#1e293b)}
+h1{margin:0 0 6px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.015em}
+h2{margin:0 0 4px;font-size:20px;line-height:1.3}
+h3{margin:16px 0 8px;font-size:16px}
+.lead{margin:0 0 16px;color:var(--ink-2,#3b424d)}
+.crumbs{font-size:14px;margin:0 0 8px}
+.card{background:var(--surface,#fff);border:1px solid var(--line,#e1e5ea);border-radius:12px;padding:20px;margin:0 0 16px;box-shadow:var(--shadow)}
+.step{display:inline-block;min-width:28px;height:28px;border-radius:999px;background:var(--acc,#334155);color:#fff;text-align:center;font-weight:700;line-height:28px;margin-right:8px;font-size:15px}
+.hint{font-size:14px;color:var(--muted,#565e6b)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--acc,#334155);background:var(--acc,#334155);color:#fff;font:600 15px/1.2 inherit;font-family:inherit;cursor:pointer;text-decoration:none}
+.btn:hover{background:var(--acc-hover,#1e293b)}
+.btn.q{background:var(--surface,#fff);color:var(--acc-ink,#1e293b);border-color:var(--acc-line,#c4ccd8)}
+.btn.q:hover{background:var(--acc-soft,#eef1f5)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--focus,#2f6fed);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=password],input[type=number],select,textarea{font:inherit;font-size:16px;border:1px solid var(--line-strong,#8a93a1);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink,#1b1f26);min-height:44px}
+textarea{width:100%;min-height:120px;font-family:ui-monospace,Consolas,monospace;font-size:14px}
+textarea.notes{font-family:inherit;font-size:16px;min-height:72px}
+label.blk{display:block;font-weight:600;margin:12px 0 4px}
+.drop{border:2px dashed var(--acc-line,#c4ccd8);border-radius:12px;padding:20px;text-align:center;background:var(--surface-soft,#f7f8fa)}
+.drop.over{background:var(--acc-soft,#eef1f5)}
+.thumbs{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.thumb{width:132px;border:1px solid var(--line,#e1e5ea);border-radius:8px;overflow:hidden;background:#fff;font-size:12px;position:relative}
+.thumb img{display:block;width:100%;height:96px;object-fit:contain;background:#fafafa}
+.thumb .pdf{height:96px;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--muted)}
+.thumb .nm{padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thumb button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:16px;line-height:1}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line,#e1e5ea);margin:12px 0 16px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:600;border:0;background:none;padding:10px 14px;min-height:44px;border-bottom:3px solid transparent;cursor:pointer;color:var(--ink-2)}
+.tabs button[aria-selected=true]{border-bottom-color:var(--acc,#334155);color:var(--ink)}
+ol.howto{margin:0 0 12px;padding-left:22px}
+ol.howto li{margin:4px 0}
+.warn{border-left:4px solid var(--warn-solid,#b45309);background:#fff8eb;padding:10px 14px;border-radius:8px;margin:12px 0;font-size:15px}
+.err{border-left:4px solid var(--err-solid,#b91c1c);background:#fdf0f0;padding:10px 14px;border-radius:8px;margin:12px 0}
+.ok{border-left:4px solid var(--ok-solid,#1f7a45);background:#eef8f1;padding:10px 14px;border-radius:8px;margin:12px 0}
+.status{margin-top:12px;font-size:15px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--acc-line);border-top-color:var(--acc);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+/* проверка */
+.params{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.prm{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface-soft,#f7f8fa)}
+.prm .t{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;align-items:center}
+.prm input,.prm select{width:100%;margin-top:4px}
+.prm .note{font-size:13px;color:var(--muted);margin-top:4px}
+.cf{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.cf.high{background:#e3f4e8;color:#14532d}
+.cf.medium{background:#fff1d6;color:#7c3d06}
+.cf.low{background:#fde2e2;color:#7f1d1d}
+.cf.user{background:#e0ebff;color:#1e3a8a}
+.cf.none{background:#eceef1;color:#3b424d}
+.prm.low{border-color:#f0b4b4}
+.prm.medium{border-color:#f3d08d}
+.drw{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.drw figure{margin:0;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+.drw figcaption{font-size:14px;font-weight:600;margin:0 0 4px}
+.drw svg{width:100%;height:auto;display:block}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin:8px 0 0}
+.legend i{display:inline-block;width:18px;height:8px;margin-right:4px;vertical-align:middle;border:1px solid #333}
+.op-head,.op{display:grid;grid-template-columns:34px 1fr 1.35fr .75fr .8fr .8fr .6fr 1.1fr 44px;gap:6px;align-items:center}
+.op-head{font-size:13px;color:var(--muted);font-weight:600;padding:0 6px 4px}
+.op{border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;background:#fff}
+.op.low{background:#fff7f7;border-color:#f0b4b4}
+.op.medium{background:#fffcf3;border-color:#f3d08d}
+.op input,.op select{width:100%;min-width:0;padding:6px 8px}
+.op .no{font-weight:700;text-align:center;color:var(--muted)}
+.op .del{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:18px}
+.op .lb{display:none}
+.op .lbl{grid-column:2 / -2;font-size:13px;color:var(--muted)}
+.sumline{display:flex;flex-wrap:wrap;gap:8px 20px;margin:10px 0;font-size:15px}
+.sumline b{font-size:18px}
+.checks li{margin:4px 0}
+.confirm{display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:12px 0}
+.confirm input{width:24px;height:24px;margin-top:2px;flex:none}
+details.adv{margin-top:12px}
+details.adv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.kv{font-size:14px}
+.hidden{display:none!important}
+@media (max-width:760px){
+  h1{font-size:23px}
+  .card{padding:14px}
+  .op-head{display:none}
+  .op{grid-template-columns:1fr 1fr 1fr;gap:6px 8px;padding:8px 10px}
+  .op .no{grid-column:1 / 3;text-align:left}
+  .op .lb{display:block;font-size:13px;line-height:1.2;color:var(--muted);margin-bottom:2px}
+  .op select,.op input{padding:6px 4px}
+  .op .del{justify-self:end;grid-column:3 / 4;grid-row:1}
+  .op .lbl{grid-column:1 / -1}
+  .op .cfw{grid-column:span 2}
+  .hint,.prm .t,.prm .note{font-size:14px}
+}
+@media print{.noprint,.tabs,#stepIn,#stepRec{display:none!important}}
+</style>
+<!-- wc-theme:start -->
+<style id="wc-theme">
+/* ===== Оформление сайта: темы А (нейтральная, по умолчанию) и Г (газобетон). Расчёт не затрагивается. ===== */
+:root{
+  --page:#f5f6f8; --surface:#fff; --surface-soft:#f7f8fa; --surface-sunk:#eef1f4;
+  --line:#e1e5ea; --line-strong:#8a93a1; --ink:#1b1f26; --ink-2:#3b424d; --muted:#565e6b;
+  --acc:#334155; --acc-hover:#1e293b; --acc-soft:#eef1f5; --acc-line:#c4ccd8; --acc-ink:#1e293b;
+  --focus:#2f6fed; --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --ok-solid:#1f7a45; --warn-solid:#b45309; --err-solid:#b91c1c;
+}
+/* тема «Газобетон»: тёплый серый фон, оливковый акцент */
+html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surface-sunk:#efede5;--acc:#55622a;--acc-hover:#434e1f;--acc-soft:#f0f2e4;--acc-line:#cdd3ad;--acc-ink:#3b4519;--focus:#2f6fed;}
+
+.theme-switch{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.2 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--muted)}
+.theme-switch .ts-seg{display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.theme-switch button{font:inherit;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer}
+.theme-switch button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.theme-switch button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.theme-bar{display:flex;justify-content:flex-end;margin:0 0 8px}
+@media (max-width:760px){.theme-switch button{min-height:44px;padding:0 14px;font-size:15px}}
+@media print{.theme-switch,.theme-bar{display:none!important}}
+
+/* ---- кровля: стиль страницы уже на токенах темы ---- */
+
+</style>
+<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="g")document.documentElement.setAttribute("data-theme","g");}catch(e){}})();
+</script>
+<!-- wc-theme:end -->
+</head>
+<body>
+<div class="wrap">
+  <p class="crumbs noprint"><a href="../">← Все калькуляторы</a></p>
+  <h1>Распознавание проекта дома</h1>
+  <p class="lead">Загрузите план этажей и фасады (картинки или PDF) или эскиз. ИИ (Claude) распознает размеры дома, этажность, окна и двери по фасадам. Вы проверяете и правите данные, затем передаёте их в расчёт объёмов газобетона.</p>
+
+  <!-- 1. Чертежи -->
+  <section class="card" id="stepIn">
+    <h2><span class="step">1</span>Чертежи</h2>
+    <p class="hint">Планы всех этажей и фасады. Чем чётче размеры на плане, тем точнее результат. Файлы остаются в вашем браузере, сайт их не сохраняет.</p>
+    <div class="drop" id="drop">
+      <p style="margin:0 0 10px">Перетащите файлы сюда или</p>
+      <label class="btn" for="files">Выбрать файлы</label>
+      <input id="files" type="file" accept="image/png,image/jpeg,image/webp,image/gif,application/pdf" multiple class="hidden" />
+      <p class="hint" style="margin:10px 0 0">JPG, PNG, WebP или PDF</p>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <label class="blk" for="notes">Что известно о доме (необязательно)</label>
+    <textarea id="notes" class="notes" placeholder="Например: площадь 166 м², 2 этажа, высота потолков 3 м, газобетон, вальмовая кровля, гараж"></textarea>
+  </section>
+
+  <!-- 2. Распознавание -->
+  <section class="card" id="stepRec">
+    <h2><span class="step">2</span>Распознавание</h2>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabManual" aria-selected="true" aria-controls="paneManual">Через Claude (без ключа)</button>
+      <button type="button" role="tab" id="tabKey" aria-selected="false" aria-controls="paneKey">Свой ключ API</button>
+    </div>
+
+    <div id="paneManual" role="tabpanel">
+      <ol class="howto">
+        <li>Нажмите «Скопировать задание для Claude».</li>
+        <li>Откройте <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a>, прикрепите те же чертежи и вставьте задание.</li>
+        <li>Скопируйте ответ Claude (текст в фигурных скобках) и вставьте его ниже.</li>
+      </ol>
+      <div class="row">
+        <button type="button" class="btn" id="copyPrompt">Скопировать задание для Claude</button>
+        <button type="button" class="btn q" id="showPrompt">Показать задание</button>
+      </div>
+      <textarea id="promptBox" class="hidden" readonly aria-label="Задание для Claude" style="margin-top:10px;min-height:220px"></textarea>
+      <label class="blk" for="pasteBox">Ответ Claude</label>
+      <textarea id="pasteBox" placeholder='{ "format": "wall-calculators/ai-project", ... }'></textarea>
+      <div class="row" style="margin-top:8px">
+        <button type="button" class="btn" id="pasteGo">Показать результат</button>
+        <button type="button" class="btn q" id="exampleGo">Открыть пример</button>
+      </div>
+      <div class="status" id="pasteStatus" role="status"></div>
+    </div>
+
+    <div id="paneKey" role="tabpanel" class="hidden">
+      <div class="warn"><b>Про ключ.</b> Ключ хранится только в этом браузере и отправляется только в Anthropic (api.anthropic.com) вместе с чертежами. Расход оплачивается с вашего счёта Anthropic. Ключ в браузере могут прочитать расширения и вредоносные программы на компьютере, поэтому заведите отдельный ключ с лимитом расходов, не вводите его на чужом компьютере и удалите ключ после работы.</div>
+      <label class="blk" for="apiKey">Ключ Anthropic API</label>
+      <div class="row">
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." style="flex:1;min-width:220px" />
+        <button type="button" class="btn q" id="keyForget">Удалить ключ</button>
+      </div>
+      <label class="row" style="margin-top:8px;gap:8px"><input type="checkbox" id="keyRemember" style="width:22px;height:22px" /> Запомнить ключ в этом браузере</label>
+      <label class="blk" for="model">Модель</label>
+      <select id="model">
+        <option value="claude-opus-5-5">Claude Opus 5.5 — точнее (рекомендуется)</option>
+        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 — быстрее и дешевле</option>
+      </select>
+      <div class="row" style="margin-top:12px">
+        <button type="button" class="btn" id="runApi">Распознать</button>
+        <button type="button" class="btn q hidden" id="stopApi">Остановить</button>
+      </div>
+      <p class="hint">Обычно 1–3 минуты. Получить ключ: <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+      <div class="status" id="apiStatus" role="status"></div>
+    </div>
+  </section>
+
+  <!-- 3. Проверка -->
+  <section class="card hidden" id="stepCheck">
+    <h2><span class="step">3</span>Проверка</h2>
+    <p class="hint">Всё распознанное можно исправить. Метки: <span class="cf high">точно</span> — размер подписан на чертеже, <span class="cf medium">проверить</span> — оценено по масштабу, <span class="cf low">ненадёжно</span> — догадка, <span class="cf user">исправлено</span> — вы поправили.</p>
+    <div id="checksBox"></div>
+    <h3>Основные параметры</h3>
+    <div class="params" id="params"></div>
+    <h3>Схема</h3>
+    <p class="hint" style="margin-top:0">Фасад А — главный (вход), Б — справа от него, В — задний, Г — слева. Положение проёмов на схеме примерное, если на чертеже оно не определено.</p>
+    <div class="drw" id="drawings"></div>
+    <div class="legend"><span><i style="background:#cfe3ff"></i>окно</span><span><i style="background:#ffd9a8"></i>дверь, ворота</span><span><i style="background:#e6e6e6"></i>проём без заполнения</span></div>
+    <h3>Окна и двери</h3>
+    <div class="sumline" id="opSum"></div>
+    <div class="op-head"><span>№</span><span>Тип</span><span>Где</span><span>Этаж</span><span>Ширина, м</span><span>Высота, м</span><span>Кол-во</span><span>Уверенность</span><span></span></div>
+    <div id="opList"></div>
+    <div class="row"><button type="button" class="btn q" id="opAdd">+ Добавить проём</button></div>
+  </section>
+
+  <!-- 4. Передача -->
+  <section class="card hidden" id="stepOut">
+    <h2><span class="step">4</span>В расчёт газобетона</h2>
+    <label class="confirm"><input type="checkbox" id="confirmed" /> <span>Я проверил размеры, этажи и проёмы. Данные соответствуют проекту.</span></label>
+    <p class="hint" id="confirmHint">Передача откроется после подтверждения. Распознавание ИИ ошибается, особенно в высотах проёмов и внутренних стенах.</p>
+    <div class="row">
+      <button type="button" class="btn" id="toGb" disabled>Открыть в расчёте газобетона →</button>
+      <button type="button" class="btn q" id="dlGb" disabled>Скачать файл для газобетона</button>
+    </div>
+    <p class="hint">Текущие данные на странице газобетона будут заменены. Марку блока, город и цены выберите там.</p>
+    <details class="adv">
+      <summary>Распознанные данные (JSON)</summary>
+      <div class="row" style="margin:6px 0"><button type="button" class="btn q" id="dlAi">Скачать распознанное</button></div>
+      <textarea id="aiJson" readonly aria-label="Распознанные данные" style="min-height:200px"></textarea>
+    </details>
+  </section>
+
+  <p class="hint">Результат распознавания — черновик для расчёта материалов, а не проектная документация. Чертежи не сохраняются на сайте: у сайта нет сервера. В режиме «Свой ключ API» файлы уходят из браузера напрямую в Anthropic.</p>
+</div>
+
+<script>
+(function () {
+"use strict";
+var FORMAT = "wall-calculators/ai-project", VERSION = 1;
+var HANDOFF_KEY = "wc-ai-to-gazobeton", KEY_STORE = "wc-ai-key", RES_STORE = "wc-ai-result";
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+var fmt = function (x, d) { if (x == null || x === "" || !isFinite(+x)) return "—"; return (+x).toLocaleString("ru-RU", { maximumFractionDigits: d == null ? 2 : d }); };
+var numv = function (v) { if (v == null || v === "") return null; var x = +String(v).replace(",", "."); return isFinite(x) ? x : null; };
+
+/* ---------- схема ответа ИИ (structured outputs) ---------- */
+var CONF = { type: "string", enum: ["high", "medium", "low"] };
+var NUMV = { type: "object", additionalProperties: false, required: ["value", "confidence", "note"],
+  properties: { value: { anyOf: [{ type: "number" }, { type: "null" }] }, confidence: CONF, note: { type: "string" } } };
+var STRV = { type: "object", additionalProperties: false, required: ["value", "confidence", "note"],
+  properties: { value: { anyOf: [{ type: "string" }, { type: "null" }] }, confidence: CONF, note: { type: "string" } } };
+var BOOLV = { anyOf: [{ type: "boolean" }, { type: "null" }] };
+var SCHEMA = {
+  type: "object", additionalProperties: false,
+  required: ["format", "version", "house", "extras", "openings", "internalWalls", "sources", "checks"],
+  properties: {
+    format: { type: "string", enum: [FORMAT] },
+    version: { type: "integer", enum: [1] },
+    house: { type: "object", additionalProperties: false,
+      required: ["length", "width", "floors", "floorHeight", "ceilingHeight", "totalArea", "wallThicknessMm", "wallMaterial", "roofType", "foundation"],
+      properties: {
+        length: { $ref: "#/$defs/num" }, width: { $ref: "#/$defs/num" }, floors: { $ref: "#/$defs/num" },
+        floorHeight: { $ref: "#/$defs/num" }, ceilingHeight: { $ref: "#/$defs/num" }, totalArea: { $ref: "#/$defs/num" },
+        wallThicknessMm: { $ref: "#/$defs/num" }, wallMaterial: { $ref: "#/$defs/str" }, roofType: { $ref: "#/$defs/str" }, foundation: { $ref: "#/$defs/str" } } },
+    extras: { type: "object", additionalProperties: false, required: ["garage", "terrace", "balcony", "mansard"],
+      properties: { garage: BOOLV, terrace: BOOLV, balcony: BOOLV, mansard: BOOLV } },
+    openings: { type: "array", items: { type: "object", additionalProperties: false,
+      required: ["type", "facade", "floor", "width", "height", "count", "offset", "label", "confidence"],
+      properties: {
+        type: { type: "string", enum: ["window", "door", "gate", "opening"] },
+        facade: { type: "string", enum: ["A", "B", "C", "D", "internal", "partition"] },
+        floor: { type: "integer" }, width: { type: "number" }, height: { type: "number" }, count: { type: "integer" },
+        offset: { anyOf: [{ type: "number" }, { type: "null" }] }, label: { type: "string" }, confidence: CONF } } },
+    internalWalls: { type: "object", additionalProperties: false, required: ["loadBearing", "partitions"],
+      properties: { loadBearing: { $ref: "#/$defs/num" }, partitions: { $ref: "#/$defs/num" } } },
+    sources: { type: "array", items: { type: "object", additionalProperties: false, required: ["file", "kind", "floor", "facade"],
+      properties: { file: { type: "string" }, kind: { type: "string", enum: ["plan", "facade", "section", "sketch", "other"] },
+        floor: { anyOf: [{ type: "integer" }, { type: "null" }] }, facade: { anyOf: [{ type: "string", enum: ["A", "B", "C", "D"] }, { type: "null" }] } } } },
+    checks: { type: "array", items: { type: "string" } }
+  },
+  $defs: { num: NUMV, str: STRV }
+};
+
+var RULES = [
+  "Ты распознаёшь чертежи частного дома для расчёта кладки стен. Тебе дают планы этажей, фасады, разрезы или эскиз.",
+  "Задача: определить габариты дома, этажность, высоты, окна и двери по фасадам и этажам, длину внутренних стен.",
+  "",
+  "Правила:",
+  "1. Размеры в метрах (толщина стены — в мм). Числа, а не строки.",
+  "2. length — размер по фасадам А и В (главный и задний), width — по фасадам Б и Г. Габариты по наружной грани стен, без крылец, террас, веранд и балконов.",
+  "3. Фасады: А — главный (где вход; если входов несколько — где главный вход или ворота гаража), Б — справа от А, если стоять лицом к фасаду А, В — задний, Г — слева от А.",
+  "4. Проёмы: каждое окно, дверь, ворота гаража. facade = A, B, C или D для наружных стен; internal — дверь во внутренней несущей (толстой) стене; partition — дверь в тонкой перегородке. floor — номер этажа (1, 2, 3). Одинаковые проёмы на одном фасаде и этаже объединяй через count. offset — расстояние, м, от левого угла фасада (если смотреть на фасад снаружи) до левого края проёма; если count > 1 или положение не ясно — null. label — короткое пояснение (например «кухня», «гараж»).",
+  "5. Ширину проёма бери с плана (по размерам или по масштабу от габарита), высоту — с фасада или разреза (масштаб — по высоте этажа). Если источники расходятся, предпочти план для ширины и укажи расхождение в checks.",
+  "6. floorHeight — высота кладки одного этажа (от пола до перекрытия). Если известна только высота потолков, используй её и напиши об этом в note.",
+  "7. internalWalls.loadBearing — суммарная длина внутренних несущих стен всех этажей, м; partitions — суммарная длина перегородок всех этажей, м. Это оценка — обычно confidence low или medium.",
+  "8. confidence: high — размер подписан на чертеже или дан в тексте; medium — измерен по масштабу; low — догадка. Не выдумывай: если величину нельзя определить, value = null и объясни в note.",
+  "9. sources — что изображено на каждом файле (по порядку файлов). checks — короткий список на русском: что человеку проверить (уступы фасада, расхождения плана и фасада, неуверенные проёмы, допущения).",
+  "10. Тексты (note, label, checks) — на русском, коротко.",
+  "11. Ответ — только JSON по схеме: format = \"" + FORMAT + "\", version = 1."
+].join("\n");
+
+function manualPrompt() {
+  var notes = $("notes").value.trim();
+  return RULES + "\n\n" + (notes ? "Известно о доме со слов заказчика:\n" + notes + "\n\n" : "") +
+    "Прикреплённые файлы — чертежи этого дома. Ответь ОДНИМ блоком JSON без пояснений вокруг, строго по этой JSON-схеме:\n" +
+    JSON.stringify(SCHEMA);
+}
+
+/* ---------- файлы ---------- */
+var files = [];
+function addFiles(list) {
+  Array.prototype.forEach.call(list, function (f) {
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(f.type) && f.type !== "application/pdf") { setStatus("pasteStatus", "err", "Файл «" + f.name + "» не картинка и не PDF — пропущен."); return; }
+    files.push({ file: f, url: f.type === "application/pdf" ? null : URL.createObjectURL(f) });
+  });
+  drawThumbs();
+}
+function drawThumbs() {
+  $("thumbs").innerHTML = files.map(function (x, i) {
+    return '<div class="thumb">' + (x.url ? '<img alt="" src="' + x.url + '">' : '<div class="pdf">PDF</div>') +
+      '<div class="nm" title="' + esc(x.file.name) + '">' + (i + 1) + ". " + esc(x.file.name) + '</div><button type="button" data-rm="' + i + '" aria-label="Убрать файл ' + esc(x.file.name) + '">×</button></div>';
+  }).join("");
+}
+$("files").addEventListener("change", function (e) { addFiles(e.target.files); e.target.value = ""; });
+$("thumbs").addEventListener("click", function (e) { var b = e.target.closest("[data-rm]"); if (!b) return; var i = +b.getAttribute("data-rm"); if (files[i].url) URL.revokeObjectURL(files[i].url); files.splice(i, 1); drawThumbs(); });
+var drop = $("drop");
+["dragenter", "dragover"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); }); });
+["dragleave", "drop"].forEach(function (t) { drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); }); });
+drop.addEventListener("drop", function (e) { if (e.dataTransfer && e.dataTransfer.files) addFiles(e.dataTransfer.files); });
+
+/* ---------- вкладки ---------- */
+function tab(which) {
+  $("tabManual").setAttribute("aria-selected", String(which === "m")); $("tabKey").setAttribute("aria-selected", String(which === "k"));
+  $("paneManual").classList.toggle("hidden", which !== "m"); $("paneKey").classList.toggle("hidden", which !== "k");
+}
+$("tabManual").addEventListener("click", function () { tab("m"); });
+$("tabKey").addEventListener("click", function () { tab("k"); });
+
+function setStatus(id, cls, html) { var el = $(id); el.className = "status" + (cls ? " " + cls : ""); el.innerHTML = html; }
+
+/* ---------- ручной режим ---------- */
+$("showPrompt").addEventListener("click", function () { var b = $("promptBox"); b.value = manualPrompt(); b.classList.toggle("hidden"); });
+$("copyPrompt").addEventListener("click", function () {
+  var t = manualPrompt(); $("promptBox").value = t;
+  var done = function () { setStatus("pasteStatus", "ok", "Задание скопировано. Вставьте его в Claude вместе с чертежами."); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(done, function () { $("promptBox").classList.remove("hidden"); $("promptBox").select(); setStatus("pasteStatus", "", "Скопируйте задание из поля выше (Ctrl+C)."); });
+  else { $("promptBox").classList.remove("hidden"); $("promptBox").select(); }
+});
+function extractJson(txt) {
+  txt = String(txt || "").trim();
+  var m = txt.match(/```(?:json)?\s*([\s\S]*?)```/); if (m) txt = m[1].trim();
+  var a = txt.indexOf("{"), b = txt.lastIndexOf("}");
+  if (a < 0 || b < a) throw new Error("в тексте нет объекта в фигурных скобках");
+  return JSON.parse(txt.slice(a, b + 1));
+}
+$("pasteGo").addEventListener("click", function () {
+  try { var d = extractJson($("pasteBox").value); var n = load(d); setStatus("pasteStatus", "ok", "Готово: распознано проёмов — " + n + ". Проверьте данные ниже."); goCheck(); }
+  catch (e) { setStatus("pasteStatus", "err", "Не получилось прочитать ответ: " + esc(e.message) + ". Скопируйте ответ Claude целиком."); }
+});
+$("exampleGo").addEventListener("click", function () { load(JSON.parse(JSON.stringify(EXAMPLE))); setStatus("pasteStatus", "ok", "Открыт пример: двухэтажный дом 9,54 × 10,86 м с гаражом."); goCheck(); });
+function goCheck() { $("stepCheck").scrollIntoView({ behavior: "smooth", block: "start" }); }
+
+/* ---------- режим «свой ключ» ---------- */
+(function () { try { var k = localStorage.getItem(KEY_STORE); if (k) { $("apiKey").value = k; $("keyRemember").checked = true; } } catch (e) {} })();
+$("keyRemember").addEventListener("change", function () { try { if (this.checked && $("apiKey").value.trim()) localStorage.setItem(KEY_STORE, $("apiKey").value.trim()); else localStorage.removeItem(KEY_STORE); } catch (e) {} });
+$("apiKey").addEventListener("change", function () { try { if ($("keyRemember").checked) localStorage.setItem(KEY_STORE, this.value.trim()); } catch (e) {} });
+$("keyForget").addEventListener("click", function () { $("apiKey").value = ""; $("keyRemember").checked = false; try { localStorage.removeItem(KEY_STORE); } catch (e) {} setStatus("apiStatus", "ok", "Ключ удалён из поля и из памяти браузера."); });
+
+function readAsDataURL(blob) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result)); }; r.onerror = rej; r.readAsDataURL(blob); }); }
+// картинка → JPEG не больше 2000 px по длинной стороне (меньше трафик и расход, размеры на чертеже читаются)
+function prepImage(f) {
+  return new Promise(function (res, rej) {
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function () {
+      var k = Math.min(1, 2000 / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.9).split(",")[1]);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); rej(new Error("не открывается картинка " + f.name)); };
+    img.src = url;
+  });
+}
+var ctrl = null;
+$("stopApi").addEventListener("click", function () { if (ctrl) ctrl.abort(); });
+$("runApi").addEventListener("click", async function () {
+  var key = $("apiKey").value.trim();
+  if (!key) { setStatus("apiStatus", "err", "Введите ключ Anthropic API."); return; }
+  if (!files.length) { setStatus("apiStatus", "err", "Добавьте чертежи в шаге 1."); $("stepIn").scrollIntoView({ behavior: "smooth" }); return; }
+  try { if ($("keyRemember").checked) localStorage.setItem(KEY_STORE, key); } catch (e) {}
+  var btn = $("runApi"); btn.disabled = true; $("stopApi").classList.remove("hidden");
+  setStatus("apiStatus", "", '<span class="spin"></span>Готовлю файлы…');
+  try {
+    var content = [], total = 0;
+    for (var i = 0; i < files.length; i++) {
+      var f = files[i].file;
+      content.push({ type: "text", text: "Файл " + (i + 1) + ": " + f.name });
+      if (f.type === "application/pdf") {
+        if (f.size > 20 * 1024 * 1024) throw new Error("PDF «" + f.name + "» больше 20 МБ — сохраните нужные листы картинками");
+        var b64 = (await readAsDataURL(f)).split(",")[1]; total += b64.length;
+        content.push({ type: "document", source: { type: "base64", media_type: "application/pdf", data: b64 } });
+      } else {
+        var im = await prepImage(f); total += im.length;
+        content.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: im } });
+      }
+    }
+    if (total > 28 * 1024 * 1024) throw new Error("файлы слишком большие для одного запроса (больше 28 МБ)");
+    var notes = $("notes").value.trim();
+    content.push({ type: "text", text: (notes ? "Известно о доме со слов заказчика:\n" + notes + "\n\n" : "") + "Распознай чертежи по правилам и верни JSON." });
+    var body = {
+      model: $("model").value, max_tokens: 32000,
+      system: RULES,
+      output_config: { effort: "high", format: { type: "json_schema", schema: SCHEMA } },
+      fallbacks: "default",
+      messages: [{ role: "user", content: content }]
+    };
+    setStatus("apiStatus", "", '<span class="spin"></span>Claude читает чертежи… Обычно 1–3 минуты, не закрывайте страницу.');
+    ctrl = new AbortController();
+    var r = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST", signal: ctrl.signal,
+      headers: { "content-type": "application/json", "x-api-key": key, "anthropic-version": "2026-10-21",
+        "anthropic-beta": "server-side-fallback-2026-07-01", "anthropic-dangerous-direct-browser-access": "true" },
+      body: JSON.stringify(body)
+    });
+    var j = null; try { j = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(apiError(r.status, j));
+    if (j.stop_reason === "refusal") throw new Error("Claude отказался обрабатывать запрос" + (j.stop_details && j.stop_details.explanation ? ": " + j.stop_details.explanation : "") + ". Попробуйте режим «Через Claude».");
+    if (j.stop_reason === "max_tokens") throw new Error("ответ не поместился в лимит. Уберите лишние файлы или разбейте проект на части.");
+    var txt = (j.content || []).filter(function (b) { return b.type === "text"; }).map(function (b) { return b.text; }).join("");
+    var d = extractJson(txt), n = load(d);
+    var u = j.usage || {};
+    setStatus("apiStatus", "ok", "Готово: распознано проёмов — " + n + ". Модель " + esc(j.model || body.model) + (u.input_tokens ? ", токенов: " + fmt(u.input_tokens, 0) + " на входе, " + fmt(u.output_tokens, 0) + " на выходе" : "") + ". Проверьте данные ниже.");
+    goCheck();
+  } catch (e) {
+    var msg = e.name === "AbortError" ? "Остановлено." : (e instanceof TypeError ? "Нет связи с api.anthropic.com (сеть, блокировщик или прокси). Можно воспользоваться режимом «Через Claude»." : "Ошибка: " + esc(e.message));
+    setStatus("apiStatus", "err", msg);
+  } finally { btn.disabled = false; $("stopApi").classList.add("hidden"); ctrl = null; }
+});
+function apiError(status, j) {
+  var m = j && j.error && j.error.message ? j.error.message : "";
+  if (status === 401) return "ключ не подходит (401). Проверьте, что скопирован целиком.";
+  if (status === 403) return "у ключа нет доступа (403). " + m;
+  if (status === 429) return "превышен лимит запросов или расходов (429). Подождите или проверьте лимиты в консоли Anthropic.";
+  if (status === 413) return "файлы слишком большие (413).";
+  if (status === 529 || status === 503) return "сервис Anthropic перегружен (" + status + "). Попробуйте через минуту.";
+  return "ответ " + status + (m ? ": " + m : "");
+}
+
+/* ---------- данные и проверка ---------- */
+var D = null; // текущий распознанный проект
+var CF_TXT = { high: "точно", medium: "проверить", low: "ненадёжно", user: "исправлено", none: "нет данных" };
+var cfTag = function (c) { c = CF_TXT[c] ? c : "none"; return '<span class="cf ' + c + '">' + CF_TXT[c] + "</span>"; };
+function nv(o) { if (o && typeof o === "object" && "value" in o) return { value: o.value, confidence: o.confidence || "medium", note: o.note || "" }; if (o == null) return { value: null, confidence: "low", note: "" }; return { value: o, confidence: "medium", note: "" }; }
+
+function normalize(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("нужен объект с полями house и openings");
+  if (!d.house && !d.openings) throw new Error("нет полей house и openings — похоже, это не ответ на наше задание");
+  var H = d.house || {}, out = { format: FORMAT, version: VERSION, house: {}, extras: {}, openings: [], internalWalls: {}, sources: [], checks: [] };
+  ["length", "width", "floors", "floorHeight", "ceilingHeight", "totalArea", "wallThicknessMm"].forEach(function (k) { var v = nv(H[k]); v.value = numv(v.value); out.house[k] = v; });
+  ["wallMaterial", "roofType", "foundation"].forEach(function (k) { var v = nv(H[k]); out.house[k] = v; });
+  var E = d.extras || {}; ["garage", "terrace", "balcony", "mansard"].forEach(function (k) { out.extras[k] = E[k] == null ? null : !!E[k]; });
+  (Array.isArray(d.openings) ? d.openings : []).forEach(function (o) {
+    if (!o || typeof o !== "object") return;
+    var t = ["window", "door", "gate", "opening"].indexOf(o.type) >= 0 ? o.type : "window";
+    var fa = ["A", "B", "C", "D", "internal", "partition"].indexOf(o.facade) >= 0 ? o.facade : "A";
+    out.openings.push({ type: t, facade: fa, floor: Math.max(1, Math.round(numv(o.floor) || 1)), width: numv(o.width), height: numv(o.height),
+      count: Math.max(1, Math.round(numv(o.count) || 1)), offset: numv(o.offset), label: String(o.label || ""), confidence: CF_TXT[o.confidence] ? o.confidence : "medium" });
+  });
+  var I = d.internalWalls || {}; ["loadBearing", "partitions"].forEach(function (k) { var v = nv(I[k]); v.value = numv(v.value); out.internalWalls[k] = v; });
+  out.sources = Array.isArray(d.sources) ? d.sources : [];
+  out.checks = Array.isArray(d.checks) ? d.checks.map(String) : [];
+  return out;
+}
+function load(d) {
+  D = normalize(d);
+  $("confirmed").checked = false; updConfirm();
+  try { sessionStorage.setItem(RES_STORE, JSON.stringify(D)); } catch (e) {}
+  render(); return D.openings.reduce(function (a, o) { return a + o.count; }, 0);
+}
+
+var PARAMS = [
+  ["house", "length", "Длина (фасады А, В), м", "n"], ["house", "width", "Ширина (фасады Б, Г), м", "n"],
+  ["house", "floors", "Этажей", "i"], ["house", "floorHeight", "Высота этажа (кладка), м", "n"],
+  ["house", "ceilingHeight", "Высота потолков, м", "n"], ["house", "totalArea", "Общая площадь, м²", "n"],
+  ["house", "wallThicknessMm", "Толщина наружной стены, мм", "n"], ["house", "wallMaterial", "Материал стен", "s"],
+  ["house", "roofType", "Кровля", "s"], ["house", "foundation", "Фундамент", "s"],
+  ["internalWalls", "loadBearing", "Внутренние несущие стены, м (все этажи)", "n"], ["internalWalls", "partitions", "Перегородки, м (все этажи)", "n"]
+];
+function renderParams() {
+  var h = PARAMS.map(function (p) {
+    var v = D[p[0]][p[1]], id = "p_" + p[1];
+    return '<div class="prm ' + v.confidence + '"><div class="t"><label for="' + id + '">' + p[2] + "</label>" + cfTag(v.value == null && v.confidence !== "user" ? "none" : v.confidence) + "</div>" +
+      '<input id="' + id + '" data-g="' + p[0] + '" data-k="' + p[1] + '" data-t="' + p[3] + '" ' + (p[3] === "s" ? 'type="text"' : 'type="text" inputmode="decimal"') + ' value="' + esc(v.value == null ? "" : (p[3] === "s" ? v.value : String(v.value).replace(".", ","))) + '">' +
+      (v.note ? '<div class="note">' + esc(v.note) + "</div>" : "") + "</div>";
+  }).join("");
+  var X = D.extras, yn = function (k, nm) { var v = X[k]; return '<label style="display:flex;gap:8px;align-items:center;margin-top:4px"><input type="checkbox" data-x="' + k + '" ' + (v ? "checked" : "") + ' style="width:22px;height:22px"> ' + nm + (v == null ? ' <span class="cf none">нет данных</span>' : "") + "</label>"; };
+  h += '<div class="prm"><div class="t">Особенности</div>' + yn("garage", "Гараж") + yn("terrace", "Терраса, веранда") + yn("balcony", "Балкон") + yn("mansard", "Мансарда") + "</div>";
+  $("params").innerHTML = h;
+}
+$("params").addEventListener("change", function (e) {
+  var t = e.target;
+  if (t.hasAttribute("data-x")) { D.extras[t.getAttribute("data-x")] = t.checked; changed(); return; }
+  var g = t.getAttribute("data-g"), k = t.getAttribute("data-k"); if (!g) return;
+  var v = D[g][k]; v.value = t.getAttribute("data-t") === "s" ? (t.value.trim() || null) : numv(t.value); v.confidence = "user";
+  if (k === "floors" && v.value) v.value = Math.max(1, Math.round(v.value));
+  changed(true);
+});
+
+var TYPE_TXT = { window: "Окно", door: "Дверь", gate: "Ворота", opening: "Проём" };
+var WHERE_TXT = { A: "Фасад А", B: "Фасад Б", C: "Фасад В", D: "Фасад Г", internal: "Внутр. стена", partition: "Перегородка" };
+var LETTER = { A: "А", B: "Б", C: "В", D: "Г" };
+function sel(name, map, val, i) { return '<select data-i="' + i + '" data-f="' + name + '" aria-label="' + name + '">' + Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (k === val ? " selected" : "") + ">" + map[k] + "</option>"; }).join("") + "</select>"; }
+function renderOpenings() {
+  var floors = Math.max(1, Math.round(D.house.floors.value || 1)), fl = {}; for (var i = 1; i <= Math.max(floors, 1); i++) fl[i] = i + " эт.";
+  D.openings.forEach(function (o) { if (!fl[o.floor]) fl[o.floor] = o.floor + " эт."; });
+  $("opList").innerHTML = D.openings.map(function (o, i) {
+    var inp = function (f, lb) { return '<div><span class="lb">' + lb + '</span><input data-i="' + i + '" data-f="' + f + '" type="text" inputmode="decimal" aria-label="' + lb + '" value="' + (o[f] == null ? "" : String(o[f]).replace(".", ",")) + '"></div>'; };
+    var cf = Object.assign({}, CF_TXT); delete cf.none;
+    return '<div class="op ' + o.confidence + '"><span class="no">' + (i + 1) + "</span>" +
+      '<div><span class="lb">Тип</span>' + sel("type", TYPE_TXT, o.type, i) + "</div>" +
+      '<div><span class="lb">Где</span>' + sel("facade", WHERE_TXT, o.facade, i) + "</div>" +
+      '<div><span class="lb">Этаж</span>' + sel("floor", fl, String(o.floor), i) + "</div>" +
+      inp("width", "Ширина, м") + inp("height", "Высота, м") + inp("count", "Кол-во") +
+      '<div class="cfw"><span class="lb">Уверенность</span>' + sel("confidence", cf, o.confidence, i) + "</div>" +
+      '<button type="button" class="del" data-del="' + i + '" aria-label="Удалить проём ' + (i + 1) + '">×</button>' +
+      (o.label ? '<div class="lbl">' + esc(o.label) + (o.offset != null && o.facade.length === 1 ? " · от левого угла " + fmt(o.offset) + " м" : "") + "</div>" : "") + "</div>";
+  }).join("") || '<p class="hint">Проёмов нет — добавьте вручную.</p>';
+  var win = 0, dr = 0, area = 0, ext = 0;
+  D.openings.forEach(function (o) { var a = (o.width || 0) * (o.height || 0) * o.count; if (o.type === "window") win += o.count; else dr += o.count; area += a; if (o.facade.length === 1) ext += a; });
+  $("opSum").innerHTML = "<span>Окон <b>" + fmt(win, 0) + "</b></span><span>Дверей, ворот, проёмов <b>" + fmt(dr, 0) + "</b></span><span>Площадь проёмов в наружных стенах <b>" + fmt(ext, 1) + " м²</b></span>";
+}
+$("opList").addEventListener("change", function (e) {
+  var t = e.target, i = t.getAttribute("data-i"), f = t.getAttribute("data-f"); if (i == null || !f) return;
+  var o = D.openings[+i];
+  if (f === "type" || f === "facade") o[f] = t.value;
+  else if (f === "confidence") o.confidence = t.value;
+  else if (f === "floor") o.floor = +t.value;
+  else if (f === "count") o.count = Math.max(1, Math.round(numv(t.value) || 1));
+  else o[f] = numv(t.value);
+  if (f !== "confidence") o.confidence = "user";
+  if (f === "count" && o.count > 1) o.offset = null;
+  changed(true);
+});
+$("opList").addEventListener("click", function (e) { var b = e.target.closest("[data-del]"); if (!b) return; D.openings.splice(+b.getAttribute("data-del"), 1); changed(true); });
+$("opAdd").addEventListener("click", function () { D.openings.push({ type: "window", facade: "A", floor: 1, width: 1.5, height: 1.5, count: 1, offset: null, label: "добавлено вручную", confidence: "user" }); changed(true);
+  var rows = document.querySelectorAll("#opList .op"); if (rows.length) rows[rows.length - 1].querySelector("input").focus(); });
+
+function changed(unconfirm) {
+  if (unconfirm && $("confirmed").checked) { $("confirmed").checked = false; updConfirm(); }
+  try { sessionStorage.setItem(RES_STORE, JSON.stringify(D)); } catch (e) {}
+  var a = document.activeElement, aid = a && a.id, ai = a && a.getAttribute && a.getAttribute("data-i"), af = a && a.getAttribute && a.getAttribute("data-f");
+  render();
+  if (aid && $(aid)) $(aid).focus(); else if (ai != null) { var el = document.querySelector('#opList [data-i="' + ai + '"][data-f="' + af + '"]'); if (el) el.focus(); }
+}
+
+/* ---------- схемы ---------- */
+function svgPlan(floor) {
+  var L = D.house.length.value || 10, W = D.house.width.value || 8, t = (D.house.wallThicknessMm.value || 400) / 1000;
+  var S = 300 / Math.max(L, W), m = 34, w = L * S, h = W * S, VW = w + 2 * m, VH = h + 2 * m;
+  var s = '<svg viewBox="0 0 ' + VW.toFixed(0) + " " + VH.toFixed(0) + '" role="img" aria-label="План ' + floor + ' этажа, схема" font-family="Segoe UI,Arial,sans-serif">';
+  s += '<rect x="' + m + '" y="' + m + '" width="' + w + '" height="' + h + '" fill="#f3f4f6" stroke="#334155" stroke-width="' + Math.max(3, t * S) + '"/>';
+  // стороны: A — низ (слева направо), B — правая (снизу вверх), C — верх (справа налево), D — левая (сверху вниз): так «левый угол» = слева при взгляде снаружи
+  var side = {
+    A: function (u) { return [m + u * S, m + h, 1, 0]; }, B: function (u) { return [m + w, m + h - u * S, 0, -1]; },
+    C: function (u) { return [m + w - u * S, m, -1, 0]; }, D: function (u) { return [m, m + u * S, 0, 1]; }
+  };
+  var len = { A: L, C: L, B: W, D: W };
+  ["A", "B", "C", "D"].forEach(function (f) {
+    var ops = []; D.openings.forEach(function (o, i) { if (o.facade === f && o.floor === floor) for (var k = 0; k < o.count; k++) ops.push({ o: o, i: i }); });
+    var total = len[f], n = ops.length;
+    ops.forEach(function (x, k) {
+      var ow = x.o.width || 1, u0 = (x.o.offset != null && x.o.count === 1) ? x.o.offset : (total * (k + 0.5) / n - ow / 2);
+      u0 = Math.max(0.05, Math.min(total - ow - 0.05, u0));
+      var p0 = side[f](u0), p1 = side[f](u0 + ow), col = x.o.type === "window" ? "#cfe3ff" : (x.o.type === "opening" ? "#e6e6e6" : "#ffd9a8");
+      var th = Math.max(6, t * S + 2), rx = Math.min(p0[0], p1[0]), ry = Math.min(p0[1], p1[1]);
+      var rw = Math.abs(p1[0] - p0[0]) || th, rh = Math.abs(p1[1] - p0[1]) || th;
+      if (f === "A" || f === "C") { ry -= th / 2; rh = th; } else { rx -= th / 2; rw = th; }
+      s += '<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="' + col + '" stroke="#1b1f26" stroke-width="1"/>';
+      var cx = rx + rw / 2, cy = ry + rh / 2, off = 13;
+      if (f === "A") cy += off; if (f === "C") cy -= off; if (f === "B") cx += off; if (f === "D") cx -= off;
+      s += '<text x="' + cx.toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#3b424d">' + (x.i + 1) + "</text>";
+    });
+  });
+  s += '<text x="' + (m + w / 2) + '" y="' + (VH - 3) + '" font-size="13" font-weight="700" text-anchor="middle">А · ' + fmt(L) + ' м</text>';
+  s += '<text x="' + (m + w / 2) + '" y="13" font-size="13" font-weight="700" text-anchor="middle">В</text>';
+  s += '<text x="' + (VW - 4) + '" y="' + (m + h / 2) + '" font-size="13" font-weight="700" text-anchor="end">Б</text>';
+  s += '<text x="4" y="' + (m + h / 2) + '" font-size="13" font-weight="700">Г</text>';
+  s += '<text x="' + (m + w / 2) + '" y="' + (m + h / 2) + '" font-size="12" text-anchor="middle" fill="#565e6b">' + fmt(L) + " × " + fmt(W) + " м</text>";
+  var inn = D.openings.filter(function (o) { return o.floor === floor && o.facade.length > 1; }).reduce(function (a, o) { return a + o.count; }, 0);
+  if (inn) s += '<text x="' + (m + w / 2) + '" y="' + (m + h / 2 + 16) + '" font-size="11" text-anchor="middle" fill="#565e6b">внутренних дверей: ' + inn + "</text>";
+  return s + "</svg>";
+}
+function svgFacade(f) {
+  var L = D.house.length.value || 10, W = D.house.width.value || 8, n = Math.max(1, Math.round(D.house.floors.value || 1));
+  var fh = D.house.floorHeight.value || D.house.ceilingHeight.value || 3, len = (f === "A" || f === "C") ? L : W, H = n * fh;
+  var S = 300 / Math.max(L, W, H), m = 18, w = len * S, h = H * S, VW = w + 2 * m, VH = h + m + 22;
+  var s = '<svg viewBox="0 0 ' + VW.toFixed(0) + " " + VH.toFixed(0) + '" role="img" aria-label="Фасад ' + LETTER[f] + ', схема" font-family="Segoe UI,Arial,sans-serif">';
+  s += '<rect x="' + m + '" y="' + m + '" width="' + w + '" height="' + h + '" fill="#f3f4f6" stroke="#334155" stroke-width="2"/>';
+  for (var k = 1; k < n; k++) s += '<line x1="' + m + '" x2="' + (m + w) + '" y1="' + (m + h - k * fh * S) + '" y2="' + (m + h - k * fh * S) + '" stroke="#8a93a1" stroke-dasharray="4 3"/>';
+  for (var fl = 1; fl <= n; fl++) {
+    var ops = []; D.openings.forEach(function (o, i) { if (o.facade === f && o.floor === fl) for (var q = 0; q < o.count; q++) ops.push({ o: o, i: i }); });
+    var base = m + h - (fl - 1) * fh * S;
+    ops.forEach(function (x, q) {
+      var ow = x.o.width || 1, oh = x.o.height || 1.4, u0 = (x.o.offset != null && x.o.count === 1) ? x.o.offset : (len * (q + 0.5) / ops.length - ow / 2);
+      u0 = Math.max(0.05, Math.min(len - ow - 0.05, u0));
+      var top = Math.min(fh - 0.2, Math.max(oh, 2.4)), bottom = x.o.type === "window" ? Math.max(0, top - oh) : 0;
+      var col = x.o.type === "window" ? "#cfe3ff" : (x.o.type === "opening" ? "#e6e6e6" : "#ffd9a8");
+      var ry = base - (bottom + oh) * S;
+      s += '<rect x="' + (m + u0 * S).toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + (ow * S).toFixed(1) + '" height="' + (oh * S).toFixed(1) + '" fill="' + col + '" stroke="#1b1f26"/>';
+      s += '<text x="' + (m + (u0 + ow / 2) * S).toFixed(1) + '" y="' + (ry + oh * S / 2 + 4).toFixed(1) + '" font-size="11" text-anchor="middle">' + (x.i + 1) + "</text>";
+    });
+  }
+  s += '<text x="' + (m + w / 2) + '" y="' + (VH - 4) + '" font-size="12" text-anchor="middle" fill="#3b424d">' + fmt(len) + " м · " + n + " эт. × " + fmt(fh) + " м</text>";
+  return s + "</svg>";
+}
+function renderDrawings() {
+  var n = Math.max(1, Math.round(D.house.floors.value || 1)), h = "";
+  for (var fl = 1; fl <= n; fl++) h += "<figure><figcaption>План " + fl + " этажа</figcaption>" + svgPlan(fl) + "</figure>";
+  ["A", "B", "C", "D"].forEach(function (f) { h += "<figure><figcaption>Фасад " + LETTER[f] + "</figcaption>" + svgFacade(f) + "</figure>"; });
+  $("drawings").innerHTML = h;
+}
+function renderChecks() {
+  var c = D.checks.slice(), low = D.openings.filter(function (o) { return o.confidence === "low"; }).length;
+  if (low) c.push("Ненадёжных проёмов: " + low + " — они выделены красным в таблице.");
+  var L = D.house.length.value, W = D.house.width.value;
+  if (!L || !W) c.unshift("Не определены габариты дома — введите длину и ширину.");
+  $("checksBox").innerHTML = c.length ? '<div class="warn"><b>Что проверить</b><ul class="checks" style="margin:6px 0 0;padding-left:20px">' + c.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "";
+}
+function render() {
+  if (!D) return;
+  $("stepCheck").classList.remove("hidden"); $("stepOut").classList.remove("hidden");
+  renderChecks(); renderParams(); renderDrawings(); renderOpenings();
+  $("aiJson").value = JSON.stringify(D, null, 2);
+}
+
+/* ---------- в газобетон ---------- */
+function toGazobeton() {
+  var H = D.house, n = Math.min(3, Math.max(1, Math.round(H.floors.value || 1))), fh = H.floorHeight.value || H.ceilingHeight.value || null;
+  var out = { format: "wall-calculators/gazobeton", version: 1, source: "ai", house: { mode: "rect", length: H.length.value, width: H.width.value },
+    floors: { count: n, height: fh, mansard: !!D.extras.mansard },
+    openings: D.openings.filter(function (o) { return o.width > 0 && o.height > 0; }).map(function (o) {
+      return { type: o.type === "window" ? "window" : (o.type === "opening" ? "opening" : "door"), where: o.facade, floor: o.floor, width: o.width, height: o.height, count: o.count, name: o.label || undefined };
+    }),
+    gables: { enabled: false } };
+  if (H.wallThicknessMm.value) out.block = { thickness: H.wallThicknessMm.value };
+  var lb = D.internalWalls.loadBearing.value, pt = D.internalWalls.partitions.value;
+  out.internalWalls = lb ? { enabled: true, length: lb, height: fh } : { enabled: false };
+  out.partitions = pt ? { enabled: true, length: pt, height: fh } : { enabled: false };
+  delete out.source; // газобетон перечисляет незнакомые поля — не засоряем сводку
+  return out;
+}
+function updConfirm() {
+  var ok = $("confirmed").checked && D && D.house.length.value > 0 && D.house.width.value > 0;
+  $("toGb").disabled = !ok; $("dlGb").disabled = !ok;
+  $("confirmHint").textContent = !D ? "" : (!(D.house.length.value > 0 && D.house.width.value > 0) ? "Укажите длину и ширину дома." :
+    ($("confirmed").checked ? "Данные подтверждены. После правок подтверждение снимается." : "Передача откроется после подтверждения. Распознавание ИИ ошибается, особенно в высотах проёмов и внутренних стенах."));
+}
+$("confirmed").addEventListener("change", updConfirm);
+function download(name, obj) {
+  var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
+  a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+$("dlGb").addEventListener("click", function () { if (!this.disabled) download("gazobeton-proekt.json", toGazobeton()); });
+$("dlAi").addEventListener("click", function () { if (D) download("raspoznavanie-proekta.json", D); });
+$("toGb").addEventListener("click", function () {
+  if (this.disabled) return;
+  try { localStorage.setItem(HANDOFF_KEY, JSON.stringify(toGazobeton())); } catch (e) { alertBox("Браузер не дал сохранить данные для передачи. Скачайте файл и загрузите его в расчёте газобетона."); return; }
+  location.href = "../gazobeton/?from=ai";
+});
+function alertBox(t) { $("confirmHint").textContent = t; }
+
+/* ---------- пример (распознан Claude вручную по чертежам двухэтажного дома 9,54 × 10,86 м) ---------- */
+var EXAMPLE = {"format": "wall-calculators/ai-project", "version": 1, "house": {"length": {"value": 9.54, "confidence": "high", "note": "размер 9 540 на планах (фасады А и В)"}, "width": {"value": 10.86, "confidence": "high", "note": "размер 10 860 на планах (фасады Б и Г)"}, "floors": {"value": 2, "confidence": "high", "note": "два плана этажей, указано в описании"}, "floorHeight": {"value": 3.0, "confidence": "medium", "note": "взята высота потолков 3 м; кладка этажа обычно выше на толщину перекрытия"}, "ceilingHeight": {"value": 3.0, "confidence": "high", "note": "указано в описании"}, "totalArea": {"value": 166.17, "confidence": "high", "note": "указано в описании"}, "wallThicknessMm": {"value": 400, "confidence": "medium", "note": "по масштабу плана ~0,4 м"}, "wallMaterial": {"value": "газобетон", "confidence": "high", "note": "указано в описании"}, "roofType": {"value": "вальмовая", "confidence": "high", "note": "по фасадам; над левой частью фасада А — щипец"}, "foundation": {"value": "свайный с ростверком", "confidence": "high", "note": "указано в описании"}}, "extras": {"garage": true, "terrace": true, "balcony": true, "mansard": false}, "openings": [{"type": "window", "facade": "A", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "кухня", "confidence": "medium"}, {"type": "door", "facade": "A", "floor": 1, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "входная дверь", "confidence": "medium"}, {"type": "gate", "facade": "A", "floor": 1, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "ворота гаража", "confidence": "medium"}, {"type": "window", "facade": "A", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "спальня", "confidence": "medium"}, {"type": "door", "facade": "A", "floor": 2, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "выход на балкон", "confidence": "medium"}, {"type": "window", "facade": "A", "floor": 2, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "спальня, над гаражом", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 1, "width": 0.8, "height": 2.0, "count": 3, "offset": null, "label": "гараж; по плану 0,74 м, по фасаду ~0,9 м", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 2, "width": 2.0, "height": 2.0, "count": 1, "offset": 3.6, "label": "спальня", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 2, "width": 0.8, "height": 2.0, "count": 1, "offset": 7.5, "label": "гардеробная", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 1, "width": 1.5, "height": 1.7, "count": 1, "offset": 1.25, "label": "котельная", "confidence": "medium"}, {"type": "door", "facade": "C", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "гостиная → веранда, остеклённая", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 2, "width": 0.8, "height": 1.7, "count": 1, "offset": 1.95, "label": "санузел; на плане 0,8 м, на визуализации ~1,5 м", "confidence": "low"}, {"type": "window", "facade": "C", "floor": 2, "width": 1.5, "height": 2.3, "count": 1, "offset": 3.6, "label": "лестница", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "спальня", "confidence": "medium"}, {"type": "window", "facade": "D", "floor": 1, "width": 2.0, "height": 1.8, "count": 1, "offset": 3.9, "label": "гостиная", "confidence": "medium"}, {"type": "window", "facade": "D", "floor": 2, "width": 2.0, "height": 1.8, "count": 1, "offset": 2.5, "label": "спальня", "confidence": "medium"}, {"type": "door", "facade": "internal", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "холл → гараж, холл → котельная", "confidence": "low"}, {"type": "door", "facade": "partition", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "прихожая, санузел", "confidence": "low"}, {"type": "opening", "facade": "partition", "floor": 1, "width": 1.4, "height": 2.1, "count": 1, "offset": null, "label": "холл → гостиная, складная дверь", "confidence": "low"}, {"type": "door", "facade": "internal", "floor": 2, "width": 0.8, "height": 2.1, "count": 1, "offset": null, "label": "санузел", "confidence": "low"}, {"type": "door", "facade": "partition", "floor": 2, "width": 0.8, "height": 2.1, "count": 5, "offset": null, "label": "4 спальни, гардеробная", "confidence": "low"}], "internalWalls": {"loadBearing": {"value": 26, "confidence": "low", "note": "оценка по плану: ~14 м на 1 этаже, ~12 м на 2 этаже"}, "partitions": {"value": 35, "confidence": "low", "note": "оценка по плану: ~11 м на 1 этаже, ~24 м на 2 этаже"}}, "sources": [{"file": "план 1 этажа", "kind": "plan", "floor": 1, "facade": null}, {"file": "фасад с входом и гаражом", "kind": "facade", "floor": null, "facade": "A"}, {"file": "задний фасад с верандой", "kind": "facade", "floor": null, "facade": "C"}, {"file": "боковой фасад со стороны гаража", "kind": "facade", "floor": null, "facade": "B"}, {"file": "боковой фасад со стороны гостиной", "kind": "facade", "floor": null, "facade": "D"}, {"file": "план 2 этажа", "kind": "plan", "floor": 2, "facade": null}], "checks": ["Фасад А ступенчатый: правая часть (вход, гараж) отступает примерно на 1,3 м, на 2 этаже — ещё глубже под балкон. Периметр как у прямоугольника, но проверьте углы.", "Высота этажа 3 м — это высота потолков. Высота кладки этажа обычно больше на толщину перекрытия (около 0,2 м).", "Высоты проёмов сняты с визуализаций фасадов — точность ±0,1–0,2 м.", "Окно санузла 2 этажа: на плане ~0,8 м, на визуализации ~1,5 м.", "Окна гаража: на плане ~0,74 м, на фасаде ~0,9 м.", "Длина внутренних несущих стен и перегородок — грубая оценка по плану.", "Щипец над левой частью фасада А не включён во фронтоны газобетона."]};
+
+// восстановление после перезагрузки страницы (в пределах вкладки)
+try { var saved = sessionStorage.getItem(RES_STORE); if (saved) { D = normalize(JSON.parse(saved)); render(); updConfirm(); } } catch (e) {}
+window.__ai = { load: load, toGazobeton: toGazobeton, schema: SCHEMA, prompt: manualPrompt, get data() { return D; } };
+})();
+</script>
+<!-- wc-theme-js:start -->
+<script>(function(){
+  if (/[?&]embed=1\b/.test(location.search) && window.parent !== window) return;
+  var KEY="wc-theme", root=document.documentElement;
+  function cur(){return root.getAttribute("data-theme")==="g"?"g":"a";}
+  function set(t,save){ if(t==="g") root.setAttribute("data-theme","g"); else root.removeAttribute("data-theme");
+    if(save){try{localStorage.setItem(KEY,t);}catch(e){}}
+    var bs=document.querySelectorAll(".theme-switch button[data-theme-v]");
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-theme-v")===t)); }
+  function init(){
+    var bar=document.querySelector(".theme-bar");
+    if(!bar){ bar=document.createElement("div"); bar.className="theme-bar no-print";
+      bar.innerHTML='<div class="theme-switch" role="group" aria-label="Оформление сайта"><span>Оформление</span><span class="ts-seg"><button type="button" data-theme-v="a">Нейтральное</button><button type="button" data-theme-v="g">Газобетон</button></span></div>';
+      var host=document.querySelector(".wrap")||document.body; host.insertBefore(bar, host.firstChild); }
+    bar.addEventListener("click",function(e){var b=e.target.closest("button[data-theme-v]"); if(b) set(b.getAttribute("data-theme-v"),true);});
+    set(cur(),false);
+    window.addEventListener("storage",function(e){ if(e.key===KEY) set(e.newValue==="g"?"g":"a",false); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+<!-- wc-theme-js:end -->
+</body>
+</html>

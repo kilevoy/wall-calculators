@@ -644,6 +644,21 @@ table th{color:var(--muted);font-weight:var(--w-medium);}
 <!-- wc-theme:end -->
 </head>
 <body>
+<!-- wc-ai-import:start -->
+<script>
+/* wall-calculators: приём данных со страницы «Распознавание проекта» (../ai/). Только тот же сайт: через localStorage, ключ удаляется сразу. */
+window.addEventListener("load", function () {
+  if (!/[?&]from=ai\b/.test(location.search)) return;
+  var K = "wc-ai-to-gazobeton", txt = null;
+  try { txt = localStorage.getItem(K); localStorage.removeItem(K); } catch (e) {}
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+  if (!txt || !window.__gbJson) return;
+  window.__gbJson.loadText(txt);
+  var box = document.getElementById("jsonBox"); if (box) { box.open = true; setTimeout(function () { box.scrollIntoView({ block: "start" }); }, 50); }
+});
+</script>
+<!-- wc-ai-import:end -->
+
 <a class="skip-link" href="#verdictCard">Перейти к результату расчёта</a>
 <div class="wrap">
   <header class="hero">
