@@ -435,7 +435,7 @@ body.mode-full #quickCard { display: none !important; }
 .q-summary { padding-top: var(--s4); border-top: 1px solid var(--line); }
 .q-sum-h { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-bottom: var(--s2); font-weight: var(--w-bold); }
 .q-sum-h .small { font-weight: var(--w-regular); font-variant-numeric: tabular-nums; }
-.q-strip svg { display: block; width: 100%; height: 64px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.q-strip svg { display: block; width: 100%; height: auto; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .q-strip-t { font: 11px var(--font); fill: var(--muted); }
 .q-legend { list-style: none; margin: var(--s3) 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .q-legend li { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); font-size: var(--fs-2); }
@@ -460,6 +460,12 @@ body.mode-full #quickCard { display: none !important; }
   .quick-card { break-inside: avoid; }
   .q-summary { border-top: 0; padding-top: 0; }
 }
+
+/* v2.7.1: разрез в масштабе */
+.q-sec-n text { font: 600 11px var(--font); fill: var(--ink); }
+.q-lg-i { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; margin-right: 4px; border: 1px solid rgba(22,24,29,.6); border-radius: 50%; font-size: 11px; font-weight: 600; }
+.q-sw { border: 1px solid rgba(22,24,29,.35); box-sizing: border-box; }
+.mat-ico { border-radius: 2px; border: 1px solid rgba(22,24,29,.25); box-sizing: border-box; }
 </style>
 </head>
 <body class="mode-quick">
@@ -469,7 +475,7 @@ body.mode-full #quickCard { display: none !important; }
     <div class="hero-main">
       <h1>Теплотехнический расчёт наружной стены</h1>
       <p class="hero-lead">Проверяет, проходит ли стена по теплозащите и точке росы, подбирает толщину утеплителя и оценивает затраты на отопление через стены.</p>
-      <p class="hero-meta">Методика СП 50.13330.2024 (Табл. 1–6, Г.1, М.1, разд. 8), климат СП 131.13330.2025. Версия 2.7. Материалы сверены с Табл. М.1 СП 50.13330.2024, климат (707 пунктов) — с Табл. 5.1 СП 131.13330.2025. Упрощения описаны в блоке «Методика и допущения» внизу страницы.</p>
+      <p class="hero-meta">Методика СП 50.13330.2024 (Табл. 1–6, Г.1, М.1, разд. 8), климат СП 131.13330.2025. Версия 2.7.1. Материалы сверены с Табл. М.1 СП 50.13330.2024, климат (707 пунктов) — с Табл. 5.1 СП 131.13330.2025. Упрощения описаны в блоке «Методика и допущения» внизу страницы.</p>
     </div>
     <div class="hero-right no-print">
       <a href="#verdictCard" class="btn-sm primary to-result">К результату ↓</a>
@@ -1888,8 +1894,8 @@ function triggerDownload(filename, content, mime) {
 
 function downloadHTML() {
   const docHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-  triggerDownload("teplotehnicheskiy_raschet_v2_7.html", docHtml, "text/html;charset=utf-8");
-  showToast("Файл teplotehnicheskiy_raschet_v2_7.html сохранён");
+  triggerDownload("teplotehnicheskiy_raschet_v2_7_1.html", docHtml, "text/html;charset=utf-8");
+  showToast("Файл teplotehnicheskiy_raschet_v2_7_1.html сохранён");
 }
 
 function downloadJSON() {
@@ -2411,6 +2417,7 @@ renderAll();
 })();
 </script>
 <script>
+// v2.7.1 — разрез стены в реальном масштабе и реалистичные образцы материалов.
 // v2.7 — быстрый режим «стена + утеплитель + отделка» и плитки с SVG-образцами.
 // Расчёт не дублируется: каждая плитка быстрого режима нажимает соответствующий элемент
 // подробного режима (или вызывает selectLocation), поэтому числа берутся из одного calculate().
@@ -2449,6 +2456,102 @@ renderAll();
     document.body.insertAdjacentHTML("afterbegin",
       `<svg id="qPatterns" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false"><defs>${defs}</defs></svg>`);
   }
+
+  /* ---------- Разрез стены в реальном масштабе (v2.7.1) ----------
+     Рисуем вертикальный разрез: слева внутри, справа снаружи, по горизонтали толщины слоёв в мм,
+     по вертикали фрагмент высоты стены в том же масштабе. Узоры заданы в миллиметрах. */
+  const rnd = seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function dots(n, w, h, rMin, rMax, fill, seed) {
+    const R = rnd(seed); let o = "";
+    for (let i = 0; i < n; i++) o += `<circle cx="${(R() * w).toFixed(1)}" cy="${(R() * h).toFixed(1)}" r="${(rMin + R() * (rMax - rMin)).toFixed(2)}" fill="${fill}"/>`;
+    return o;
+  }
+  // каждый узор: [ширина плитки, высота плитки, содержимое] в мм; th — толщина слоя
+  const SEC = {
+    // газобетон: светло-серый ячеистый бетон, поры разного размера, без швов
+    aac: () => [60, 60, `<rect width="60" height="60" fill="#e7e9ec"/>${dots(26, 60, 60, .5, 1.8, "#c8cdd4", 7)}${dots(14, 60, 60, .3, .9, "#f7f8f9", 11)}`],
+    // керамический кирпич в разрезе: ряды 65 мм + шов 10–12 мм, перевязка вертикальных швов через ряд
+    brick: () => [260, 154, `<rect width="260" height="154" fill="#d8cfc4"/><g fill="#b9533a"><rect width="250" height="65"/><rect x="-130" y="77" width="250" height="65"/><rect x="130" y="77" width="250" height="65"/></g>`],
+    // силикатный кирпич: светло-серый, ряд 88 мм + шов 12 мм
+    silicate: () => [260, 200, `<rect width="260" height="200" fill="#c3c7cd"/><g fill="#e4e6e9"><rect width="250" height="88"/><rect x="-130" y="100" width="250" height="88"/><rect x="130" y="100" width="250" height="88"/></g>`],
+    // керамзитобетон: цементный камень с гранулами керамзита 5–20 мм
+    keramzit: () => [80, 80, `<rect width="80" height="80" fill="#bdb8b0"/>${dots(18, 80, 80, 2.5, 6, "#a77a5c", 5)}${dots(10, 80, 80, 1, 2.5, "#8a8f96", 9)}`],
+    // полистиролбетон: серый бетон с белыми гранулами 1–5 мм
+    polystyrene: () => [40, 40, `<rect width="40" height="40" fill="#c7cbd0"/>${dots(30, 40, 40, .8, 2.4, "#ffffff", 3)}`],
+    // арболит: цементная матрица со щепой
+    arbolit: () => { const R = rnd(13); let o = '<rect width="80" height="80" fill="#cfc7b6"/>';
+      for (let i = 0; i < 22; i++) { const x = R() * 80, y = R() * 80, a = R() * Math.PI, l = 8 + R() * 16;
+        o += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}" stroke="#9f8255" stroke-width="2.2" stroke-linecap="round"/>`; }
+      return [80, 80, o]; },
+    // брус в разрезе: торец с годовыми кольцами, брус 150 мм по высоте
+    wood: th => { let o = `<rect width="${th}" height="150" fill="#e2c08d"/>`;
+      for (let r = 8; r < Math.max(th, 150) * .75; r += 9) o += `<circle cx="${th / 2}" cy="75" r="${r}" fill="none" stroke="#c39a5e" stroke-width="1.6"/>`;
+      o += `<circle cx="${th / 2}" cy="75" r="3" fill="#a87a43"/><path d="M0 .5H${th}" stroke="#7d5a2e" stroke-width="2"/>`;
+      return [th, 150, o]; },
+    // железобетон: серый бетон с заполнителем, арматура Ø12 у обеих граней шагом 200 мм
+    concrete: th => [th, 200, `<rect width="${th}" height="200" fill="#a9aeb5"/>${dots(Math.round(th / 12), th, 200, 1.5, 5, "#8f959d", 17)}` +
+      (th >= 100 ? `<circle cx="40" cy="30" r="6" fill="#3a3f46"/><circle cx="${th - 40}" cy="30" r="6" fill="#3a3f46"/>` : `<circle cx="${th / 2}" cy="30" r="6" fill="#3a3f46"/>`)],
+    // минвата: жёлтая, волокна вдоль плоскости стены
+    mineral: () => { let o = '<rect width="24" height="60" fill="#efd56b"/>';
+      [3, 9, 14, 20].forEach((x, i) => { o += `<path d="M${x} 0q${i % 2 ? 2.5 : -2.5} 15 0 30t0 30" fill="none" stroke="#c9a92c" stroke-width=".8"/>`; });
+      return [24, 60, o]; },
+    // пенополистирол: белый, слипшиеся гранулы 3–5 мм
+    eps: () => [8, 8, '<rect width="8" height="8" fill="#ffffff"/><g fill="none" stroke="#c9d3de" stroke-width=".5"><circle cx="2" cy="2" r="2"/><circle cx="6" cy="6" r="2"/><circle cx="6" cy="-2" r="2"/><circle cx="-2" cy="6" r="2"/><circle cx="6" cy="2" r="2"/><circle cx="2" cy="6" r="2"/></g>'],
+    // ЭППС: однородный розово-оранжевый с мелкими порами
+    xps: () => [20, 20, `<rect width="20" height="20" fill="#f4a989"/>${dots(10, 20, 20, .2, .5, "#e58e6c", 21)}`],
+    // PIR: светло-жёлтая пена с мелкими порами
+    pir: () => [20, 20, `<rect width="20" height="20" fill="#efe1ab"/>${dots(10, 20, 20, .2, .6, "#d8c37a", 23)}`],
+    // МДВП / пеностекло: бежевая плита с волокнами
+    otherIns: () => [30, 30, '<rect width="30" height="30" fill="#d9c7a4"/><path d="M2 5h12M16 12h11M4 19h14M10 26h16" stroke="#b59b6d" stroke-width=".8"/>'],
+    // штукатурка: тонкий светлый слой с песком
+    plaster: () => [10, 10, `<rect width="10" height="10" fill="#efe8da"/>${dots(4, 10, 10, .2, .45, "#cfc2a5", 29)}`],
+    gypsum: () => [10, 10, `<rect width="10" height="10" fill="#f7f6f2"/>${dots(2, 10, 10, .2, .35, "#ddd8ca", 31)}`],
+    // замкнутая прослойка за ГКЛ: воздух
+    air: () => [10, 10, '<rect width="10" height="10" fill="#f4f7fa"/>'],
+    // вентзазор за облицовочным кирпичом: воздух и гибкие связи (базальтопластик) шагом ~500 мм по высоте
+    gapTies: th => [th, 500, `<rect width="${th}" height="500" fill="#eef5fc"/><path d="M-5 250H${th + 5}" stroke="#6f7782" stroke-width="5"/>`],
+    // вентзазор навесного фасада: воздух, кронштейны шагом ~600 мм и вертикальная направляющая у облицовки
+    gapVent: th => [th, 600, `<rect width="${th}" height="600" fill="#eef5fc"/><rect x="-5" y="296" width="${th + 5}" height="4" fill="#7b838e"/><rect x="${th - 4}" y="0" width="4" height="600" fill="#9aa2ac"/>`],
+    // облицовочный кирпич 120 мм в разрезе: ряды 65 мм + шов
+    facadeBrick: () => [20, 77, '<rect width="20" height="77" fill="#d8cfc4"/><rect width="20" height="65" fill="#b3462f"/>'],
+    // облицовка навесного фасада (керамогранит/панель): серые плиты, горизонтальный шов 8 мм каждые 600 мм
+    cladding: () => [20, 600, '<rect width="20" height="600" fill="#8e97a3"/><rect y="592" width="20" height="8" fill="#eef5fc"/>'],
+    bare: () => [10, 10, '<rect width="10" height="10" fill="#eef0f3"/>']
+  };
+  const SEC_PER_LAYER = { wood: 1, concrete: 1, gapTies: 1, gapVent: 1 };
+  function secKey(role, facadeId, wallMat, insPat, innerFin) {
+    if (role === "main") return SEC[wallMat] ? wallMat : "bare";
+    if (role === "insul") return insPat && SEC[insPat] ? insPat : "otherIns";
+    if (role === "gap") return facadeId === "ventFacade" ? "gapVent" : "gapTies";
+    if (role === "innerAir") return "air";
+    if (role === "facade") return ({ wet: "plaster", brickVent: "facadeBrick", brickTight: "facadeBrick", ventFacade: "cladding" }[facadeId] || "bare");
+    return (innerFin === "cement" || innerFin === "lime") ? "plaster" : "gypsum";
+  }
+  let secSeq = 0;
+  // layers: [{key, th}], W — ширина рисунка (ед.), bodyH — высота фрагмента (ед.), minW — мин. видимая ширина тонкого слоя
+  function sectionSvg(layers, W, bodyH, o) {
+    o = o || {};
+    const top = o.labels ? 16 : 0, minW = o.minW || 8, H = top + bodyH;
+    const total = layers.reduce((s, l) => s + l.th, 0) || 1;
+    const thin = layers.filter(l => l.th / total * W < minW), restTh = layers.filter(l => !thin.includes(l)).reduce((s, l) => s + l.th, 0) || 1;
+    const free = W - thin.length * minW, k = free / restTh; // ед. на мм для слоёв в масштабе
+    let x = 0, defs = "", body = "", marks = "";
+    const pfx = "qs" + (++secSeq);
+    layers.forEach((l, i) => {
+      const w = thin.includes(l) ? minW : l.th * k, kx = w / l.th;
+      const [pw, ph, inner] = SEC[l.key](l.th);
+      const id = `${pfx}-${i}`;
+      defs += `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${pw}" height="${ph}" x="${(x / kx).toFixed(3)}" y="${(top / k).toFixed(3)}" patternTransform="scale(${kx.toFixed(5)} ${k.toFixed(5)})">${inner}</pattern>`;
+      body += `<rect x="${x.toFixed(2)}" y="${top}" width="${w.toFixed(2)}" height="${bodyH}" fill="url(#${id})"/>`;
+      if (i) body += `<path d="M${x.toFixed(2)} ${top}V${H}" stroke="rgba(22,24,29,.55)" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
+      if (o.numbers && w >= 14) marks += `<g class="q-sec-n"><circle cx="${(x + w / 2).toFixed(2)}" cy="${top + bodyH - 12}" r="8" fill="#fff" stroke="rgba(22,24,29,.6)"/><text x="${(x + w / 2).toFixed(2)}" y="${top + bodyH - 8.5}" text-anchor="middle">${i + 1}</text></g>`;
+      x += w;
+    });
+    const lab = o.labels ? `<text x="0" y="11" class="q-strip-t">внутри</text><text x="${W}" y="11" text-anchor="end" class="q-strip-t">снаружи</text>` : "";
+    return `<svg viewBox="0 0 ${W} ${H}" ${o.cls ? `class="${o.cls}"` : ""} ${o.aria ? `role="img" aria-label="${o.aria}"` : 'aria-hidden="true" focusable="false"'} ${o.par ? `preserveAspectRatio="${o.par}"` : ""}><defs>${defs}</defs>${lab}${body}${marks}<rect x=".5" y="${top + .5}" width="${W - 1}" height="${bodyH - 1}" fill="none" stroke="rgba(22,24,29,.6)" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+  // образец одного слоя для легенды и плиток
+  const swatchSvg = (key, th, cls, w, h) => sectionSvg([{ key, th: th || 200 }], w, h, { cls, minW: 1, par: "xMidYMid slice" });
 
   /* ---------- Справочники быстрого режима (только подписи; λ — из Табл. М.1 калькулятора) ---------- */
   const WALL_NAMES = { aac: "Газобетон", brick: "Керамический кирпич", polystyrene: "Полистиролбетон", keramzit: "Керамзитобетон",
@@ -2493,16 +2596,15 @@ renderAll();
   const iconNone = () => frame(`<rect width="120" height="48" fill="#f7f8fa"/><rect x="6.5" y="6.5" width="107" height="35" rx="4" fill="none" stroke="#9aa2ae" stroke-dasharray="4 3"/><path d="M40 34L80 14" stroke="#9aa2ae" stroke-width="1.2"/>`);
   // Мини-разрез для отделки: ваша стена + ваш утеплитель + выбранная отделка (снаружи справа).
   function iconFacade(id) {
-    const wallP = state.wallMat, insP = curInsGroup() === "none" ? null : insGroupOf(state.insulId).pat;
-    let x = 0, out = `<rect width="120" height="48" fill="#f6f8fb"/>`;
-    const band = (w, p) => { out += `<rect x="${x}" y="0" width="${w}" height="48" fill="url(#qp-${p})"/>`; x += w; };
-    band(insP ? 58 : 80, wallP); if (insP) band(24, insP);
-    if (id === "wet") band(7, "plaster");
-    if (id === "brick") { band(6, "gap"); band(22, "brick"); }
-    if (id === "ventFacade") { band(9, "gap"); band(6, "vent"); }
-    out += `<path d="M${x + .5} 0V48" stroke="rgba(22,24,29,.35)"/>`;
-    return frame(out);
+    const insP = curInsGroup() === "none" ? null : insGroupOf(state.insulId).pat;
+    const L = [{ key: SEC[state.wallMat] ? state.wallMat : "bare", th: state.wallTh }];
+    if (insP) L.push({ key: insP, th: state.insulTh });
+    const facId = id === "brick" ? (state.facadeId === "brickTight" ? "brickTight" : "brickVent") : id;
+    const f = FACADES.find(x => x.id === facId);
+    if (f && f.th > 0) { if (f.ventilated && f.gap) L.push({ key: secKey("gap", facId), th: f.gap }); L.push({ key: secKey("facade", facId), th: f.th }); }
+    return sectionSvg(L, 120, 48, { cls: "q-ico", minW: 3, par: "none" });
   }
+
 
   /* ---------- Каркас карточки ---------- */
   function shell() {
@@ -2665,7 +2767,7 @@ renderAll();
     // 2. Стена
     once("wallTiles", state.wallMat, () => {
       $("qWallTiles").innerHTML = Object.entries(WALL_MATERIALS).map(([k, m]) =>
-        tile("data-mat", k, k === state.wallMat, iconFill(k), WALL_NAMES[k] || m.name, m.sub.replace(" (М.1)", ""))).join("");
+        tile("data-mat", k, k === state.wallMat, swatchSvg(k, m.defaultTh, "q-ico", 120, 48), WALL_NAMES[k] || m.name, m.sub.replace(" (М.1)", ""))).join("");
     });
     markActive("qWallTiles", "data-mat", v => v === state.wallMat);
     once("wallVar", state.wallMat, () => {
@@ -2682,7 +2784,7 @@ renderAll();
     // 3. Утеплитель
     const g = curInsGroup();
     once("insTiles", 1, () => {
-      $("qInsTiles").innerHTML = INS_GROUPS.map(x => tile("data-g", x.id, x.id === g, x.pat ? iconFill(x.pat) : iconNone(), x.name, x.sub)).join("");
+      $("qInsTiles").innerHTML = INS_GROUPS.map(x => tile("data-g", x.id, x.id === g, x.pat ? swatchSvg(x.pat, 150, "q-ico", 120, 48) : iconNone(), x.name, x.sub)).join("");
     });
     markActive("qInsTiles", "data-g", v => v === g);
     $("qInsMore").hidden = g === "none";
@@ -2731,24 +2833,15 @@ renderAll();
     }
     $("qFacSub").innerHTML = sub;
 
-    // Состав стены
+    // Состав стены: разрез в реальном масштабе (тонкие слои — не уже 8 ед.)
     const L = res.layers.filter(l => l.th > 0);
-    const total = L.reduce((s, l) => s + l.th, 0) || 1, W = 600, H = 56, minW = 8;
-    const thin = L.filter(l => l.th / total * W < minW), restTh = L.filter(l => !thin.includes(l)).reduce((s, l) => s + l.th, 0) || 1;
-    const free = W - thin.length * minW;
-    let x = 0;
-    const rects = L.map(l => {
-      const w = thin.includes(l) ? minW : l.th / restTh * free;
-      const r = `<rect x="${x.toFixed(2)}" y="14" width="${w.toFixed(2)}" height="${H - 14}" fill="url(#qp-${layerPat(l)})"/><path d="M${(x + w).toFixed(2)} 14V${H}" stroke="rgba(22,24,29,.45)" stroke-width="1"/>`;
-      x += w; return r;
-    }).join("");
-    $("qStrip").innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Разрез стены по слоям, изнутри наружу">
-        <text x="0" y="10" class="q-strip-t">внутри</text><text x="${W}" y="10" text-anchor="end" class="q-strip-t">снаружи</text>
-        ${rects}<rect x=".5" y="14.5" width="${W - 1}" height="${H - 15}" fill="none" stroke="rgba(22,24,29,.6)"/></svg>`;
-    $("qLegend").innerHTML = L.map(l => {
+    const insPat = curInsGroup() === "none" ? null : insGroupOf(state.insulId).pat;
+    const SL = L.map(l => ({ key: secKey(l.role, state.facadeId, state.wallMat, insPat, state.innerFinish), th: l.th }));
+    $("qStrip").innerHTML = sectionSvg(SL, 600, 120, { labels: true, numbers: true, minW: 8, aria: "Разрез стены по слоям в масштабе, изнутри наружу" });
+    $("qLegend").innerHTML = L.map((l, i) => {
       const r = l.excluded ? "в R не учитывается" : (l.fixedR > 0 ? `R = ${fmt(l.fixedR, 3)} (Табл. Г.1)` : `λ = ${fmt(l.lambda, 3)} · R = ${fmt(l.th / 1000 / l.lambda, 3)}`);
-      return `<li><svg class="q-sw" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="url(#qp-${layerPat(l)})"/><rect x=".5" y=".5" width="23" height="15" fill="none" stroke="rgba(22,24,29,.45)"/></svg>
-        <span class="q-lg-n">${esc(l.name.split(" (")[0])}</span><span class="q-lg-v"><b>${fmt(l.th, l.th % 1 ? 1 : 0)} мм</b> · ${r}</span></li>`;
+      return `<li>${swatchSvg(SL[i].key, l.th, "q-sw", 24, 16)}
+        <span class="q-lg-n"><b class="q-lg-i">${i + 1}</b> ${esc(l.name.split(" (")[0])}</span><span class="q-lg-v"><b>${fmt(l.th, l.th % 1 ? 1 : 0)} мм</b> · ${r}</span></li>`;
     }).join("");
     $("qSumTotal").textContent = `всего ${fmt(res.totalTh, res.totalTh % 1 ? 1 : 0)} мм · R₀пр ${fmt(res.rPr, 2)} м²·°С/Вт`;
     const bt = $("buildingType"), btTxt = bt && bt.selectedOptions[0] ? bt.selectedOptions[0].textContent.split(" (")[0].replace(/^[\d.]+\s*/, "") : "";
@@ -2778,10 +2871,10 @@ renderAll();
   // Плитки подробного режима — те же образцы вместо цветных полосок.
   function upgradeDetailTiles() {
     document.querySelectorAll("#wallMatGrid .mat-btn[data-mat]").forEach(b => {
-      const sw = b.querySelector(".mat-swatch"); if (sw) sw.outerHTML = `<svg class="mat-ico" viewBox="0 0 40 16" aria-hidden="true"><rect width="40" height="16" rx="2" fill="url(#qp-${b.dataset.mat})"/><rect x=".5" y=".5" width="39" height="15" rx="2" fill="none" stroke="rgba(22,24,29,.3)"/></svg>`;
+      const sw = b.querySelector(".mat-swatch"); if (sw) sw.outerHTML = swatchSvg(SEC[b.dataset.mat] ? b.dataset.mat : "bare", (WALL_MATERIALS[b.dataset.mat] || {}).defaultTh || 300, "mat-ico", 40, 16);
     });
     document.querySelectorAll("#facadeGrid .mat-btn[data-fac]").forEach(b => {
-      const sw = b.querySelector(".mat-swatch"); if (sw) sw.outerHTML = `<svg class="mat-ico" viewBox="0 0 40 16" aria-hidden="true"><rect width="40" height="16" rx="2" fill="url(#qp-${facPat(b.dataset.fac)})"/><rect x=".5" y=".5" width="39" height="15" rx="2" fill="none" stroke="rgba(22,24,29,.3)"/></svg>`;
+      const sw = b.querySelector(".mat-swatch"); if (sw) { const f = FACADES.find(x => x.id === b.dataset.fac); sw.outerHTML = swatchSvg(secKey("facade", b.dataset.fac), f && f.th > 0 ? Math.max(f.th, 60) : 60, "mat-ico", 40, 16); }
     });
   }
 
