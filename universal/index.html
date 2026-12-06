@@ -137,7 +137,11 @@ details.more summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32
 @media print{.nav,.modebar,.btns,.no-print{display:none!important}.side{position:static}.layout{grid-template-columns:1fr}.res{color:#000;background:#fff;border:1px solid #000}.res dt,.res dd,.res .note{color:#000}}
 
 /* выравнивание полей в строке: поля и списки по нижнему краю на одной линии, одна высота */
-.grid2,.grid3,.grid4{align-items:end}
+.grid2,.grid3,.grid4{align-items:stretch}
+/* подписи начинаются сверху на одной линии, поля прижаты к низу ячейки на одной линии */
+.grid2>label.f,.grid3>label.f,.grid4>label.f{position:relative;padding-bottom:48px}
+.grid2>label.f>input,.grid2>label.f>select,.grid2>label.f>.cell-in,.grid3>label.f>input,.grid3>label.f>select,.grid3>label.f>.cell-in,.grid4>label.f>input,.grid4>label.f>select,.grid4>label.f>.cell-in{position:absolute;left:0;right:0;bottom:0;margin:0!important;width:100%}
+.grid2>label.chk,.grid3>label.chk,.grid4>label.chk{align-self:end;min-height:44px;line-height:1.25}
 .grid2>label.f>input,.grid2>label.f>select,.grid3>label.f>input,.grid3>label.f>select,.grid4>label.f>input,.grid4>label.f>select{height:44px;min-height:44px;box-sizing:border-box}
 .cell-in{flex-wrap:nowrap}.cell-in>.inp{height:44px;min-height:44px;box-sizing:border-box}.cell-in>input.inp{min-width:0}
 </style>
