@@ -135,6 +135,17 @@ details.more[open]{padding-bottom:12px}
 .dd{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 8px 24px rgba(22,24,29,.14);max-height:320px;overflow-y:auto}
 .dd li{padding:10px 12px;cursor:pointer;font-size:16px;line-height:1.3}.dd li small{display:block;color:var(--muted);font-size:14px}
 .dd li.act,.dd li:hover{background:var(--surface-soft)}.dd li.none{cursor:default;color:var(--muted)}
+
+/* шаг 1: поле города, климат, строка режима */
+#cityIn:focus{outline:2px solid var(--acc,#334155);outline-offset:0;border-color:var(--acc,#334155);box-shadow:none}
+#cityIn::selection{background:var(--acc-soft,#eef1f5);color:inherit}
+#cityLine.clim{display:flex;flex-wrap:wrap;gap:8px 24px;margin:12px 0 0;color:var(--ink,#1b1f26)}
+.clim-v{display:flex;flex-direction:column;gap:2px;min-width:0}
+.clim-k{font-size:13px;color:var(--muted,#565e6b);line-height:1.3}
+.clim-v b{font-size:17px;font-weight:600;color:var(--ink,#1b1f26);font-variant-numeric:tabular-nums;line-height:1.3}
+.clim-src{flex-basis:100%;font-size:13px;color:var(--muted,#565e6b)}
+#condLine{margin-top:16px;padding-top:12px;border-top:1px solid var(--line,#e1e5ea)}
+@media (max-width:760px){#cityLine.clim{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 12px}.clim-k{font-size:12.5px}.clim-v b{font-size:16px}}
 </style>
 <!-- wc-theme:start -->
 <style id="wc-theme">
@@ -182,10 +193,10 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
       <label class="f">Город или населённый пункт<input id="cityIn" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cityList" placeholder="Начните вводить название"></label>
       <ul class="dd" id="cityList" role="listbox" hidden></ul>
     </div>
-    <p class="hint" id="cityLine">Загрузка базы климата…</p>
+    <div class="hint clim" id="cityLine">Загрузка базы климата…</div>
     <div id="cityWarn"></div>
     <div class="grid3 mt">
-      <label class="f">Температура воздуха в мансарде tв, °С<input data-k="tIn" inputmode="decimal"></label>
+      <label class="f">Температура в помещении tв, °С<input data-k="tIn" inputmode="decimal"></label>
       <label class="f">Влажность воздуха φв, %<input data-k="rhIn" inputmode="decimal"></label>
       <label class="f">Условия эксплуатации<select data-k="condMode"><option value="auto">Авто по Табл. 1–2</option><option value="A">А</option><option value="B">Б</option></select></label>
     </div>
@@ -421,7 +432,10 @@ function render() {
   if (!lastData) return;
   const r = compute(s, lastData); last = r;
   const c = r.clim;
-  $("cityLine").textContent = `${c.name}, ${c.region}${c.isAlias ? ` — данные ст. ${c.stationName} (${fmt(c.distKm, 0)} км)` : ""}. tот = ${fmt(c.t8, 1)} °С, zот = ${c.z8} сут, t₅ = ${c.t5} °С.`;
+  $("cityLine").innerHTML = `<span class="clim-v"><span class="clim-k">Отопительный период, t<sub>от</sub></span><b>${fmt(c.t8, 1)} °С</b></span>`
+    + `<span class="clim-v"><span class="clim-k">Длительность, z<sub>от</sub></span><b>${fmt(c.z8, 0)} сут</b></span>`
+    + `<span class="clim-v"><span class="clim-k">Холодная пятидневка, t<sub>5</sub></span><b>${fmt(c.t5, 0)} °С</b></span>`
+    + (c.isAlias ? `<span class="clim-src">Данные ст. ${esc(c.stationName)} (${fmt(c.distKm, 0)} км)</span>` : "");
   $("cityWarn").innerHTML = c.aliasWarn ? `<div class="warnbox">Пункт далеко от метеостанции или отличается высотой: по п. 4.1 СП 131.13330 климатические данные уточняют по данным территориального УГМС.</div>` : "";
   $("condLine").textContent = `Режим помещения: ${lastData.regime.toLowerCase()}; условия эксплуатации ${r.cond === "A" ? "А" : "Б"}${s.condMode === "auto" ? " (авто)" : " (задано вручную)"}. Точка росы внутреннего воздуха tр = ${fmt(r.tDew, 1)} °С.`;
   const st = r.status === "ok";
