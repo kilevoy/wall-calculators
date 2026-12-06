@@ -672,6 +672,23 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
         </div>
       </section>
 
+
+    </div>
+
+    <div class="sticky-col">
+      <section class="verdict" id="verdictCard" tabindex="-1" aria-live="polite">
+        <h2 class="v-title">Блоки к заказу</h2>
+        <div class="big-pair">
+          <div><span class="r-big" id="bigM3">—</span><span class="r-unit">м³</span></div>
+          <div><span class="r-big" id="bigPcs" style="font-size:32px">—</span><span class="r-unit">шт</span></div>
+        </div>
+        <div class="r-target" id="bigSub"></div>
+        <div class="kpi-row" id="kpiRow"></div>
+        <div class="v-explain" id="vExplain"></div>
+      </section>
+
+      <div class="alerts" id="alerts"></div>
+
       <!-- 5. Запас, клей, цены -->
       <section class="card">
         <div class="card-head">
@@ -708,22 +725,6 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
         </div>
         <p class="hint mt3">Кладка стен — наружные и внутренние несущие. Объём работ — кладка нетто (за вычетом проёмов, включая зоны U-блоков), без запаса.</p>
       </section>
-
-    </div>
-
-    <div class="sticky-col">
-      <section class="verdict" id="verdictCard" tabindex="-1" aria-live="polite">
-        <h2 class="v-title">Блоки к заказу</h2>
-        <div class="big-pair">
-          <div><span class="r-big" id="bigM3">—</span><span class="r-unit">м³</span></div>
-          <div><span class="r-big" id="bigPcs" style="font-size:32px">—</span><span class="r-unit">шт</span></div>
-        </div>
-        <div class="r-target" id="bigSub"></div>
-        <div class="kpi-row" id="kpiRow"></div>
-        <div class="v-explain" id="vExplain"></div>
-      </section>
-
-      <div class="alerts" id="alerts"></div>
 
       <section class="card" id="smetaCard">
         <div class="card-head"><h2 class="step-title">Смета</h2></div>
@@ -779,7 +780,7 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
   </details>
 
   <footer class="foot-note">
-    Расчёт объёмов газобетона v1.1. Значения с пометкой «ориентир.» — допущения по умолчанию, а не нормы. Количество блоков на поддоне, расход клея и плотность при отгрузке берите у конкретного завода. Конструктивные решения (армирование, армопояс, перемычки) — по проекту.
+    Расчёт объёмов газобетона v1.2. Значения с пометкой «ориентир.» — допущения по умолчанию, а не нормы. Количество блоков на поддоне, расход клея и плотность при отгрузке берите у конкретного завода. Конструктивные решения (армирование, армопояс, перемычки) — по проекту.
   </footer>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
