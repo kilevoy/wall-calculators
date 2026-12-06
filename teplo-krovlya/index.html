@@ -131,6 +131,10 @@ details.more[open]{padding-bottom:12px}
   .print-only{display:block}
   table.t input{border:0;width:auto;padding:0;min-height:0}
 }
+
+/* выравнивание полей в строке: поля и списки по нижнему краю на одной линии, одна высота */
+.grid2,.grid3,.grid4{align-items:end}
+.grid2>label.f>input,.grid2>label.f>select,.grid3>label.f>input,.grid3>label.f>select,.grid4>label.f>input,.grid4>label.f>select{height:44px;min-height:44px;box-sizing:border-box}
 .combo{position:relative}
 .dd{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 8px 24px rgba(22,24,29,.14);max-height:320px;overflow-y:auto}
 .dd li{padding:10px 12px;cursor:pointer;font-size:16px;line-height:1.3}.dd li small{display:block;color:var(--muted);font-size:14px}

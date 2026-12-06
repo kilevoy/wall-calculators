@@ -135,6 +135,11 @@ details.more summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32
   table.cmp tr.best td{background:none}
 }
 @media print{.nav,.modebar,.btns,.no-print{display:none!important}.side{position:static}.layout{grid-template-columns:1fr}.res{color:#000;background:#fff;border:1px solid #000}.res dt,.res dd,.res .note{color:#000}}
+
+/* выравнивание полей в строке: поля и списки по нижнему краю на одной линии, одна высота */
+.grid2,.grid3,.grid4{align-items:end}
+.grid2>label.f>input,.grid2>label.f>select,.grid3>label.f>input,.grid3>label.f>select,.grid4>label.f>input,.grid4>label.f>select{height:44px;min-height:44px;box-sizing:border-box}
+.cell-in{flex-wrap:nowrap}.cell-in>.inp{height:44px;min-height:44px;box-sizing:border-box}.cell-in>input.inp{min-width:0}
 </style>
 <!-- wc-theme:start -->
 <style id="wc-theme">
