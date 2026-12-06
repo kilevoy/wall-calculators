@@ -9,6 +9,7 @@
     { path: "teplo/",     title: "Теплотехника",     icon: "temp" },
     { path: "gazobeton/", title: "Газобетон",        icon: "block" },
     { path: "roof/",      title: "Кровля",           icon: "roof" },
+    { path: "teplo-krovlya/", title: "Теплозащита кровли", icon: "temp" },
     { path: "universal/", title: "Сравнение стен",   icon: "compare", hideOn: ["gazobeton/"] }
   ];
   // иконки одной линейки: 24×24, контур 1,75, скругления
