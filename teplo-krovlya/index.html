@@ -216,7 +216,7 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
       <label class="f" data-show2="base=slab">Толщина плиты, мм<input data-k="slabTh" inputmode="numeric"></label>
     </div>
     <div class="svgbox" id="pieSvg"></div>
-    <p class="cap">Разрез поперёк стропил, без масштаба по ширине. Слои за вентилируемым зазором (мембрана, контробрешётка, обрешётка, кровля) в расчёт не входят.</p>
+    <p class="cap" id="pieCap">Разрез поперёк стропил, без масштаба по ширине. Слои за вентилируемым зазором (мембрана, контробрешётка, обрешётка, кровля) в расчёт не входят.</p>
     <h3 data-t-roof="Внутренняя отделка" data-t-attic="Потолок снизу">Внутренняя отделка</h3>
     <div class="grid3">
       <label class="f">Обшивка<select data-k="lining"><option value="gkl">Гипсокартон (М.1 поз. 54)</option><option value="wood">Вагонка, сосна (М.1 поз. 209)</option><option value="none">Без обшивки</option></select></label>
@@ -224,6 +224,7 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
       <label class="f">Замкнутая воздушная прослойка<select data-k="air"><option value="0">Нет</option><option value="20">20 мм (каркас)</option><option value="30">30 мм</option><option value="50">40–50 мм</option></select></label>
     </div>
     <p class="hint">Пароизоляция обязательна, но её термическое сопротивление не учитывается.</p>
+    <div id="blkT2">
     <h3 data-t-roof="Дополнительный слой поперёк стропил" data-t-attic="Дополнительный слой сверху, поперёк балок">Дополнительный слой поперёк стропил</h3>
     <div class="grid4">
       <label class="f">Толщина, мм <span class="mini">0 — нет</span><input data-k="t2" inputmode="numeric"></label>
@@ -231,6 +232,8 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
       <label class="f">Брусок, ширина, мм<input data-k="b2" inputmode="numeric"></label>
       <label class="f">Шаг брусков, мм<input data-k="s2" inputmode="numeric"></label>
     </div>
+    </div>
+    <div id="blkT1">
     <h3 data-t-roof="Утеплитель между стропилами" data-t-attic="Утеплитель между балками / по плите">Утеплитель между стропилами</h3>
     <div class="grid4">
       <label class="f">Толщина, мм<input data-k="t1" inputmode="numeric"></label>
@@ -242,6 +245,7 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
       <label class="f" data-show2="base=wood"><span data-t-roof="Высота стропила, мм" data-t-attic="Высота балки, мм">Высота стропила, мм</span><input data-k="rH" inputmode="numeric"></label>
       <label class="f" data-show="mode=roof">Наружная поверхность<select data-k="aOut"><option value="12">С вентзазором над утеплителем (αн = 12)</option><option value="23">Без вентзазора (αн = 23)</option></select></label>
       <label class="f">Коэффициент однородности r <span class="mini">узлы, крепёж</span><input data-k="r" inputmode="decimal"></label>
+    </div>
     </div>
     <div id="pieWarn"></div>
   </section>
@@ -401,26 +405,58 @@ function computeUsl(s, d) {
 let last = null, lastData = null;
 function pieSvg(s) {
   const W0 = 560, H0 = 190, x0 = 20, x1 = 540;
+  const attic = s.mode === "attic", slabM = attic && s.base === "slab";
   const t1 = nn(s.t1, 0), t2 = nn(s.t2, 0), lin = s.lining === "none" ? 0 : pos(s.linTh, 12.5), air = +s.air || 0, rH = pos(s.rH, 200);
-  const k = Math.min(0.5, 150 / (lin + air + t2 + Math.max(t1, rH) + 60));
+  const k = Math.min(0.5, 150 / (lin + air + (slabM ? pos(s.slabTh, 220) : 0) + t2 + Math.max(t1, slabM ? 0 : rH) + 60));
+  const sc = (x1 - x0) / 2400;
   let y = H0 - 16; const p = [];
-  const band = (h, fill, label, pat) => { const hh = Math.max(h * k, h > 0 ? 3 : 0); if (!hh) return; y -= hh;
-    p.push(`<rect x="${x0}" y="${y.toFixed(1)}" width="${x1 - x0}" height="${hh.toFixed(1)}" fill="${fill}" stroke="var(--line-strong)" stroke-width=".6"/>`);
-    if (label) p.push(`<text x="${x1 + 4}" y="${(y + hh / 2 + 4).toFixed(1)}" font-size="11" fill="var(--ink-2)"></text>`); return hh; };
-  p.push(`<text x="${x0}" y="${H0 - 2}" font-size="12" fill="var(--ink-2)">${s.mode === "attic" ? "внутри (помещение под перекрытием)" : "внутри (мансарда)"}</text>`);
-  const slabM = s.mode === "attic" && s.base === "slab";
-  band(lin, s.lining === "wood" ? "#e9cf9f" : "#eceff3");
-  if (slabM) band(pos(s.slabTh, 220), "#a9afb8");
-  band(air, "var(--surface)");
-  const y2b = y; band(t2, "#f6e58d");
-  if (t2 > 0) { const st = pos(s.s2, 600), bw = pos(s.b2, 50); const sc = (x1 - x0) / 2400; for (let x = 150; x < 2400; x += st) p.push(`<rect x="${(x0 + x * sc).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(3, bw * sc).toFixed(1)}" height="${(y2b - y).toFixed(1)}" fill="#dfbb85" stroke="#a5773f" stroke-width=".6"/>`); }
-  const y1b = y; band(t1, "#f6e58d");
-  const hR = slabM ? 0 : rH * k; const sc = (x1 - x0) / 2400;
-  if (!slabM) for (let x = 300; x < 2400; x += pos(s.rStep, 600)) p.push(`<rect x="${(x0 + x * sc).toFixed(1)}" y="${(y1b - hR).toFixed(1)}" width="${Math.max(4, pos(s.rB, 50) * sc).toFixed(1)}" height="${hR.toFixed(1)}" fill="#dfbb85" stroke="#a5773f" stroke-width=".8"/>`);
-  const yTop = Math.min(y, y1b - hR);
-  p.push(`<line x1="${x0}" y1="${(yTop - 6).toFixed(1)}" x2="${x1}" y2="${(yTop - 6).toFixed(1)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 4"/>`);
-  p.push(`<text x="${x0}" y="${(yTop - 12).toFixed(1)}" font-size="12" fill="var(--ink-2)">${s.mode === "attic" ? "холодный чердак (αн = 12)" : (+s.aOut === 23 ? "наружу" : "вентзазор, мембрана, кровля — не учитываются")}</text>`);
-  return `<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="Разрез ската">${p.join("")}</svg>`;
+  const band = (h, fill) => { const hh = Math.max(h * k, h > 0 ? 3 : 0); if (!hh) return 0; y -= hh;
+    p.push(`<rect x="${x0}" y="${y.toFixed(1)}" width="${x1 - x0}" height="${hh.toFixed(1)}" fill="${fill}" stroke="var(--line-strong)" stroke-width=".6"/>`); return hh; };
+  const bars = (yb, yt, step, bw, off) => { for (let x = off; x < 2400; x += step) p.push(`<rect x="${(x0 + x * sc).toFixed(1)}" y="${yt.toFixed(1)}" width="${Math.max(4, bw * sc).toFixed(1)}" height="${(yb - yt).toFixed(1)}" fill="#dfbb85" stroke="#a5773f" stroke-width=".8"/>`); };
+  const film = (yy, col, dash) => p.push(`<line x1="${x0}" y1="${yy.toFixed(1)}" x2="${x1}" y2="${yy.toFixed(1)}" stroke="${col}" stroke-width="2.4"${dash ? ` stroke-dasharray="${dash}"` : ""}/>`);
+  const label = (yy, txt, col) => p.push(`<text x="${x0}" y="${yy.toFixed(1)}" font-size="12" fill="${col || "var(--ink-2)"}">${txt}</text>`);
+  label(H0 - 2, attic ? "снизу: тёплое помещение (потолок)" : "внутри (мансарда)");
+  let yTop;
+  if (!attic) {
+    band(lin, s.lining === "wood" ? "#e9cf9f" : "#eceff3");
+    band(air, "var(--surface)");
+    const y2b = y; band(t2, "#f6e58d");
+    if (t2 > 0) bars(y2b, y, pos(s.s2, 600), pos(s.b2, 50), 150);
+    const y1b = y; band(t1, "#f6e58d");
+    const hR = rH * k; bars(y1b, y1b - hR, pos(s.rStep, 600), pos(s.rB, 50), 300);
+    yTop = Math.min(y, y1b - hR);
+    p.push(`<line x1="${x0}" y1="${(yTop - 6).toFixed(1)}" x2="${x1}" y2="${(yTop - 6).toFixed(1)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 4"/>`);
+    label(yTop - 12, +s.aOut === 23 ? "наружу" : "вентзазор, мембрана, кровля — не учитываются");
+    yTop -= 68;
+  } else {
+    // снизу вверх: отделка потолка, прослойка, (плита), пароизоляция, утеплитель между балками, слой сверху, ветрозащита / настил
+    band(lin, s.lining === "wood" ? "#e9cf9f" : "#eceff3");
+    band(air, "var(--surface)");
+    if (slabM) band(pos(s.slabTh, 220), "#a9afb8");
+    const yV = y; y -= 3;
+    const y1b = y; band(t1, "#f6e58d");
+    let yIns = y;
+    if (!slabM) { const hR = rH * k; bars(y1b, y1b - hR, pos(s.rStep, 600), pos(s.rB, 50), 300); yIns = Math.min(y, y1b - hR); }
+    y = yIns;
+    const y2b = y; band(t2, "#f6e58d");
+    if (t2 > 0) bars(y2b, y, pos(s.s2, 600), pos(s.b2, 50), 150);
+    film(yV - 1.5, "#7c5cbf");
+    film(y - 2, "#2f8f83", "8 3");
+    label(y - 9, "ветрозащита / ходовой настил — не учитываются", "#2f8f83");
+    label(y - 26, "холодный чердак (αн = 12): воздух и кровля не учитываются");
+    p.push(`<text x="${x1}" y="${(yV + 11).toFixed(1)}" font-size="11" text-anchor="end" fill="#7c5cbf">пароизоляция</text>`);
+    yTop = y - 70;
+  }
+  // значок: что утепляется — скаты или перекрытие
+  const px = 456, py = yTop;
+  p.push(`<g stroke-linejoin="round">`
+    + `<rect x="${px + 6}" y="${py + 38}" width="70" height="22" fill="none" stroke="var(--ink-2)" stroke-width="1.2"/>`
+    + (attic
+      ? `<path d="M${px} ${py + 38} L${px + 41} ${py + 6} L${px + 82} ${py + 38}" fill="none" stroke="var(--ink-2)" stroke-width="1.2" stroke-dasharray="4 3"/><rect x="${px + 6}" y="${py + 34}" width="70" height="5" fill="#f6d34a" stroke="#a5773f" stroke-width=".8"/><text x="${px + 41}" y="${py + 30}" font-size="9" text-anchor="middle" fill="var(--ink-2)">чердак</text>`
+      : `<path d="M${px} ${py + 38} L${px + 41} ${py + 6} L${px + 82} ${py + 38}" fill="none" stroke="#f6d34a" stroke-width="6"/><path d="M${px} ${py + 38} L${px + 41} ${py + 6} L${px + 82} ${py + 38}" fill="none" stroke="#a5773f" stroke-width=".8"/><text x="${px + 41}" y="${py + 30}" font-size="9" text-anchor="middle" fill="var(--ink-2)" dy="23">мансарда</text>`)
+    + `</g>`);
+  const minY = Math.floor(py - 4);
+  return `<svg viewBox="0 ${minY} ${W0} ${H0 - minY}" role="img" aria-label="${attic ? "Разрез чердачного перекрытия" : "Разрез ската"}">${p.join("")}</svg>`;
 }
 function render() {
   const s = state;
@@ -429,9 +465,14 @@ function render() {
   document.querySelectorAll("[data-show]").forEach((el) => { const [k, vs] = el.dataset.show.split("="); el.hidden = !vs.split(",").includes(String(s[k])); });
   document.querySelectorAll("[data-show2]").forEach((el) => { const [k, vs] = el.dataset.show2.split("="); el.hidden = s.mode === "attic" && !vs.split(",").includes(String(s[k])); });
   $("pieSvg").innerHTML = pieSvg(s);
+  { const b1 = $("blkT1"), b2 = $("blkT2"); if (b1 && b2) { if (s.mode === "attic") { if (b1.nextElementSibling !== b2) b1.after(b2); } else if (b2.nextElementSibling !== b1) b2.after(b1); } }
+  $("pieCap").textContent = s.mode === "attic"
+    ? (s.base === "slab" ? "Разрез перекрытия по плите, без масштаба по ширине. Ветрозащита, ходовой настил, чердачное пространство и кровля в расчёт не входят." : "Разрез поперёк балок перекрытия, без масштаба по ширине. Ветрозащита, ходовой настил, чердачное пространство и кровля в расчёт не входят.")
+    : "Разрез поперёк стропил, без масштаба по ширине. Слои за вентилируемым зазором (мембрана, контробрешётка, обрешётка, кровля) в расчёт не входят.";
   const warns = [];
   const slabM = s.mode === "attic" && s.base === "slab";
-  if (!slabM && nn(s.t1, 0) > pos(s.rH, 200)) warns.push(`Утеплитель ${s.t1} мм толще стропила ${s.rH} мм: часть слоя окажется в вентзазоре. Нарастите стропила или перенесите часть утеплителя в поперечный слой.`);
+  if (!slabM && s.mode === "attic" && nn(s.t1, 0) > pos(s.rH, 200)) warns.push(`Утеплитель ${s.t1} мм выше балки ${s.rH} мм: верхняя часть лежит сплошным слоем, а расчёт считает древесину на всю толщину — результат с запасом. Точнее: укажите превышение как дополнительный слой сверху.`);
+  else if (!slabM && nn(s.t1, 0) > pos(s.rH, 200)) warns.push(`Утеплитель ${s.t1} мм толще стропила ${s.rH} мм: часть слоя окажется в вентзазоре. Нарастите стропила или перенесите часть утеплителя в поперечный слой.`);
   $("pieWarn").innerHTML = warns.map((w) => `<div class="warnbox">${esc(w)}</div>`).join("");
   if (!lastData) return;
   const r = compute(s, lastData); last = r;
@@ -466,14 +507,14 @@ function render() {
   rows.push(`<tr><td>${esc(r.i1.name)}<span class="sub">${esc(r.i1.src)}</span></td><td class="r">${fmt(r.cond === "A" ? r.i1.lA : r.i1.lB, 3)}</td><td class="r">${fmt(r.t1 / (r.cond === "A" ? r.i1.lA : r.i1.lB), 3)}</td></tr>`);
   if (r.t2 > 0) rows.push(`<tr><td>${esc(r.i2.name)} (поперечный слой)<span class="sub">${esc(r.i2.src)}</span></td><td class="r">${fmt(r.cond === "A" ? r.i2.lA : r.i2.lB, 3)}</td><td class="r">${fmt(r.t2 / (r.cond === "A" ? r.i2.lA : r.i2.lB), 3)}</td></tr>`);
   rows.push(`${r.slab && !(r.t2 > 0) ? "" : `<tr><td>${r.attic ? "Балки" : "Стропила"} и бруски: ${esc(r.pine.name)}<span class="sub">${esc(r.pine.src)}</span></td><td class="r">${fmt(r.cond === "A" ? r.pine.lA : r.pine.lB, 3)}</td><td class="r">—</td></tr>`}`);
-  const pr = r.parts.map((p) => `<tr><td>${esc(p.name)}</td><td class="r">${fmt(p.a * 100, 1)} %</td><td class="r">${fmt(p.R0, 3)}</td></tr>`).join("");
+  const pr = r.parts.map((p) => `<tr><td>${esc(r.attic ? p.name.replace("стропило", "балка") : p.name)}</td><td class="r">${fmt(p.a * 100, 1)} %</td><td class="r">${fmt(p.R0, 3)}</td></tr>`).join("");
   $("partsBox").innerHTML = `<table class="t"><thead><tr><th>Слой</th><th class="r">λ, Вт/(м·°С)</th><th class="r">R</th></tr></thead><tbody>${rows.join("")}</tbody></table>
-    <h3>Участки (поперечный слой / слой между стропилами)</h3>
+    <h3>${r.attic ? "Участки (слой сверху / слой между балками)" : "Участки (поперечный слой / слой между стропилами)"}</h3>
     <table class="t"><thead><tr><th>Участок</th><th class="r">Доля площади</th><th class="r">R₀ участка</th></tr></thead><tbody>${pr}
     <tr class="sum"><td>R₀усл по ф. (Г.5)</td><td></td><td class="r">${fmt(r.rUsl, 3)}</td></tr>
     <tr class="sum"><td>R₀пр = r · R₀усл</td><td></td><td class="r">${fmt(r.rPr, 3)}</td></tr>
     <tr class="sum"><td>R₀тр = ${String(r.NORM.a).replace(".", ",")} · ${fmt(r.gsop, 0)} + ${String(r.NORM.b).replace(".", ",")} (Табл. 3, ${r.NORM.col})</td><td></td><td class="r">${fmt(r.rReq, 3)}</td></tr></tbody></table>
-    ${r.slab ? "" : `<p class="hint">Без ${r.attic ? "балок" : "стропил"} (только утеплитель) было бы R₀ = ${fmt(r.parts[0].R0, 2)}; стропила снижают его на ${fmt((1 - r.rUsl / r.parts[0].R0) * 100, 0)} %.</p>`}`;
+    ${r.slab ? "" : `<p class="hint">Без ${r.attic ? "балок" : "стропил"} (только утеплитель) было бы R₀ = ${fmt(r.parts[0].R0, 2)}; ${r.attic ? "балки снижают" : "стропила снижают"} его на ${fmt((1 - r.rUsl / r.parts[0].R0) * 100, 0)} %.</p>`}`;
 }
 
 /* ---------- состояние, ссылка, город ---------- */
