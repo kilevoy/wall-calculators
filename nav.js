@@ -36,15 +36,15 @@
     + ".wc-nav a{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border-radius:8px;color:var(--ink-2,#3b424d);text-decoration:none;white-space:nowrap;transition:background-color .15s,color .15s}"
     + ".wc-nav a svg{flex:none;opacity:.85}"
     + ".wc-nav a:hover{background:var(--surface-sunk,#eef1f4);color:var(--ink,#1b1f26)}"
-    + ".wc-nav a[aria-current=page]{background:var(--acc-soft,#eef1f5);color:var(--acc-ink,#1e293b);box-shadow:inset 0 0 0 1px var(--acc-line,#c4ccd8);font-weight:600}"
+    + ".wc-nav a[aria-current=page]{background:var(--acc-soft,#eef1f5);color:var(--acc-ink,#1e293b);box-shadow:inset 0 0 0 1px var(--acc-line,#c4ccd8),inset 0 -3px 0 var(--acc,#334155);font-weight:600}"
     + ".wc-nav a[aria-current=page] svg{opacity:1}"
     + ".wc-nav a:focus-visible{outline:3px solid var(--focus,#2f6fed);outline-offset:-1px}"
     + ".wc-nav .wc-nav-home{color:var(--ink,#1b1f26);font-weight:600;margin-right:6px;padding-right:14px;border-radius:8px 0 0 8px;position:relative}"
     + ".wc-nav .wc-nav-home::after{content:\"\";position:absolute;right:0;top:8px;bottom:8px;width:1px;background:var(--line,#e1e5ea)}"
     + ".wc-nav .wc-nav-home[aria-current=page]{border-radius:8px}.wc-nav .wc-nav-home[aria-current=page]::after{display:none}"
     + ".wc-nav .theme-bar{flex:none;margin:0!important}"
-    + "@media (max-width:900px){.wc-nav .theme-switch>span:first-child{display:none}}"
-    + "@media (max-width:760px){.wc-nav-in{gap:4px;padding:4px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wc-nav-in::-webkit-scrollbar{display:none}.wc-nav-links{flex:none;overflow:visible}.wc-nav a{min-height:44px;font-size:15px}.wc-nav .theme-bar{padding-left:8px;border-left:1px solid var(--line,#e1e5ea)}.wc-nav .theme-switch button{min-height:40px;padding:0 12px;font-size:14px}}"
+    + ".wc-nav .theme-switch button{min-height:32px}"
+    + "@media (max-width:760px){.wc-nav-in{gap:4px;padding:4px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wc-nav-in::-webkit-scrollbar{display:none}.wc-nav-links{flex:none;overflow:visible}.wc-nav a{min-height:44px;font-size:15px}.wc-nav .theme-bar{padding-left:8px;border-left:1px solid var(--line,#e1e5ea)}.wc-nav .theme-switch button{min-height:44px;padding:0 12px;font-size:14px}}"
     + "@media print{.wc-nav{display:none!important}}";
   var st = document.createElement("style"); st.id = "wcNavCss"; st.textContent = css; document.head.appendChild(st);
   var nav = document.createElement("nav"); nav.className = "wc-nav no-print"; nav.id = "wcNav"; nav.setAttribute("aria-label", "Калькуляторы сайта");
@@ -57,7 +57,7 @@
   });
   // место для переключателя оформления: его скрипт найдёт .theme-bar и встроится в меню
   var themed = !!document.getElementById("wc-theme");
-  nav.innerHTML = html + "</div>" + (themed ? '<div class="theme-bar no-print"><div class="theme-switch" role="group" aria-label="Оформление сайта"><span>Оформление</span><span class="ts-seg"><button type="button" data-theme-v="a">Нейтральное</button><button type="button" data-theme-v="g">Газобетон</button></span></div></div>' : "") + "</div>";
+  nav.innerHTML = html + "</div>" + (themed ? '<div class="theme-bar no-print"><div class="theme-switch" role="group" aria-label="Оформление сайта"><span class="wc-ts-l">Тема</span><span class="ts-seg"><button type="button" data-theme-v="a">Нейтральное</button><button type="button" data-theme-v="g">Газобетон</button></span></div></div>' : "") + "</div>";
   function put() { document.body.insertBefore(nav, document.body.firstChild);
     // если текущий пункт не виден на узком экране — подвинуть ленту так, чтобы он был виден целиком
     var a = nav.querySelector("[aria-current]");
