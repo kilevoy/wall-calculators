@@ -423,6 +423,26 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
 
 #openFacTable td:first-child { white-space: nowrap; }
 
+.gab-sec { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--line); }
+.gab-list { display: flex; flex-direction: column; gap: var(--s3); margin-top: var(--s3); }
+.gab-card { border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3); background: #fff; }
+.gab-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-bottom: var(--s2); font-weight: var(--w-bold); }
+.gab-types { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s3); }
+.gab-type { display: flex; align-items: center; gap: var(--s2); padding: 6px 10px; border: 1px solid #c3c8d0; border-radius: var(--r); background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.gab-type svg { width: 84px; height: 46px; flex: none; }
+.gab-type span { display: flex; flex-direction: column; font-size: var(--fs-2); font-weight: var(--w-medium); line-height: 1.25; }
+.gab-type small { font-size: 12px; color: var(--muted); font-weight: 400; }
+.gab-type.active { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--surface-soft); }
+.gab-fields { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s2); align-items: end; }
+.gab-fields label.field { gap: 4px; }
+.gab-fields input::placeholder, .gab-open input::placeholder { color: #8a919c; }
+.gab-open { margin-top: var(--s2); }
+.gab-open .row-item { grid-template-columns: repeat(3, minmax(0, 1fr)) 40px; padding: 4px 0; }
+.gab-res { margin-top: var(--s2); font-size: var(--fs-1); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.gab-res b { color: var(--ink); }
+.gab-auto { display: block; color: var(--muted); margin-bottom: 2px; }
+@media (max-width: 760px) { .gab-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gab-type svg { width: 64px; height: 36px; } }
+@media (max-width: 420px) { .gab-types { grid-template-columns: 1fr; } }
 .th-result { margin-top: var(--s3, 12px); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; background: var(--surface-soft); }
 .th-result.ok { border-color: var(--ok-line); background: var(--ok-bg); }
 .th-result.warn { border-color: var(--warn-line); background: var(--warn-bg); }
@@ -451,7 +471,7 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
     <div class="hero-main">
       <h1>Расчёт объёмов газобетона</h1>
       <p class="hero-lead">Считает кубометры и штуки блоков за вычетом проёмов, поддоны, вес, клей, арматуру, U-блоки и бетон для армопояса и перемычек. Готовит заявку поставщику.</p>
-      <p class="hero-meta">Версия 1.1. Пометка <span class="est">ориентир.</span> стоит у значений по умолчанию, которые не взяты из норм или паспорта завода: замените их данными проекта и поставщика. Цены не заданы: расчёт стоимости появляется, когда вы их введёте.</p>
+      <p class="hero-meta">Версия 1.2. Пометка <span class="est">ориентир.</span> стоит у значений по умолчанию, которые не взяты из норм или паспорта завода: замените их данными проекта и поставщика. Цены не заданы: расчёт стоимости появляется, когда вы их введёте.</p>
     </div>
     <div class="hero-right no-print">
       <a href="#verdictCard" class="btn-sm primary to-result">К результату ↓</a>
@@ -513,7 +533,7 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
         <div data-show="geoMode=perim">
           <div class="grid-2">
             <label class="field">Периметр, м<input class="num" data-k="perim" inputmode="decimal"></label>
-            <label class="field">Фронтоны и прочее, м²<input class="num" data-k="gables" inputmode="decimal"></label>
+            <label class="field">Прочая кладка, м²<span class="hint">фронтоны задаются ниже</span><input class="num" data-k="gables" inputmode="decimal" placeholder="0"></label>
           </div>
           <div class="mt3">
             <div class="sub-label">Периметр измерен</div>
@@ -535,13 +555,6 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
             <label class="field">Высота кладки этажа, м<span class="hint" id="rowsHint">&nbsp;</span><input class="num" data-k="floorH" inputmode="decimal"></label>
             <label class="field" data-show="storeys=1m"><span>Мансардная стенка, м <span class="est">ориентир.</span></span><span class="hint" id="kneeHint">&nbsp;</span><input class="num" data-k="kneeH" inputmode="decimal"></label>
           </div>
-          <div data-show="geoMode=rect">
-            <div class="chk-row"><label class="chk"><input type="checkbox" data-k="gablesOn"> Фронтоны из газобетона (на фасадах Б и Г)</label></div>
-            <div class="grid-2 mt3" data-show="gablesOn">
-              <label class="field"><span>Уклон кровли, ° <span class="est">ориентир.</span></span><input class="num" data-k="roofAngle" inputmode="decimal"></label>
-              <div class="hint" id="gableHint" style="align-self:end"></div>
-            </div>
-          </div>
           <p class="hint mt3" id="perimHint"></p>
         </div>
 
@@ -549,10 +562,23 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
           <p class="hint" style="margin-top:0">Длину каждой стены задавайте по оси (середине толщины), иначе углы посчитаются дважды. «Повторов» — сколько раз стена встречается, например на каждом этаже.</p>
           <div class="rows" id="wallRows"></div>
           <div class="grid-2 mt3">
-            <label class="field">Фронтоны и прочее, м²<input class="num" data-k="gables" inputmode="decimal"></label>
+            <label class="field">Прочая кладка, м²<span class="hint">фронтоны задаются ниже</span><input class="num" data-k="gables" inputmode="decimal" placeholder="0"></label>
             <label class="field">Высота этажа для рядов, м<span class="hint">для подсказки о кратности блоку</span><input class="num" data-k="floorH" inputmode="decimal"></label>
           </div>
           <button type="button" class="btn-sm mt3 add-btn no-print" id="addWall">+ Добавить стену</button>
+        </div>
+        <div class="gab-sec">
+          <div class="chk-row"><label class="chk"><input type="checkbox" data-k="gablesOn"> Фронтоны из газобетона</label></div>
+          <div data-show="gablesOn">
+            <p class="hint mt3">Пустые поля заполняются сами: основание — ширина дома по оси, высота — по уклону кровли, толщина — как у наружных стен. Введите своё число, если размер другой.</p>
+            <div class="grid-2 mt3">
+              <label class="field"><span>Уклон кровли, ° <span class="est">ориентир.</span></span><span class="hint">для высоты фронтона по умолчанию</span><input class="num" data-k="roofAngle" inputmode="decimal" placeholder="например 30"></label>
+              <label class="field"><span>Запас на подрезку скатных рядов, % <span class="est">ориентир.</span></span><span class="hint">для стен остаётся свой запас (шаг 5)</span><input class="num" data-k="gabTrim" inputmode="decimal" placeholder="например 7"></label>
+            </div>
+            <div class="gab-list" id="gabRows"></div>
+            <button type="button" class="btn-sm mt3 add-btn no-print" id="addGab">+ Фронтон другого размера</button>
+            <div class="row-sum" id="gabSum"></div>
+          </div>
         </div>
         <p class="hint mt3">Фронтоны не армируются и не входят в длину армопояса. Армопояс — по верху каждого уровня (этаж, мансардная стенка).</p>
       </section>
@@ -736,7 +762,7 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
     <summary>Как посчитано</summary>
     <table class="formula">
       <tr><th>Величина</th><th>Формула</th></tr>
-      <tr><td>Дом длина × ширина</td><td>Длина по оси фасадов А и В: L − t, Б и Г: W − t; периметр по оси 2·(L + W) − 4·t. Уровни: этаж; этаж + мансардная стенка; два этажа. Фронтон: два треугольника с основанием W − t и высотой (W − t)/2 · tg уклона.</td></tr>
+      <tr><td>Дом длина × ширина</td><td>Длина по оси фасадов А и В: L − t, Б и Г: W − t; периметр по оси 2·(L + W) − 4·t. Уровни: этаж; этаж + мансардная стенка; два этажа. Фронтоны: треугольник b·h/2 или трапеция (a + b)/2·h; по умолчанию b = W − t, h = (b − a)/2 · tg уклона, толщина как у наружных стен; минус окна фронтона; запас на подрезку скатных рядов отдельно (7 %, ориентир.).</td></tr>
       <tr><td>Длина по оси</td><td>По наружной грани: L = P − 4·t (для любого дома с прямыми углами разница между наружным и осевым периметром равна 4·t). По оси: L = P.</td></tr>
       <tr><td>Площадь брутто</td><td>Наружные: L · H · этажей + фронтоны (или Σ длина · высота · повторов). Внутренние: длина · высота.</td></tr>
       <tr><td>Площадь под обычные блоки</td><td>Брутто − проёмы − перемычки (длина · высота перемычки) − армопояс (длина · высота пояса).</td></tr>
@@ -761,7 +787,7 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
 <script>
 "use strict";
 /* Расчёт объёмов газобетона v1.0 */
-const VERSION = "1.1";
+const VERSION = "1.2";
 const STORE_KEY = "gazobeton_v11";
 const TEPLO_URL = "../teplo/"; // относительный путь к теплотехническому калькулятору: сайт можно переносить целиком
 const PALLET_M3_DEFAULT = 1.8;   // ориентир для «шт на поддоне» по умолчанию
@@ -778,10 +804,12 @@ const OPEN_TYPES = { win: "Окно", door: "Дверь", hole: "Проём" };
 const OPEN_LOCS = { A: "Фасад А", B: "Фасад Б", C: "Фасад В", D: "Фасад Г", int: "Внутр. несущие", part: "Перегородки" };
 const locGroup = (loc) => (loc === "int" || loc === "part") ? loc : "ext";
 
+function newGab() { return { type: "tri", b: "", a: "", h: "", t: "", n: 2, open: [] }; }
 function defaults() {
   return {
     geoMode: "rect", houseL: 10, houseW: 8, storeys: "1", kneeH: 1.2, gablesOn: false, roofAngle: 30,
     perim: 36, perimType: "outer", floorH: 3, gables: 0,
+    gabTrim: 7, gabs: [newGab()],
     walls: [{ name: "Стена 1", len: 10, h: 3, n: 1 }, { name: "Стена 2", len: 8, h: 3, n: 1 }],
     blockL: 600, blockH: 250, uL: 600,
     groups: {
@@ -844,15 +872,11 @@ function calc(s) {
     r.Laxis = 2 * la + 2 * wa;
     const facLen = { A: la, B: wa, C: la, D: wa };
     levels.forEach(lv => ["A", "B", "C", "D"].forEach(f => extWalls.push({ len: facLen[f], h: lv.h, n: 1, fac: f, kind: lv.kind })));
-    gables = 0;
-    if (s.gablesOn) {
-      const tri = wa > 0 ? wa * wa / 4 * Math.tan(num(s.roofAngle) * Math.PI / 180) : 0;
-      r.gableTri = tri; gables = 2 * tri;
-    }
+    gables = 0; r.gabBaseAuto = wa > 0 ? wa : 0;
     const Hs = levels.reduce((a, lv) => a + lv.h, 0);
     ["A", "B", "C", "D"].forEach(f => {
       const outer = (f === "A" || f === "C") ? L : W;
-      r.facades[f] = { outer, axis: facLen[f], gross: outer * Hs + ((f === "B" || f === "D") && s.gablesOn ? r.gableTri : 0), open: 0, cnt: 0 };
+      r.facades[f] = { outer, axis: facLen[f], gross: outer * Hs, open: 0, cnt: 0 };
     });
     if (L > 0 && W > 0 && (la <= 0 || wa <= 0)) r.warn.push("Размеры дома меньше толщины стены.");
   } else if (s.geoMode === "perim") {
@@ -864,7 +888,29 @@ function calc(s) {
     extWalls = s.walls.map(w => ({ len: num(w.len), h: num(w.h), n: num(w.n) }));
     r.Laxis = extWalls.reduce((a, w) => a + w.len * w.n, 0);
   }
-  r.gablesArea = gables;
+  r.gablesArea = 0;
+  // фронтоны: у каждого свои размеры, толщина и окна; пустые поля — значения по умолчанию
+  r.gabs = [];
+  if (s.gablesOn) (s.gabs || []).forEach((g, i) => {
+    const tg = Math.tan(num(s.roofAngle) * Math.PI / 180);
+    const bAuto = g.b === "" || g.b === null || g.b === undefined, aAuto = g.type === "trap" && (g.a === "" || g.a == null);
+    const b = bAuto ? num(r.gabBaseAuto) : num(g.b);
+    const a = g.type === "trap" ? Math.min(num(g.a), b) : 0;
+    const hAuto = g.h === "" || g.h == null;
+    const h = hAuto ? Math.max(0, (b - a) / 2 * tg) : num(g.h);
+    const tAuto = g.t === "" || g.t == null;
+    const t = tAuto ? num(s.groups.ext.t) : num(g.t);
+    const n = num(g.n);
+    const area1 = g.type === "trap" ? (a + b) / 2 * h : b * h / 2;
+    const open1 = (g.open || []).reduce((x, o) => x + num(o.w) * num(o.h) * num(o.n), 0);
+    const net1 = Math.max(0, area1 - open1);
+    const v = net1 * t / 1000 * n;
+    r.gabs.push({ i, type: g.type, b, a, h, t, n, area1, open1, net1, v, bAuto, hAuto, tAuto, aAuto });
+    r.gablesArea += net1 * n;
+    if (open1 > area1 && area1 > 0) r.warn.push(`Фронтон ${i + 1}: окна больше площади фронтона.`);
+    if (b <= 0 && n > 0) r.warn.push(`Фронтон ${i + 1}: задайте ширину основания.`);
+    if (aAuto) r.warn.push(`Фронтон ${i + 1}: для трапеции задайте ширину верха.`);
+  });
   const lenOf = (ws) => ws.reduce((a, w) => a + w.len * w.n, 0);
   const areaOf = (ws) => ws.reduce((a, w) => a + w.len * w.h * w.n, 0);
   const wallsByG = {
@@ -980,6 +1026,47 @@ function calc(s) {
     tot.wDry += wDry; tot.wWet += wWet; tot.u += uPcs; tot.wallW += gr.wallW;
     if (!(ppp > 0)) tot.palletsKnown = false;
   });
+  // фронтоны: группируем по толщине блока, запас — на подрезку скатных рядов
+  const trim = num(s.gabTrim) / 100, GE = s.groups.ext;
+  const byT = {}; r.gabs.forEach(x => { if (x.v > 0 && x.t > 0) (byT[x.t] = byT[x.t] || []).push(x); });
+  const tKeys = Object.keys(byT).map(Number).sort((p, q) => p - q);
+  tKeys.forEach(tm => {
+    const xs = byT[tm], t = tm / 1000, vb = bl * bh * t;
+    const vOrd = xs.reduce((p, x) => p + x.v, 0), net = xs.reduce((p, x) => p + x.net1 * x.n, 0);
+    const gross = xs.reduce((p, x) => p + x.area1 * x.n, 0), openArea = xs.reduce((p, x) => p + x.open1 * x.n, 0);
+    const vRes = vOrd * (1 + trim);
+    const pcs = vb > 0 ? ceil(vRes / vb) : 0;
+    const pppAuto = vb > 0 ? Math.max(1, floor(PALLET_M3_DEFAULT / vb)) : 0;
+    const ppp = (GE.ppp !== "" && tm === num(GE.t)) ? num(GE.ppp) : pppAuto;
+    const pallets = ppp > 0 ? ceil(pcs / ppp) : 0;
+    const orderPcs = s.wholePallets && ppp > 0 ? pallets * ppp : pcs;
+    const vOrder = orderPcs * vb;
+    const rho = GE.mark === "custom" ? num(GE.rho) : MARKS[GE.mark];
+    const wDry = vOrder * rho, wWet = wDry * (1 + num(s.moisture) / 100);
+    let cost = "";
+    if (GE.price !== "" && isFinite(GE.price)) cost = GE.priceUnit === "m3" ? vOrder * GE.price : pallets * GE.price;
+    const name = tKeys.length > 1 ? `Фронтоны ${fmt(tm)} мм` : "Фронтоны";
+    const gr = { id: "gab" + tm, name, short: name, t: tm, mark: GE.mark, rho, gross, openArea, lintArea: 0, beltArea: 0, ordArea: net, net, vNet: vOrd, vOrd, vRes, vb, pcs,
+      ppp, pppAuto, pallets, orderPcs, vOrder, wDry, wWet, uPcs: 0, cost, uCost: "", uLint: 0, uBelt: 0, len: 0, wallW: vOrd * rho * (1 + num(s.moisture) / 100), priceUnit: GE.priceUnit, gab: true };
+    r.groups[gr.id] = gr;
+    tot.vNet += vOrd; tot.aNet += net; tot.vOrd += vOrd; tot.wallW += gr.wallW;
+    const E = r.groups.ext;
+    if (E && tm === num(GE.t) && E.vb > 0) {
+      // тот же блок, что у наружных стен: один заказ и общее округление до поддонов
+      tot.pcs -= E.orderPcs; tot.pallets -= E.pallets; tot.vOrder -= E.vOrder; tot.wDry -= E.wDry; tot.wWet -= E.wWet;
+      E.pcs = ceil((E.vRes + vRes) / E.vb - 1e-9);
+      E.pallets = E.ppp > 0 ? ceil(E.pcs / E.ppp) : 0;
+      E.orderPcs = s.wholePallets && E.ppp > 0 ? E.pallets * E.ppp : E.pcs;
+      E.vOrder = E.orderPcs * E.vb; E.wDry = E.vOrder * E.rho; E.wWet = E.wDry * (1 + num(s.moisture) / 100);
+      if (GE.price !== "" && isFinite(GE.price)) E.cost = GE.priceUnit === "m3" ? E.vOrder * GE.price : E.pallets * GE.price;
+      E.withGab = vRes;
+      Object.assign(gr, { merged: true, orderPcs: 0, pallets: 0, vOrder: 0, wDry: 0, wWet: 0, cost: "" });
+      tot.pcs += E.orderPcs; tot.pallets += E.pallets; tot.vOrder += E.vOrder; tot.wDry += E.wDry; tot.wWet += E.wWet;
+    } else {
+      tot.pcs += orderPcs; tot.pallets += pallets; tot.vOrder += vOrder; tot.wDry += wDry; tot.wWet += wWet;
+      if (!(ppp > 0)) tot.palletsKnown = false;
+    }
+  });
   // клей
   const glueKg = tot.vNet * num(s.glueRate);
   const bags = num(s.bagKg) > 0 ? ceil(glueKg / num(s.bagKg)) : 0;
@@ -990,7 +1077,7 @@ function calc(s) {
   // смета: материалы
   const has = (p) => p !== "" && p !== undefined && isFinite(p);
   const mat = [], work = []; let matMissing = [], workMissing = [];
-  GROUPS.forEach(gd => { const gr = r.groups[gd.id]; if (!gr) return;
+  GROUPS.concat(Object.values(r.groups).filter(g => g.gab).map(g => ({ id: g.id, short: g.short }))).forEach(gd => { const gr = r.groups[gd.id]; if (!gr) return;
     if (gr.orderPcs > 0) { if (gr.cost !== "") mat.push({ k: `Блоки: ${gd.short.toLowerCase()}`, q: gr.priceUnit === "pallet" ? `${fmt(gr.pallets)} под.` : `${fmt(gr.vOrder, 2)} м³`, v: gr.cost }); else matMissing.push(`блоки (${gd.short.toLowerCase()})`); }
     if (gr.uPcs > 0) { if (gr.uCost !== "") mat.push({ k: `U-блоки: ${gd.short.toLowerCase()}`, q: `${fmt(gr.uPcs)} шт`, v: gr.uCost }); else matMissing.push(`U-блоки (${gd.short.toLowerCase()})`); }
   });
@@ -999,7 +1086,7 @@ function calc(s) {
   opt(mat, matMissing, s.rebarPrice, rebarKg / 1000, "Арматура", `${fmt(rebarKg / 1000, 3)} т`);
   opt(mat, matMissing, s.concretePrice, concrete, "Бетон", `${fmt(concrete, 2)} м³`);
   // смета: работа
-  const wallGs = ["ext", "int"].map(g => r.groups[g]).filter(Boolean);
+  const wallGs = ["ext", "int"].map(g => r.groups[g]).filter(Boolean).concat(Object.values(r.groups).filter(g => g.gab));
   const wallQ = s.workWallUnit === "m3" ? wallGs.reduce((a, g) => a + g.vNet, 0) : wallGs.reduce((a, g) => a + g.net, 0);
   opt(work, workMissing, s.workWall, wallQ, "Кладка стен", s.workWallUnit === "m3" ? `${fmt(wallQ, 2)} м³` : `${fmt(wallQ, 2)} м²`);
   const pg = r.groups.part;
@@ -1058,7 +1145,56 @@ function openRowsHtml() {
     <label class="field">Кол-во<input class="num" data-k="openings.${i}.n" inputmode="numeric"></label>
     <button type="button" class="row-del no-print" data-del="openings" data-i="${i}" aria-label="Удалить проём">×</button></div>`).join("");
 }
+const GAB_PIC = {
+  tri: '<svg viewBox="0 0 84 46" aria-hidden="true"><path d="M6 38H78L42 8Z" fill="#e7e9ec" stroke="#16181d" stroke-width="1.5" stroke-linejoin="round"/><path d="M42 8V38" stroke="#545b68" stroke-dasharray="3 2"/><text x="42" y="45" font-size="8" text-anchor="middle" fill="#3d434d">основание</text><text x="46" y="26" font-size="8" fill="#3d434d">h</text></svg>',
+  trap: '<svg viewBox="0 0 84 46" aria-hidden="true"><path d="M6 38H78L58 12H26Z" fill="#e7e9ec" stroke="#16181d" stroke-width="1.5" stroke-linejoin="round"/><path d="M42 12V38" stroke="#545b68" stroke-dasharray="3 2"/><text x="42" y="9" font-size="8" text-anchor="middle" fill="#3d434d">верх</text><text x="42" y="45" font-size="8" text-anchor="middle" fill="#3d434d">основание</text><text x="46" y="28" font-size="8" fill="#3d434d">h</text></svg>'
+};
+function gabRowsHtml() {
+  return state.gabs.map((g, i) => `<div class="gab-card" data-gab="${i}">
+    <div class="gab-head"><span>Фронтон ${i + 1}</span>${state.gabs.length > 1 ? `<button type="button" class="row-del no-print" data-del="gabs" data-i="${i}" aria-label="Удалить фронтон ${i + 1}">×</button>` : ""}</div>
+    <div class="gab-types" role="group" aria-label="Форма фронтона ${i + 1}">
+      <button type="button" class="gab-type" data-k="gabs.${i}.type" data-v="tri" aria-label="Треугольный">${GAB_PIC.tri}<span>Треугольный<small>двускатная кровля</small></span></button>
+      <button type="button" class="gab-type" data-k="gabs.${i}.type" data-v="trap" aria-label="Трапециевидный">${GAB_PIC.trap}<span>Трапеция<small>вальма, ломаная кровля</small></span></button>
+    </div>
+    <div class="gab-fields">
+      <label class="field">Основание, м<input class="num" data-k="gabs.${i}.b" inputmode="decimal" id="gabB_${i}"></label>
+      <label class="field" data-show="gabs.${i}.type=trap">Верх, м<input class="num" data-k="gabs.${i}.a" inputmode="decimal" placeholder="например 2,5"></label>
+      <label class="field">Высота, м<input class="num" data-k="gabs.${i}.h" inputmode="decimal" id="gabH_${i}"></label>
+      <label class="field">Толщина, мм<input class="num" data-k="gabs.${i}.t" inputmode="numeric" id="gabT_${i}"></label>
+      <label class="field">Сколько таких, шт<input class="num" data-k="gabs.${i}.n" inputmode="numeric" placeholder="2"></label>
+    </div>
+    <div class="gab-open">
+      <div class="rows">${g.open.map((o, j) => `<div class="row-item">
+        <label class="field">Окно: ширина, м<input class="num" data-k="gabs.${i}.open.${j}.w" inputmode="decimal" placeholder="например 0,9"></label>
+        <label class="field">Высота, м<input class="num" data-k="gabs.${i}.open.${j}.h" inputmode="decimal" placeholder="например 1,2"></label>
+        <label class="field">Кол-во в одном<input class="num" data-k="gabs.${i}.open.${j}.n" inputmode="numeric" placeholder="1"></label>
+        <button type="button" class="row-del no-print" data-del="gabs.${i}.open" data-i="${j}" aria-label="Удалить окно">×</button></div>`).join("")}</div>
+      <button type="button" class="btn-sm mt3 add-btn no-print" data-addopen="${i}">+ Окно во фронтоне</button>
+    </div>
+    <div class="gab-res" id="gabRes_${i}"></div>
+  </div>`).join("");
+}
+function renderGabInfo(r) {
+  const tg = num(state.roofAngle);
+  (r.gabs || []).forEach(x => {
+    const b = document.getElementById(`gabB_${x.i}`), h = document.getElementById(`gabH_${x.i}`), t = document.getElementById(`gabT_${x.i}`);
+    if (b) b.placeholder = x.bAuto ? (x.b > 0 ? fmt(x.b, 2) : "например 7,6") : "";
+    if (h) h.placeholder = x.hAuto ? fmt(x.h, 2) : "";
+    if (t) t.placeholder = x.tAuto ? fmt(x.t) : "";
+    const auto = [];
+    if (x.bAuto && x.b > 0) auto.push(`основание ${fmt(x.b, 2)} м — ширина дома по оси`);
+    if (x.hAuto) auto.push(`высота ${fmt(x.h, 2)} м — по уклону ${fmt(tg)}°`);
+    if (x.tAuto) auto.push(`толщина ${fmt(x.t)} мм — как у наружных стен`);
+    const el = document.getElementById(`gabRes_${x.i}`); if (!el) return;
+    el.innerHTML = (auto.length ? `<span class="gab-auto">Пустые поля: ${auto.join(", ")}.</span>` : "") + (x.area1 > 0 ? `Площадь одного: ${x.type === "trap" ? `(${fmt(x.a, 2)} + ${fmt(x.b, 2)}) / 2 × ${fmt(x.h, 2)}` : `${fmt(x.b, 2)} × ${fmt(x.h, 2)} / 2`} = <b>${fmt(x.area1, 2)} м²</b>${x.open1 > 0 ? ` − окна ${fmt(x.open1, 2)} = <b>${fmt(x.net1, 2)} м²</b>` : ""}. Кладка ${fmt(x.n)} шт × ${fmt(x.t)} мм: <b>${fmt(x.v, 2)} м³</b>`
+      : "Задайте размеры: площадь пока 0.");
+  });
+  const sum = document.getElementById("gabSum");
+  if (sum) { const gg = Object.values(r.groups).filter(g => g.gab);
+    sum.innerHTML = gg.length ? gg.map(g => `${g.name}: ${fmt(g.vOrd, 2)} м³ + подрезка ${fmt(num(state.gabTrim), 1)}% = <b>${fmt(g.vRes, 2)} м³</b>, ${fmt(g.pcs)} шт блока ${fmt(num(state.blockL))}×${fmt(num(state.blockH))}×${fmt(g.t)}${g.merged ? " (в заказе вместе с наружными стенами)" : ""}`).join("<br>") : ""; }
+}
 function renderLists() {
+  const gr = document.getElementById("gabRows"); if (gr) gr.innerHTML = gabRowsHtml();
   document.getElementById("wallRows").innerHTML = wallRowsHtml();
   document.getElementById("openRows").innerHTML = openRowsHtml();
 }
@@ -1080,7 +1216,7 @@ function syncVisibility() {
     const v = getP(path);
     el.hidden = val === undefined ? !v : (neg ? String(v) === val : String(v) !== val);
   });
-  document.querySelectorAll(".opt-btn[data-v]").forEach(el => el.classList.toggle("active", String(getP(el.dataset.k)) === el.dataset.v));
+  document.querySelectorAll(".opt-btn[data-v], .gab-type[data-v]").forEach(el => { const on = String(getP(el.dataset.k)) === el.dataset.v; el.classList.toggle("active", on); el.setAttribute("aria-pressed", on ? "true" : "false"); });
 }
 
 /* ---------- отрисовка результата ---------- */
@@ -1090,7 +1226,7 @@ function render() {
   const T = r.tot;
   document.getElementById("bigM3").textContent = fmt(T.vOrder, 2);
   document.getElementById("bigPcs").textContent = fmt(T.pcs);
-  document.getElementById("bigSub").innerHTML = `Нетто без запаса ${fmt(T.vOrd, 2)} м³, запас ${fmt(num(state.reserve), 1)}%${state.wholePallets ? ", округлено до целых поддонов" : ""}`;
+  document.getElementById("bigSub").innerHTML = `Нетто без запаса ${fmt(T.vOrd, 2)} м³, запас ${fmt(num(state.reserve), 1)}%${Object.values(r.groups).some(g => g.gab) ? `, фронтоны +${fmt(num(state.gabTrim), 1)}% на подрезку` : ""}${state.wholePallets ? ", округлено до целых поддонов" : ""}`;
   const weightTxt = num(state.moisture) > 0 ? `${fmt(T.wWet / 1000, 1)} <small>т (сухой ${fmt(T.wDry / 1000, 1)})</small>` : `${fmt(T.wDry / 1000, 1)} <small>т сухой</small>`;
   document.getElementById("kpiRow").innerHTML = [
     ["Поддоны", T.palletsKnown ? `${fmt(T.pallets)} <small>шт</small>` : "—"],
@@ -1122,7 +1258,7 @@ function render() {
   const gs = Object.values(r.groups);
   document.getElementById("grpTable").innerHTML = `<tr><th>Группа</th><th class="num">Брутто, м²</th><th class="num">Проёмы, м²</th><th class="num">Нетто, м³</th><th class="num">Заказ</th></tr>` +
     gs.map(g => `<tr><td>${g.name}<span class="src-pill">${g.t} мм · ${g.mark === "custom" ? fmt(g.rho) + " кг/м³" : g.mark}</span></td>
-      <td class="num">${fmt(g.gross, 2)}</td><td class="num">${fmt(g.openArea, 2)}</td><td class="num">${fmt(g.vOrd, 2)}</td><td class="num">${fmt(g.orderPcs)} шт<span class="src-pill">${fmt(g.vOrder, 2)} м³ · ${fmt(g.pallets)} под.</span></td></tr>`).join("") +
+      <td class="num">${fmt(g.gross, 2)}</td><td class="num">${fmt(g.openArea, 2)}</td><td class="num">${fmt(g.vOrd, 2)}</td><td class="num">${g.merged ? `в заказе наружных стен<span class="src-pill">с подрезкой ${fmt(g.vRes, 2)} м³</span>` : `${fmt(g.orderPcs)} шт<span class="src-pill">${fmt(g.vOrder, 2)} м³ · ${fmt(g.pallets)} под.</span>`}</td></tr>`).join("") +
     `<tr class="total-row"><td>Итого</td><td class="num">${fmt(gs.reduce((a, g) => a + g.gross, 0), 2)}</td><td class="num">${fmt(gs.reduce((a, g) => a + g.openArea, 0), 2)}</td><td class="num">${fmt(r.tot.vOrd, 2)}</td><td class="num">${fmt(r.tot.pcs)} шт<span class="src-pill">${fmt(r.tot.vOrder, 2)} м³ · ${fmt(r.tot.pallets)} под.</span></td></tr>` +
     `<tr><td colspan="5" class="small" style="white-space:normal">Блоки нетто — без проёмов, перемычек и армопояса, без запаса. Перемычки: ${fmt(gs.reduce((a, g) => a + g.lintArea, 0), 2)} м², армопояс: ${fmt(gs.reduce((a, g) => a + g.beltArea, 0), 2)} м².</td></tr>`;
   // таблица материалов
@@ -1162,7 +1298,7 @@ function render() {
   it("Длина несущих стен всего", `${fmt((ge ? ge.len : 0) + (gi ? gi.len : 0), 2)} м`);
   const gp = r.groups.part; if (gp) it("Длина перегородок", `${fmt(gp.len, 2)} м`);
   if (r.levels.length) it("Высота кладки наружных стен", `${r.levels.map(l => fmt(l.h, 2)).join(" + ")} = ${fmt(r.levels.reduce((a, l) => a + l.h, 0), 2)} м`);
-  if (r.gablesArea > 0) it("Фронтоны", `${fmt(r.gablesArea, 2)} м²`);
+  (r.gabs || []).filter(x => x.n > 0 && x.area1 > 0).forEach(x => it(`Фронтон ${x.i + 1}${x.type === "trap" ? " (трапеция)" : ""} × ${fmt(x.n)}`, `${fmt(x.net1, 2)} м² · ${fmt(x.t)} мм`));
   sec("Ряды кладки (блок " + fmt(num(state.blockH)) + " мм)");
   r.rowsInfo.forEach(x => it(x.name, `рядов: ${fmt(x.rows)}${x.rest > 1e-6 ? ` + подрезка ${fmt(x.rest * 1000)} мм` : ", ровно"}`));
   if (ge && num(state.blockL) > 0) it("Блоков в ряду наружных стен (по оси)", state.geoMode === "list" ? "—" : `≈ ${fmt(r.Laxis / (num(state.blockL) / 1000), 1)} шт`);
@@ -1187,10 +1323,11 @@ function render() {
   const rh = (h) => bhm > 0 && h > 0 ? (Math.abs(h / bhm - Math.round(h / bhm)) < 1e-6 ? `рядов: ${fmt(Math.round(h / bhm))}, ровно` : `рядов: ${fmt(h / bhm, 2)} — не кратно блоку`) : " ";
   document.getElementById("rowsHint").textContent = rh(num(state.floorH));
   document.getElementById("kneeHint").textContent = rh(num(state.kneeH));
-  const gh = document.getElementById("gableHint"); if (gh) gh.textContent = r.gableTri ? `Фронтон: ${fmt(r.gableTri, 2)} м² × 2 = ${fmt(r.gablesArea, 2)} м²` : "";
+
 
   // нижняя панель
   document.getElementById("sumBar").innerHTML = `<span>Блоки <b>${fmt(T.vOrder, 2)} м³</b> · ${fmt(T.pcs)} шт</span><span>Поддоны <b>${fmt(T.pallets)}</b></span><span>Клей <b>${fmt(r.bags)}</b> меш.</span><span><b>${fmt(T.wDry / 1000, 1)} т</b></span>${tot$ > 0 ? `<span><b>${fmt(tot$)} ₽</b></span>` : ""}<button type="button" class="sb-go" onclick="document.getElementById('verdictCard').scrollIntoView({behavior:'smooth'})">К итогу</button>`;
+  renderGabInfo(r);
   document.getElementById("orderPre").textContent = orderText(r);
   saveState();
 }
@@ -1223,6 +1360,8 @@ function loadState() {
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const d = JSON.parse(raw); const def = defaults();
     state = Object.assign(def, d); state.groups = Object.assign(def.groups, d.groups || {});
     GROUPS.forEach(g => state.groups[g.id] = Object.assign(defaults().groups[g.id], (d.groups || {})[g.id] || {}));
+    if (!Array.isArray(state.gabs) || !state.gabs.length) state.gabs = def.gabs;
+    state.gabs = state.gabs.map(x => Object.assign(newGab(), x, { open: Array.isArray(x.open) ? x.open : [] }));
     state.thermo = Object.assign(defaults().thermo, d.thermo || {});
     if (!Array.isArray(state.walls)) state.walls = def.walls; if (!Array.isArray(state.openings)) state.openings = def.openings; } } catch (e) { state = defaults(); }
 }
@@ -1408,7 +1547,9 @@ document.addEventListener("click", e => {
     const cur = getP(b.dataset.k); const v = typeof cur === "number" || /^\d+$/.test(b.dataset.v) && b.dataset.k.endsWith(".t") ? +b.dataset.v : b.dataset.v;
     setP(b.dataset.k, v); syncInputs(); render(); return;
   }
-  if (b.dataset.del) { state[b.dataset.del].splice(+b.dataset.i, 1); renderLists(); syncInputs(); render(); return; }
+  if (b.dataset.del) { getP(b.dataset.del).splice(+b.dataset.i, 1); renderLists(); syncInputs(); render(); return; }
+  if (b.dataset.addopen !== undefined) { const g = state.gabs[+b.dataset.addopen]; g.open.push({ w: 0.9, h: 1.2, n: 1 }); renderLists(); syncInputs(); render();
+    const ins = document.querySelectorAll(`[data-gab="${b.dataset.addopen}"] .gab-open input`); if (ins.length) ins[ins.length - 3].focus(); return; }
 });
 function init() {
   document.getElementById("groupBoxes").innerHTML = GROUPS.map(groupBoxHtml).join("");
@@ -1419,6 +1560,8 @@ function init() {
   if (imp) { applyImport(imp); history.replaceState(null, "", location.pathname); }
   thermoInit();
   document.getElementById("addWall").addEventListener("click", () => { state.walls.push({ name: `Стена ${state.walls.length + 1}`, len: 0, h: num(state.floorH, 3), n: 1 }); renderLists(); syncInputs(); render(); });
+  document.getElementById("addGab").addEventListener("click", () => { state.gabs.push(newGab()); renderLists(); syncInputs(); render();
+    const c = document.querySelector(`[data-gab="${state.gabs.length - 1}"] input`); if (c) c.focus(); });
   document.getElementById("addOpen").addEventListener("click", () => { state.openings.push({ type: "win", loc: "A", w: 1.2, h: 1.4, n: 1 }); renderLists(); syncInputs(); render(); });
   document.getElementById("copyOrderBtn").addEventListener("click", async () => {
     const txt = orderText(last);
