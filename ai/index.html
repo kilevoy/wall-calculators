@@ -809,6 +809,7 @@ function updConfirm() {
 }
 $("confirmed").addEventListener("change", updConfirm);
 function download(name, obj) {
+  if (obj && typeof obj === "object" && !obj.disclaimer) obj.disclaimer = (window.WC_DISCLAIMER || "Предварительный расчёт. Не заменяет проект: количества и выводы по теплозащите уточняет проектировщик.") + " Распознавание приблизительное, проверьте данные.";
   var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
   a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }

@@ -1893,7 +1893,9 @@ init();
   function exportData() {
     const s = state, G = s.groups;
     const grp = (g) => ({ enabled: !!g.on, length: nOrNull(g.len), height: nOrNull(g.h), thickness: nOrNull(g.t), mark: g.mark });
-    const d = { format: FORMAT, version: VERSION, saved: new Date().toISOString().slice(0, 10) };
+    const d = { format: FORMAT, version: VERSION, saved: new Date().toISOString().slice(0, 10),
+      disclaimer: window.WC_DISCLAIMER || "Предварительный расчёт. Не заменяет проект: количества и выводы по теплозащите уточняет проектировщик.",
+      calculatorVersion: "газобетон " + ((document.querySelector(".hero-meta") || {}).textContent || "").replace(/^.*?Версия ([\d.]+?)\.\s.*$/s, "$1") };
     d.house = { mode: MODE_OUT[s.geoMode] || "rect" };
     if (s.geoMode === "rect") Object.assign(d.house, { length: nOrNull(s.houseL), width: nOrNull(s.houseW) });
     else if (s.geoMode === "perim") Object.assign(d.house, { perimeter: nOrNull(s.perim), perimeterType: s.perimType === "axis" ? "axis" : "outer", otherMasonryM2: nOrNull(s.gables) });
@@ -1921,7 +1923,7 @@ init();
     if (!d || typeof d !== "object" || Array.isArray(d)) return { errs: ["В файле нет объекта с данными проекта."] };
     if (d.format && d.format !== FORMAT) errs.push(`Формат «${d.format}» не похож на файл калькулятора газобетона — загружены только знакомые поля.`);
     if (d.version && +d.version > VERSION) errs.push(`Версия формата ${d.version} новее этой страницы (${VERSION}) — загружены только знакомые поля.`);
-    const KNOWN = ["format", "version", "saved", "house", "floors", "openings", "gables", "block", "internalWalls", "partitions", "city", "calculator", "roof"];
+    const KNOWN = ["format", "version", "saved", "house", "floors", "openings", "gables", "block", "internalWalls", "partitions", "city", "calculator", "roof", "disclaimer", "calculatorVersion", "source"];
     Object.keys(d).forEach(k => { if (!KNOWN.includes(k)) ign.push(k); });
     const s = defaults();
     // полное состояние калькулятора (если файл сохранён этой страницей)
