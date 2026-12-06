@@ -659,6 +659,7 @@ window.addEventListener("load", function () {
 </script>
 <!-- wc-ai-import:end -->
 
+<!-- wc-nav:start --><script src="../nav.js"></script><!-- wc-nav:end -->
 <a class="skip-link" href="#verdictCard">Перейти к результату расчёта</a>
 <div class="wrap">
   <header class="hero">
@@ -970,6 +971,7 @@ window.addEventListener("load", function () {
         <div class="actions-bar">
           <button type="button" class="btn primary" id="copyOrderBtn">Копировать как заказ поставщику</button>
           <button type="button" class="btn" id="printBtn">Печать</button>
+          <a class="btn" id="toRoofBtn" href="../roof/">Расчёт кровли для этого дома →</a>
           <button type="button" class="btn btn-quiet btn-danger" id="resetBtn">Сбросить</button>
         </div>
         <pre class="order-pre" id="orderPre"></pre>
@@ -1835,6 +1837,25 @@ window.__gb = { calc, defaults, parseTeploLink, teploLink, thermo, get state() {
 init();
 
 </script>
+<!-- wc-roof-link:start -->
+<script>
+/* wall-calculators: переход в расчёт кровли с размерами дома и уклоном (относительный путь, адрес сайта не зашит) */
+(function () {
+  var b = document.getElementById("toRoofBtn"); if (!b) return;
+  function upd() {
+    try {
+      var q = [];
+      if (state.geoMode === "rect") { var L = parseFloat(String(state.houseL).replace(",", ".")), W = parseFloat(String(state.houseW).replace(",", "."));
+        if (L > 0) q.push("L=" + L); if (W > 0) q.push("W=" + W); }
+      var a = parseFloat(String(state.roofAngle).replace(",", ".")); if (state.gablesOn && a > 0) q.push("a=" + a);
+      if (q.length) q.push("from=gazobeton");
+      b.href = "../roof/" + (q.length ? "?" + q.join("&") : "");
+    } catch (e) { b.href = "../roof/"; }
+  }
+  b.addEventListener("click", upd); b.addEventListener("focus", upd); b.addEventListener("mouseenter", upd); upd();
+})();
+</script>
+<!-- wc-roof-link:end -->
 <!-- wc-theme-js:start -->
 <script>(function(){
   if (/[?&]embed=1\b/.test(location.search) && window.parent !== window) return;
@@ -1900,7 +1921,7 @@ init();
     if (!d || typeof d !== "object" || Array.isArray(d)) return { errs: ["В файле нет объекта с данными проекта."] };
     if (d.format && d.format !== FORMAT) errs.push(`Формат «${d.format}» не похож на файл калькулятора газобетона — загружены только знакомые поля.`);
     if (d.version && +d.version > VERSION) errs.push(`Версия формата ${d.version} новее этой страницы (${VERSION}) — загружены только знакомые поля.`);
-    const KNOWN = ["format", "version", "saved", "house", "floors", "openings", "gables", "block", "internalWalls", "partitions", "city", "calculator"];
+    const KNOWN = ["format", "version", "saved", "house", "floors", "openings", "gables", "block", "internalWalls", "partitions", "city", "calculator", "roof"];
     Object.keys(d).forEach(k => { if (!KNOWN.includes(k)) ign.push(k); });
     const s = defaults();
     // полное состояние калькулятора (если файл сохранён этой страницей)

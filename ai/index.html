@@ -132,6 +132,7 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
 <!-- wc-theme:end -->
 </head>
 <body>
+<!-- wc-nav:start --><script src="../nav.js"></script><!-- wc-nav:end -->
 <div class="wrap">
   <p class="crumbs noprint"><a href="../">← Все калькуляторы</a></p>
   <h1>Распознавание проекта дома</h1>
@@ -222,14 +223,15 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
 
   <!-- 4. Передача -->
   <section class="card hidden" id="stepOut">
-    <h2><span class="step">4</span>В расчёт газобетона</h2>
+    <h2><span class="step">4</span>Файл проекта и калькуляторы</h2>
     <label class="confirm"><input type="checkbox" id="confirmed" /> <span>Я проверил размеры, этажи и проёмы. Данные соответствуют проекту.</span></label>
     <p class="hint" id="confirmHint">Передача откроется после подтверждения. Распознавание ИИ ошибается, особенно в высотах проёмов и внутренних стенах.</p>
     <div class="row">
-      <button type="button" class="btn" id="toGb" disabled>Открыть в расчёте газобетона →</button>
-      <button type="button" class="btn q" id="dlGb" disabled>Скачать файл для газобетона</button>
+      <button type="button" class="btn" id="toGb" disabled>Открыть в газобетоне →</button>
+      <button type="button" class="btn" id="toRoof" disabled>Открыть в кровле →</button>
+      <button type="button" class="btn q" id="dlGb" disabled>Скачать файл проекта</button>
     </div>
-    <p class="hint">Текущие данные на странице газобетона будут заменены. Марку блока, город и цены выберите там.</p>
+    <p class="hint">Файл проекта загружается в расчёте газобетона (блок «Данные проекта (JSON)»), в нём же размеры и кровля для расчёта кровли. Текущие данные на странице газобетона будут заменены. Марку блока, город и цены выберите там.</p>
     <details class="adv">
       <summary>Распознанные данные (JSON)</summary>
       <div class="row" style="margin:6px 0"><button type="button" class="btn q" id="dlAi">Скачать распознанное</button></div>
@@ -264,11 +266,11 @@ var SCHEMA = {
     format: { type: "string", enum: [FORMAT] },
     version: { type: "integer", enum: [1] },
     house: { type: "object", additionalProperties: false,
-      required: ["length", "width", "floors", "floorHeight", "ceilingHeight", "totalArea", "wallThicknessMm", "wallMaterial", "roofType", "foundation"],
+      required: ["length", "width", "floors", "floorHeight", "ceilingHeight", "totalArea", "wallThicknessMm", "wallMaterial", "roofType", "roofAngle", "foundation"],
       properties: {
         length: { $ref: "#/$defs/num" }, width: { $ref: "#/$defs/num" }, floors: { $ref: "#/$defs/num" },
         floorHeight: { $ref: "#/$defs/num" }, ceilingHeight: { $ref: "#/$defs/num" }, totalArea: { $ref: "#/$defs/num" },
-        wallThicknessMm: { $ref: "#/$defs/num" }, wallMaterial: { $ref: "#/$defs/str" }, roofType: { $ref: "#/$defs/str" }, foundation: { $ref: "#/$defs/str" } } },
+        wallThicknessMm: { $ref: "#/$defs/num" }, wallMaterial: { $ref: "#/$defs/str" }, roofType: { $ref: "#/$defs/str" }, roofAngle: { $ref: "#/$defs/num" }, foundation: { $ref: "#/$defs/str" } } },
     extras: { type: "object", additionalProperties: false, required: ["garage", "terrace", "balcony", "mansard"],
       properties: { garage: BOOLV, terrace: BOOLV, balcony: BOOLV, mansard: BOOLV } },
     openings: { type: "array", items: { type: "object", additionalProperties: false,
@@ -302,6 +304,7 @@ var RULES = [
   "7. internalWalls.loadBearing — суммарная длина внутренних несущих стен всех этажей, м; partitions — суммарная длина перегородок всех этажей, м. Это оценка — обычно confidence low или medium.",
   "8. confidence: high — размер подписан на чертеже или дан в тексте; medium — измерен по масштабу; low — догадка. Не выдумывай: если величину нельзя определить, value = null и объясни в note.",
   "9. sources — что изображено на каждом файле (по порядку файлов). checks — короткий список на русском: что человеку проверить (уступы фасада, расхождения плана и фасада, неуверенные проёмы, допущения).",
+  "9a. roofType — тип кровли словами (односкатная, двускатная, вальмовая, шатровая, ломаная, сложная); roofAngle — уклон, градусы (по фасаду или разрезу; если нельзя определить — null).",
   "10. Тексты (note, label, checks) — на русском, коротко.",
   "11. Ответ — только JSON по схеме: format = \"" + FORMAT + "\", version = 1."
 ].join("\n");
@@ -463,7 +466,7 @@ function normalize(d) {
   if (!d || typeof d !== "object" || Array.isArray(d)) throw new Error("нужен объект с полями house и openings");
   if (!d.house && !d.openings) throw new Error("нет полей house и openings — похоже, это не ответ на наше задание");
   var H = d.house || {}, out = { format: FORMAT, version: VERSION, house: {}, extras: {}, openings: [], internalWalls: {}, sources: [], checks: [] };
-  ["length", "width", "floors", "floorHeight", "ceilingHeight", "totalArea", "wallThicknessMm"].forEach(function (k) { var v = nv(H[k]); v.value = numv(v.value); out.house[k] = v; });
+  ["length", "width", "floors", "floorHeight", "ceilingHeight", "totalArea", "wallThicknessMm", "roofAngle"].forEach(function (k) { var v = nv(H[k]); v.value = numv(v.value); out.house[k] = v; });
   ["wallMaterial", "roofType", "foundation"].forEach(function (k) { var v = nv(H[k]); out.house[k] = v; });
   var E = d.extras || {}; ["garage", "terrace", "balcony", "mansard"].forEach(function (k) { out.extras[k] = E[k] == null ? null : !!E[k]; });
   (Array.isArray(d.openings) ? d.openings : []).forEach(function (o) {
@@ -490,7 +493,7 @@ var PARAMS = [
   ["house", "floors", "Этажей", "i"], ["house", "floorHeight", "Высота этажа (кладка), м", "n"],
   ["house", "ceilingHeight", "Высота потолков, м", "n"], ["house", "totalArea", "Общая площадь, м²", "n"],
   ["house", "wallThicknessMm", "Толщина наружной стены, мм", "n"], ["house", "wallMaterial", "Материал стен", "s"],
-  ["house", "roofType", "Кровля", "s"], ["house", "foundation", "Фундамент", "s"],
+  ["house", "roofType", "Кровля", "s"], ["house", "roofAngle", "Уклон кровли, °", "n"], ["house", "foundation", "Фундамент", "s"],
   ["internalWalls", "loadBearing", "Внутренние несущие стены, м (все этажи)", "n"], ["internalWalls", "partitions", "Перегородки, м (все этажи)", "n"]
 ];
 function renderParams() {
@@ -653,12 +656,24 @@ function toGazobeton() {
   var lb = D.internalWalls.loadBearing.value, pt = D.internalWalls.partitions.value;
   out.internalWalls = lb ? { enabled: true, length: lb, height: fh } : { enabled: false };
   out.partitions = pt ? { enabled: true, length: pt, height: fh } : { enabled: false };
-  delete out.source; // газобетон перечисляет незнакомые поля — не засоряем сводку
+  delete out.source;
+  var ang = H.roofAngle.value, rt = roofTypeId();
+  if (ang > 0) out.gables.roofAngle = ang;
+  out.roof = { type: rt, angle: ang || null, length: H.length.value, width: H.width.value };
   return out;
+}
+function roofTypeId() {
+  var s = String(D.house.roofType.value || "").toLowerCase();
+  if (/вальм|хип/.test(s)) return "hip"; if (/шатр/.test(s)) return "tent"; if (/односкат/.test(s)) return "shed"; if (/двускат|щипц/.test(s)) return "gable"; return null;
+}
+function roofUrl() {
+  var H = D.house, q = ["L=" + H.length.value, "W=" + H.width.value];
+  if (H.roofAngle.value > 0) q.push("a=" + H.roofAngle.value); var t = roofTypeId(); if (t) q.push("type=" + t);
+  return "../roof/?" + q.join("&") + "&from=ai";
 }
 function updConfirm() {
   var ok = $("confirmed").checked && D && D.house.length.value > 0 && D.house.width.value > 0;
-  $("toGb").disabled = !ok; $("dlGb").disabled = !ok;
+  $("toGb").disabled = !ok; $("dlGb").disabled = !ok; $("toRoof").disabled = !ok;
   $("confirmHint").textContent = !D ? "" : (!(D.house.length.value > 0 && D.house.width.value > 0) ? "Укажите длину и ширину дома." :
     ($("confirmed").checked ? "Данные подтверждены. После правок подтверждение снимается." : "Передача откроется после подтверждения. Распознавание ИИ ошибается, особенно в высотах проёмов и внутренних стенах."));
 }
@@ -667,7 +682,8 @@ function download(name, obj) {
   var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" }));
   a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
-$("dlGb").addEventListener("click", function () { if (!this.disabled) download("gazobeton-proekt.json", toGazobeton()); });
+$("dlGb").addEventListener("click", function () { if (!this.disabled) download("proekt-doma.json", toGazobeton()); });
+$("toRoof").addEventListener("click", function () { if (!this.disabled) location.href = roofUrl(); });
 $("dlAi").addEventListener("click", function () { if (D) download("raspoznavanie-proekta.json", D); });
 $("toGb").addEventListener("click", function () {
   if (this.disabled) return;
@@ -677,7 +693,7 @@ $("toGb").addEventListener("click", function () {
 function alertBox(t) { $("confirmHint").textContent = t; }
 
 /* ---------- пример (распознан Claude вручную по чертежам двухэтажного дома 9,54 × 10,86 м) ---------- */
-var EXAMPLE = {"format": "wall-calculators/ai-project", "version": 1, "house": {"length": {"value": 9.54, "confidence": "high", "note": "размер 9 540 на планах (фасады А и В)"}, "width": {"value": 10.86, "confidence": "high", "note": "размер 10 860 на планах (фасады Б и Г)"}, "floors": {"value": 2, "confidence": "high", "note": "два плана этажей, указано в описании"}, "floorHeight": {"value": 3.0, "confidence": "medium", "note": "взята высота потолков 3 м; кладка этажа обычно выше на толщину перекрытия"}, "ceilingHeight": {"value": 3.0, "confidence": "high", "note": "указано в описании"}, "totalArea": {"value": 166.17, "confidence": "high", "note": "указано в описании"}, "wallThicknessMm": {"value": 400, "confidence": "medium", "note": "по масштабу плана ~0,4 м"}, "wallMaterial": {"value": "газобетон", "confidence": "high", "note": "указано в описании"}, "roofType": {"value": "вальмовая", "confidence": "high", "note": "по фасадам; над левой частью фасада А — щипец"}, "foundation": {"value": "свайный с ростверком", "confidence": "high", "note": "указано в описании"}}, "extras": {"garage": true, "terrace": true, "balcony": true, "mansard": false}, "openings": [{"type": "window", "facade": "A", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "кухня", "confidence": "medium"}, {"type": "door", "facade": "A", "floor": 1, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "входная дверь", "confidence": "medium"}, {"type": "gate", "facade": "A", "floor": 1, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "ворота гаража", "confidence": "medium"}, {"type": "window", "facade": "A", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "спальня", "confidence": "medium"}, {"type": "door", "facade": "A", "floor": 2, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "выход на балкон", "confidence": "medium"}, {"type": "window", "facade": "A", "floor": 2, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "спальня, над гаражом", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 1, "width": 0.8, "height": 2.0, "count": 3, "offset": null, "label": "гараж; по плану 0,74 м, по фасаду ~0,9 м", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 2, "width": 2.0, "height": 2.0, "count": 1, "offset": 3.6, "label": "спальня", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 2, "width": 0.8, "height": 2.0, "count": 1, "offset": 7.5, "label": "гардеробная", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 1, "width": 1.5, "height": 1.7, "count": 1, "offset": 1.25, "label": "котельная", "confidence": "medium"}, {"type": "door", "facade": "C", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "гостиная → веранда, остеклённая", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 2, "width": 0.8, "height": 1.7, "count": 1, "offset": 1.95, "label": "санузел; на плане 0,8 м, на визуализации ~1,5 м", "confidence": "low"}, {"type": "window", "facade": "C", "floor": 2, "width": 1.5, "height": 2.3, "count": 1, "offset": 3.6, "label": "лестница", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "спальня", "confidence": "medium"}, {"type": "window", "facade": "D", "floor": 1, "width": 2.0, "height": 1.8, "count": 1, "offset": 3.9, "label": "гостиная", "confidence": "medium"}, {"type": "window", "facade": "D", "floor": 2, "width": 2.0, "height": 1.8, "count": 1, "offset": 2.5, "label": "спальня", "confidence": "medium"}, {"type": "door", "facade": "internal", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "холл → гараж, холл → котельная", "confidence": "low"}, {"type": "door", "facade": "partition", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "прихожая, санузел", "confidence": "low"}, {"type": "opening", "facade": "partition", "floor": 1, "width": 1.4, "height": 2.1, "count": 1, "offset": null, "label": "холл → гостиная, складная дверь", "confidence": "low"}, {"type": "door", "facade": "internal", "floor": 2, "width": 0.8, "height": 2.1, "count": 1, "offset": null, "label": "санузел", "confidence": "low"}, {"type": "door", "facade": "partition", "floor": 2, "width": 0.8, "height": 2.1, "count": 5, "offset": null, "label": "4 спальни, гардеробная", "confidence": "low"}], "internalWalls": {"loadBearing": {"value": 26, "confidence": "low", "note": "оценка по плану: ~14 м на 1 этаже, ~12 м на 2 этаже"}, "partitions": {"value": 35, "confidence": "low", "note": "оценка по плану: ~11 м на 1 этаже, ~24 м на 2 этаже"}}, "sources": [{"file": "план 1 этажа", "kind": "plan", "floor": 1, "facade": null}, {"file": "фасад с входом и гаражом", "kind": "facade", "floor": null, "facade": "A"}, {"file": "задний фасад с верандой", "kind": "facade", "floor": null, "facade": "C"}, {"file": "боковой фасад со стороны гаража", "kind": "facade", "floor": null, "facade": "B"}, {"file": "боковой фасад со стороны гостиной", "kind": "facade", "floor": null, "facade": "D"}, {"file": "план 2 этажа", "kind": "plan", "floor": 2, "facade": null}], "checks": ["Фасад А ступенчатый: правая часть (вход, гараж) отступает примерно на 1,3 м, на 2 этаже — ещё глубже под балкон. Периметр как у прямоугольника, но проверьте углы.", "Высота этажа 3 м — это высота потолков. Высота кладки этажа обычно больше на толщину перекрытия (около 0,2 м).", "Высоты проёмов сняты с визуализаций фасадов — точность ±0,1–0,2 м.", "Окно санузла 2 этажа: на плане ~0,8 м, на визуализации ~1,5 м.", "Окна гаража: на плане ~0,74 м, на фасаде ~0,9 м.", "Длина внутренних несущих стен и перегородок — грубая оценка по плану.", "Щипец над левой частью фасада А не включён во фронтоны газобетона."]};
+var EXAMPLE = {"format": "wall-calculators/ai-project", "version": 1, "house": {"length": {"value": 9.54, "confidence": "high", "note": "размер 9 540 на планах (фасады А и В)"}, "width": {"value": 10.86, "confidence": "high", "note": "размер 10 860 на планах (фасады Б и Г)"}, "floors": {"value": 2, "confidence": "high", "note": "два плана этажей, указано в описании"}, "floorHeight": {"value": 3.0, "confidence": "medium", "note": "взята высота потолков 3 м; кладка этажа обычно выше на толщину перекрытия"}, "ceilingHeight": {"value": 3.0, "confidence": "high", "note": "указано в описании"}, "totalArea": {"value": 166.17, "confidence": "high", "note": "указано в описании"}, "wallThicknessMm": {"value": 400, "confidence": "medium", "note": "по масштабу плана ~0,4 м"}, "wallMaterial": {"value": "газобетон", "confidence": "high", "note": "указано в описании"}, "roofType": {"value": "вальмовая", "confidence": "high", "note": "по фасадам; над левой частью фасада А — щипец"}, "roofAngle": {"value": 27, "confidence": "low", "note": "не подписан; по фасаду А примерно 25–30°"}, "foundation": {"value": "свайный с ростверком", "confidence": "high", "note": "указано в описании"}}, "extras": {"garage": true, "terrace": true, "balcony": true, "mansard": false}, "openings": [{"type": "window", "facade": "A", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "кухня", "confidence": "medium"}, {"type": "door", "facade": "A", "floor": 1, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "входная дверь", "confidence": "medium"}, {"type": "gate", "facade": "A", "floor": 1, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "ворота гаража", "confidence": "medium"}, {"type": "window", "facade": "A", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "спальня", "confidence": "medium"}, {"type": "door", "facade": "A", "floor": 2, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "выход на балкон", "confidence": "medium"}, {"type": "window", "facade": "A", "floor": 2, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "спальня, над гаражом", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 1, "width": 0.8, "height": 2.0, "count": 3, "offset": null, "label": "гараж; по плану 0,74 м, по фасаду ~0,9 м", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 2, "width": 2.0, "height": 2.0, "count": 1, "offset": 3.6, "label": "спальня", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 2, "width": 0.8, "height": 2.0, "count": 1, "offset": 7.5, "label": "гардеробная", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 1, "width": 1.5, "height": 1.7, "count": 1, "offset": 1.25, "label": "котельная", "confidence": "medium"}, {"type": "door", "facade": "C", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "гостиная → веранда, остеклённая", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 2, "width": 0.8, "height": 1.7, "count": 1, "offset": 1.95, "label": "санузел; на плане 0,8 м, на визуализации ~1,5 м", "confidence": "low"}, {"type": "window", "facade": "C", "floor": 2, "width": 1.5, "height": 2.3, "count": 1, "offset": 3.6, "label": "лестница", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "спальня", "confidence": "medium"}, {"type": "window", "facade": "D", "floor": 1, "width": 2.0, "height": 1.8, "count": 1, "offset": 3.9, "label": "гостиная", "confidence": "medium"}, {"type": "window", "facade": "D", "floor": 2, "width": 2.0, "height": 1.8, "count": 1, "offset": 2.5, "label": "спальня", "confidence": "medium"}, {"type": "door", "facade": "internal", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "холл → гараж, холл → котельная", "confidence": "low"}, {"type": "door", "facade": "partition", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "прихожая, санузел", "confidence": "low"}, {"type": "opening", "facade": "partition", "floor": 1, "width": 1.4, "height": 2.1, "count": 1, "offset": null, "label": "холл → гостиная, складная дверь", "confidence": "low"}, {"type": "door", "facade": "internal", "floor": 2, "width": 0.8, "height": 2.1, "count": 1, "offset": null, "label": "санузел", "confidence": "low"}, {"type": "door", "facade": "partition", "floor": 2, "width": 0.8, "height": 2.1, "count": 5, "offset": null, "label": "4 спальни, гардеробная", "confidence": "low"}], "internalWalls": {"loadBearing": {"value": 26, "confidence": "low", "note": "оценка по плану: ~14 м на 1 этаже, ~12 м на 2 этаже"}, "partitions": {"value": 35, "confidence": "low", "note": "оценка по плану: ~11 м на 1 этаже, ~24 м на 2 этаже"}}, "sources": [{"file": "план 1 этажа", "kind": "plan", "floor": 1, "facade": null}, {"file": "фасад с входом и гаражом", "kind": "facade", "floor": null, "facade": "A"}, {"file": "задний фасад с верандой", "kind": "facade", "floor": null, "facade": "C"}, {"file": "боковой фасад со стороны гаража", "kind": "facade", "floor": null, "facade": "B"}, {"file": "боковой фасад со стороны гостиной", "kind": "facade", "floor": null, "facade": "D"}, {"file": "план 2 этажа", "kind": "plan", "floor": 2, "facade": null}], "checks": ["Фасад А ступенчатый: правая часть (вход, гараж) отступает примерно на 1,3 м, на 2 этаже — ещё глубже под балкон. Периметр как у прямоугольника, но проверьте углы.", "Высота этажа 3 м — это высота потолков. Высота кладки этажа обычно больше на толщину перекрытия (около 0,2 м).", "Высоты проёмов сняты с визуализаций фасадов — точность ±0,1–0,2 м.", "Окно санузла 2 этажа: на плане ~0,8 м, на визуализации ~1,5 м.", "Окна гаража: на плане ~0,74 м, на фасаде ~0,9 м.", "Длина внутренних несущих стен и перегородок — грубая оценка по плану.", "Щипец над левой частью фасада А не включён во фронтоны газобетона."]};
 
 // восстановление после перезагрузки страницы (в пределах вкладки)
 try { var saved = sessionStorage.getItem(RES_STORE); if (saved) { D = normalize(JSON.parse(saved)); render(); updConfirm(); } } catch (e) {}
