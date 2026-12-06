@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>О расчётах: нормы, допущения и ограничения</title>
+<meta name="description" content="На чём основаны калькуляторы стены и кровли: СП 50.13330.2024, СП 131.13330.2025, что сверено, допущения и ограничения." />
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--page,#f5f6f8);color:var(--ink,#1b1f26);font:16px/1.55 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:24px 16px 8px}
+.hd h1{margin:8px 0 8px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.015em}
+.lead{margin:0 0 16px;color:var(--ink-2,#3b424d);font-size:17px}
+.card{background:var(--surface,#fff);border:1px solid var(--line,#e1e5ea);border-radius:12px;padding:20px 24px;margin:0 0 16px;box-shadow:var(--shadow,none)}
+.card h2{margin:0 0 12px;font-size:20px;font-weight:650}
+.card ul{margin:0;padding-left:20px}.card li{margin:4px 0}
+.t{width:100%;border-collapse:collapse;font-size:15px}
+.t th,.t td{text-align:left;vertical-align:top;padding:8px 10px 8px 0;border-top:1px solid var(--line,#e1e5ea)}
+.t th{color:var(--muted,#565e6b);font-weight:500;font-size:14px}
+.t td:first-child{font-weight:600;width:24%}
+a{color:var(--acc-ink,#1e293b)}a:focus-visible{outline:3px solid var(--focus,#2f6fed);outline-offset:2px}
+@media (max-width:720px){.hd h1{font-size:23px}.card{padding:16px}.t,.t tbody,.t tr,.t td{display:block;width:auto!important}.t tr:first-child{display:none}.t tr{border-top:1px solid var(--line,#e1e5ea);padding:8px 0}.t td{border:0;padding:2px 0}}
+@media print{body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+</style>
+<!-- wc-theme:start -->
+<style id="wc-theme">
+/* ===== Оформление сайта: темы А (нейтральная, по умолчанию) и Г (газобетон). Расчёт не затрагивается. ===== */
+:root{
+  --page:#f5f6f8; --surface:#fff; --surface-soft:#f7f8fa; --surface-sunk:#eef1f4;
+  --line:#e1e5ea; --line-strong:#8a93a1; --ink:#1b1f26; --ink-2:#3b424d; --muted:#565e6b;
+  --acc:#334155; --acc-hover:#1e293b; --acc-soft:#eef1f5; --acc-line:#c4ccd8; --acc-ink:#1e293b;
+  --focus:#2f6fed; --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --ok-solid:#1f7a45; --warn-solid:#b45309; --err-solid:#b91c1c;
+}
+/* тема «Газобетон»: тёплый серый фон, оливковый акцент */
+html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surface-sunk:#efede5;--acc:#55622a;--acc-hover:#434e1f;--acc-soft:#f0f2e4;--acc-line:#cdd3ad;--acc-ink:#3b4519;--focus:#2f6fed;}
+
+.theme-switch{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.2 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--muted)}
+.theme-switch .ts-seg{display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.theme-switch button{font:inherit;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer}
+.theme-switch button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.theme-switch button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.theme-bar{display:flex;justify-content:flex-end;margin:0 0 8px}
+@media (max-width:760px){.theme-switch button{min-height:44px;padding:0 14px;font-size:15px}}
+@media print{.theme-switch,.theme-bar{display:none!important}}
+
+/* ---- главная ---- */
+body{background:var(--page);}
+header{background:transparent;color:var(--ink);padding:8px 0 4px;border-radius:0;}
+header h1{font-weight:700;letter-spacing:-0.015em;}
+header p{color:var(--ink-2);}
+.card{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow);}
+.card:hover{border-color:var(--acc-line);}
+.card .go{background:var(--acc);}
+.card:hover .go{background:var(--acc-hover);}
+.link{background:var(--surface);border:1px solid var(--line);}
+@media (max-width:760px){.card .tag,.note{font-size:14px;}.card ul{font-size:16px;}}
+
+</style>
+<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="g")document.documentElement.setAttribute("data-theme","g");}catch(e){}})();
+</script>
+<!-- wc-theme:end -->
+</head>
+<body>
+<!-- wc-nav:start --><script src="../nav.js"></script><!-- wc-nav:end -->
+<main class="wrap">
+  <header class="hd">
+    <h1>О расчётах: на чём основаны числа</h1>
+    <p class="lead">Все калькуляторы сайта дают <b>предварительный расчёт</b>. Он помогает сравнить варианты и прикинуть объёмы, но не заменяет проект: количества, армирование, сечения и выводы по теплозащите уточняет проектировщик.</p>
+  </header>
+
+  <section class="card">
+    <h2>Нормативная база</h2>
+    <table class="t">
+      <tr><th>Документ</th><th>Для чего используется</th></tr>
+      <tr><td>СП 50.13330.2024 «Тепловая защита зданий»</td><td>Требуемое сопротивление теплопередаче (ф. 5.1, табл. 3), санитарное требование п. 5.7, коэффициенты αв и αн (табл. 4, 6), расчёт R₀ (прил. Г), λ материалов (табл. М.1), влажностный режим (разд. 8). Теплотехника стены, теплозащита кровли, сравнение стен.</td></tr>
+      <tr><td>СП 131.13330.2025 «Строительная климатология»</td><td>Температуры, продолжительность отопительного периода, влажность наружного воздуха по городам (табл. 5.1, п. 4.1).</td></tr>
+      <tr><td>СП 345.1325800.2017</td><td>Вентилируемые фасады: αн = 12 в прослойке (п. 5.5), R₀пр по ф. 5.1; слои за вентзазором не учитываются.</td></tr>
+      <tr><td>СП 17.13330.2017 «Кровли»</td><td>Наименьшие уклоны кровель (табл. 4.1), подкладочный ковёр и основание (п. 6.2).</td></tr>
+      <tr><td>СП 15.13330.2020, СП 339.1325800.2017, СТО НОСТРОЙ 2.9.136-2013, инструкции производителей</td><td>Источники значений по умолчанию для армирования газобетонной кладки. Подробно — в окне «Откуда цифры?» на странице газобетона.</td></tr>
+      <tr><td>ГОСТ 24454-80</td><td>Стандартные размеры пиломатериалов (справочно, в расчёте кровли).</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Что сверено с текстом норм</h2>
+    <ul>
+      <li>Таблица М.1 СП 50.13330.2024: все 45 позиций справочника материалов сверены построчно, расхождений нет.</li>
+      <li>Климат: 551 опорный пункт таблицы 5.1 СП 131.13330.2025 сверен построчно по всем 9 полям, расхождений нет.</li>
+      <li>Формулы СП 50.13330.2024: ГСОП (5.2), R₀тр (5.1, табл. 3), реконструкция (5.4), п. 5.7, R₀усл (Г.6, Г.7), профиль температур (8.12, 8.13), давление пара (8.9, 8.10), замкнутая прослойка (табл. Г.1), п. 5.5 СП 345 для вентфасадов.</li>
+      <li>Контрольный пример теплотехники (Челябинск, газобетон D400, 400 мм): R₀пр 3,11, R₀тр 3,32, τв 18,1 °С — проверен вручную. Объёмы газобетона проверены ручным пересчётом на контрольных примерах (дом 10 × 8 м, 1 и 3 этажа).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Допущения и ограничения</h2>
+    <table class="t">
+      <tr><th>Что</th><th>Как сейчас</th><th>Чем это грозит</th></tr>
+      <tr><td>Зона влажности</td><td>Сухая, нормальная или влажная — по станции. В СП 50.13330.2024 зоны заданы картой (прил. А), значений в тексте нет; программно не сверено.</td><td>Может измениться условие эксплуатации А/Б, а с ним λ материалов. Проверьте зону по карте.</td></tr>
+      <tr><td>λ утеплителей</td><td>СП 50.13330.2024, ф. Г.7, ссылается на прил. Д и Е СП 345.1325800. В редакции СП 345 2017 года без изменений этих приложений нет. λ берётся из табл. М.1 или паспортная расчётная λА/λБ.</td><td>Для конкретного утеплителя расчётная λ может отличаться. Берите λА/λБ из паспорта или протокола испытаний.</td></tr>
+      <tr><td>Города без своей метеостанции (156)</td><td>Данные ближайшего опорного пункта. Правило п. 4.1 СП 131 сверено; расстояния и привязки — оценка, по СП не проверяются.</td><td>Дальше 100 км, выше 500 м или у моря и водохранилища климат берут у территориального УГМС — калькулятор предупреждает.</td></tr>
+      <tr><td>Узлы и неоднородности</td><td>Приведённое сопротивление считается через коэффициент однородности r (ф. Г.4), значения по умолчанию — экспертная оценка. Откосы, перекрытия, анкеры, мауэрлат не рассчитываются.</td><td>Реальное R₀пр может быть ниже. Для экспертизы нужен расчёт узлов по прил. Г СП 50 и СП 230.1325800.</td></tr>
+      <tr><td>Влагонакопление</td><td>Индикатор зоны риска по линейному распределению давления пара.</td><td>Не заменяет расчёт по разд. 8 СП 50 (плоскость максимального увлажнения).</td></tr>
+      <tr><td>Затраты на отопление</td><td>0,024·ГСОП/R₀пр, только глухая часть стен, тарифы — ориентиры.</td><td>Оценка для сравнения вариантов, не энергопаспорт.</td></tr>
+      <tr><td>Прочность и этажность</td><td>Не проверяются: марка блока по прочности (класс B), армирование, сечения стропил, снеговая нагрузка. Калькуляторы считают только количество.</td><td>Конструктивные решения задаёт проект по СП 15.13330, СП 64.13330, СП 20.13330.</td></tr>
+      <tr><td>Значения по умолчанию</td><td>Пометки «ориентир.» и «типовое»: расход клея, шт на поддоне, запасы, размеры изделий, армирование. Цены вводит пользователь.</td><td>Замените данными проекта, завода и поставщика.</td></tr>
+      <tr><td>Распознавание чертежей</td><td>ИИ извлекает размеры и проёмы приблизительно.</td><td>Обязательно проверьте данные перед передачей в расчёт.</td></tr>
+      <tr><td>Устройства</td><td>Проверено в Chrome на компьютере и в эмуляции телефона.</td><td>На реальном iPhone и в Safari не проверялось.</td></tr>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Подробная методика каждого калькулятора</h2>
+    <ul class="links">
+      <li><a href="../teplo/">Теплотехника стены</a> — блок «Методика и допущения» внизу страницы</li>
+      <li><a href="../gazobeton/">Газобетон</a> — «Как посчитано» и «Откуда цифры?» в армировании</li>
+      <li><a href="../roof/">Кровля</a> — «Методика и допущения»</li>
+      <li><a href="../teplo-krovlya/">Теплозащита кровли</a> — «Методика и допущения»</li>
+      <li><a href="../universal/">Сравнение стен</a> — пояснение под расчётом</li>
+      <li><a href="../ai/">Распознавание</a> — проверка данных перед передачей</li>
+    </ul>
+  </section>
+</main>
+<!-- wc-theme-js:start -->
+<script>(function(){
+  if (/[?&]embed=1\b/.test(location.search) && window.parent !== window) return;
+  var KEY="wc-theme", root=document.documentElement;
+  function cur(){return root.getAttribute("data-theme")==="g"?"g":"a";}
+  function set(t,save){ if(t==="g") root.setAttribute("data-theme","g"); else root.removeAttribute("data-theme");
+    if(save){try{localStorage.setItem(KEY,t);}catch(e){}}
+    var bs=document.querySelectorAll(".theme-switch button[data-theme-v]");
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-theme-v")===t)); }
+  function init(){
+    var bar=document.querySelector(".theme-bar");
+    if(!bar){ bar=document.createElement("div"); bar.className="theme-bar no-print";
+      bar.innerHTML='<div class="theme-switch" role="group" aria-label="Оформление сайта"><span>Оформление</span><span class="ts-seg"><button type="button" data-theme-v="a">Нейтральное</button><button type="button" data-theme-v="g">Газобетон</button></span></div>';
+      var host=document.querySelector(".wrap")||document.body; host.insertBefore(bar, host.firstChild); }
+    bar.addEventListener("click",function(e){var b=e.target.closest("button[data-theme-v]"); if(b) set(b.getAttribute("data-theme-v"),true);});
+    set(cur(),false);
+    window.addEventListener("storage",function(e){ if(e.key===KEY) set(e.newValue==="g"?"g":"a",false); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+<!-- wc-theme-js:end -->
+</body>
+</html>

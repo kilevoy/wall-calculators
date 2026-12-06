@@ -14,7 +14,8 @@
     { path: "roof/",      title: "Кровля",           icon: "roof",    result: ["#resBox"] },
     { path: "teplo-krovlya/", title: "Теплозащита кровли", icon: "temp", result: ["#resBox"] },
     { path: "universal/", title: "Сравнение стен",   icon: "compare", result: ["#resBody"], hideOn: ["gazobeton/"] },
-    { path: "ai/",        title: "Распознавание",    icon: "scan",    result: ["#stepOut"], copy: false, note: "Распознавание приблизительное, проверьте данные." }
+    { path: "ai/",        title: "Распознавание",    icon: "scan",    result: ["#stepOut"], copy: false, note: "Распознавание приблизительное, проверьте данные." },
+    { path: "about/",     title: "О расчётах",       icon: "info", menu: false }  // ссылка в подвале каждой страницы
   ];
   var DISCLAIMER = "Предварительный расчёт. Не заменяет проект: количества и выводы по теплозащите уточняет проектировщик.";
   window.WC_DISCLAIMER = DISCLAIMER;
@@ -24,6 +25,7 @@
     temp: '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 10v6.5"/>',
     block: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 12h17M12 5v7M8 12v7M16 12v7"/>',
     roof: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+    info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.01"/>',
     scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 15V9h8v6z"/>',
     compare: '<path d="M12 4v16M7 20h10"/><path d="M5 8h14"/><path d="m5 8-2.5 6a2.5 2.5 0 0 0 5 0z"/><path d="m19 8-2.5 6a2.5 2.5 0 0 0 5 0z"/>'
   };
@@ -41,7 +43,7 @@
   var discText = DISCLAIMER + (page.note ? " " + page.note : "");
   /* ---- пометка «Предварительный расчёт»: подвал, полоска в результате, копирование ---- */
   var dcss = ".wc-disc{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:8px 12px;border-radius:8px;background:var(--surface-sunk,#eef1f4);color:var(--ink-2,#3b424d);font:400 13px/1.45 \"Segoe UI\",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left}"
-    + ".wc-disc svg{flex:none;margin-top:1px;color:var(--warn-solid,#b45309)}.wc-disc b{color:var(--ink,#1b1f26);font-weight:600}"
+    + ".wc-disc a{color:inherit;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}.wc-disc svg{flex:none;margin-top:1px;color:var(--warn-solid,#b45309)}.wc-disc b{color:var(--ink,#1b1f26);font-weight:600}"
     + ".wc-disc-foot{max-width:1240px;margin:24px auto 16px;padding:0 16px}.wc-disc-foot .wc-disc{margin:0}"
     + "@media (max-width:760px){.wc-disc{font-size:14px}}"
     + "@media print{.wc-disc{background:none!important;border:1px solid #888;color:#000!important;break-inside:avoid}.wc-disc b{color:#000!important}.wc-disc-foot{display:block!important}}";
@@ -52,7 +54,7 @@
   function addDisc() {
     if (!document.getElementById("wcDiscFoot")) {
       var f = document.createElement("footer"); f.className = "wc-disc-foot"; f.id = "wcDiscFoot";
-      f.innerHTML = '<div class="wc-disc" role="note">' + discHtml + "</div>"; document.body.appendChild(f);
+      f.innerHTML = '<div class="wc-disc" role="note">' + discHtml.replace("</span>", (cur === "about/" ? "" : ' <a href="' + root + 'about/">На чём основаны числа</a>') + "</span>") + "</div>"; document.body.appendChild(f);
     }
     (page.result || []).forEach(function (sel) {
       var el = document.querySelector(sel); if (!el || el.querySelector(":scope > .wc-disc")) return;
@@ -92,12 +94,14 @@
     + ".wc-nav .theme-bar{flex:none;margin:0!important}"
     + ".wc-nav .theme-switch button{min-height:32px}"
     + "@media (max-width:760px){.wc-nav-in{gap:4px;padding:4px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wc-nav-in::-webkit-scrollbar{display:none}.wc-nav-links{flex:none;overflow:visible}.wc-nav a{min-height:44px;font-size:15px}.wc-nav .theme-bar{padding-left:8px;border-left:1px solid var(--line,#e1e5ea)}.wc-nav .theme-switch button{min-height:44px;padding:0 12px;font-size:14px}}"
+    + "@media (min-width:761px){.wc-nav-in{max-width:1440px}.wc-nav-in{gap:8px;padding:8px 12px}.wc-nav a{gap:6px;padding:0 9px;font-size:13.5px}.wc-nav .wc-nav-home{padding-right:11px;margin-right:4px}.wc-nav .theme-switch button{padding:0 10px}}"
+    + "@media (min-width:761px) and (max-width:1300px){.wc-nav .wc-ts-l{display:none}}"
     + "@media print{.wc-nav{display:none!important}}";
   var st = document.createElement("style"); st.id = "wcNavCss"; st.textContent = css; document.head.appendChild(st);
   var nav = document.createElement("nav"); nav.className = "wc-nav no-print"; nav.id = "wcNav"; nav.setAttribute("aria-label", "Калькуляторы сайта");
   var html = '<div class="wc-nav-in"><div class="wc-nav-links">';
   PAGES.forEach(function (p) {
-    if (p.hideOn && p.hideOn.indexOf(cur) >= 0) return;
+    if (p.menu === false || (p.hideOn && p.hideOn.indexOf(cur) >= 0)) return;
     var isCur = p.path === cur;
     var cls = p.path === "" ? ' class="wc-nav-home"' : "";
     html += '<a href="' + root + p.path + '"' + cls + (isCur ? ' aria-current="page"' : "") + ">" + svg(p.icon) + "<span>" + p.title + "</span></a>";
