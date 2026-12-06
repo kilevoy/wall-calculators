@@ -451,6 +451,9 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
 .th-result.ok .th-status { color: var(--ok-ink); } .th-result.warn .th-status { color: var(--warn-ink); } .th-result.err .th-status { color: var(--err-ink); }
 .th-lines { margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; }
 .th-lines li { margin: 2px 0; }
+.th-adv { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(22,24,29,.12); font-size: 15px; }
+.th-adv ul { margin: 4px 0 0; padding-left: 20px; }
+.th-note { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); }
 @media (max-width: 640px) { #thermoCard .grid-2 { grid-template-columns: 1fr; } }
 .th-city-field { display: block; }
 .th-combo { position: relative; margin-top: 6px; }
@@ -1404,7 +1407,8 @@ function applyImport(res) {
 function thermoParams() {
   const G = state.groups.ext, T = state.thermo;
   return { wallMat: "aac", wallVar: G.mark, wallTh: num(G.t), locId: T.locId || undefined, facadeId: T.facadeId,
-           hasInsul: !!T.insulId && num(T.insulTh) > 0, insulId: T.insulId || undefined, insulTh: num(T.insulTh) };
+           hasInsul: !!T.insulId && num(T.insulTh) > 0, insulId: T.insulId || undefined, insulTh: num(T.insulTh),
+           wallArea: (last && last.groups && last.groups.ext) ? +last.groups.ext.net.toFixed(1) : undefined };
 }
 function teploLink() {
   // если встроенный расчёт ответил — передаём ровно тот набор параметров, по которому получен вердикт
@@ -1513,16 +1517,18 @@ function thermoRender() {
   const r = thermo.last;
   if (!r || r.error) { box.innerHTML = '<div class="th-status">' + (r && r.error ? "Не удалось посчитать: проверьте толщину стены." : "Считаю…") + '</div>'; return; }
   const f2 = (x) => fmt(x, 2), f1 = (x) => fmt(x, 1);
-  const head = r.status === "ok" ? "✓ Стена проходит по теплозащите" : (r.status === "warn" ? "⚡ Ниже R₀тр, но выше 0,63·R₀тр: допустимо только при выполнении п. 10.1" : "✕ Стена не проходит по теплозащите");
+  const A = r.advice;
+  const escH = t => String(t).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+  const head = A ? escH(A.badge) : (r.status === "ok" ? "✓ Стена проходит по теплозащите" : "Стена не проходит по теплозащите");
   const diff = r.rPr - r.rReq;
   const city = r.isAlias ? `${r.city} (по метеостанции ${r.stationName})` : r.city;
   const warn41 = r.aliasWarn ? `<li>⚠️ ${r.city}: ближайшая опорная метеостанция ${r.stationName} (~${r.distKm} км). По п. 4.1 СП 131.13330.2025 климат для такого пункта берут у территориального УГМС, значения здесь ориентировочные.</li>` : "";
   box.className = "th-result " + r.status;
   box.innerHTML = `<div class="th-status">${head}</div><ul class="th-lines">
     <li>${city}: R₀пр = <b>${f2(r.rPr)}</b> при требуемом R₀тр = <b>${f2(r.rReq)}</b> (м²·°С)/Вт, ${fmt(r.rPr / r.rReq * 100)} %</li>
-    <li>${diff >= 0 ? `Запас +${f2(diff)}` : `Не хватает ${f2(-diff)} (м²·°С)/Вт, это примерно +${r.needMm} мм утеплителя (λ = ${fmt(r.lamAdd, 3)})`}</li>
-    <li>Температура внутренней поверхности τв = ${f1(r.tauIn)} °С, точка росы при φв ${r.rhNorm} % = ${f1(r.tDewNorm)} °С: ${r.tauIn >= r.tDewNorm ? "требование п. 5.7 выполнено" : "требование п. 5.7 не выполнено"}</li>${warn41}
-  </ul>`;
+    ${diff >= 0 ? `<li>Запас +${f2(diff)} (м²·°С)/Вт</li>` : ""}
+    ${r.status === "ok" ? `<li>Температура стены изнутри в холодную пятидневку ${f1(r.tauIn)} °С, точка росы ${f1(r.tDewNorm)} °С: конденсата не будет (п. 5.7)</li>` : ""}${warn41}
+  </ul>${A && r.status !== "ok" ? `<div class="th-adv">${A.lines.map(escH).join("<br>")}${A.opts.length ? `<ul>${A.opts.map(o => `<li>${escH(o)}</li>`).join("")}</ul>` : ""}${A.note ? `<p class="th-note">${escH(A.note)}</p>` : ""}</div>` : ""}`;
 }
 
 /* ---------- события ---------- */
