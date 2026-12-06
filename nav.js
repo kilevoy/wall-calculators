@@ -92,10 +92,21 @@
     + ".wc-nav .wc-nav-home::after{content:\"\";position:absolute;right:0;top:8px;bottom:8px;width:1px;background:var(--line,#e1e5ea)}"
     + ".wc-nav .wc-nav-home[aria-current=page]{border-radius:8px}.wc-nav .wc-nav-home[aria-current=page]::after{display:none}"
     + ".wc-nav .theme-bar{flex:none;margin:0!important}"
-    + ".wc-nav .theme-switch button{min-height:32px}"
-    + "@media (max-width:760px){.wc-nav-in{gap:4px;padding:4px 8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.wc-nav-in::-webkit-scrollbar{display:none}.wc-nav-links{flex:none;overflow:visible}.wc-nav a{min-height:44px;font-size:15px}.wc-nav .theme-bar{padding-left:8px;border-left:1px solid var(--line,#e1e5ea)}.wc-nav .theme-switch button{min-height:44px;padding:0 12px;font-size:14px}}"
-    + "@media (min-width:761px){.wc-nav-in{max-width:1440px}.wc-nav-in{gap:8px;padding:8px 12px}.wc-nav a{gap:6px;padding:0 9px;font-size:13.5px}.wc-nav .wc-nav-home{padding-right:11px;margin-right:4px}.wc-nav .theme-switch button{padding:0 10px}}"
-    + "@media (min-width:761px) and (max-width:1300px){.wc-nav .wc-ts-l{display:none}}"
+    // переключатель темы: два цветных кружка без надписей (голубой — нейтральное, зелёный — газобетон)
+    + ".wc-nav .wc-dots{display:inline-flex;align-items:center;gap:2px}"
+    + ".wc-nav .wc-dots .wc-dot{position:relative;width:32px;height:32px;min-height:0;padding:0;margin:0;border:0;border-radius:50%;background:transparent;cursor:pointer;color:inherit}"
+    + ".wc-nav .wc-dots .wc-dot::before{content:\"\";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:var(--dot);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18);transition:transform .15s}"
+    + ".wc-nav .wc-dots .wc-dot-a{--dot:#3b82c6}.wc-nav .wc-dots .wc-dot-g{--dot:#5f8a2c}"
+    + ".wc-nav .wc-dots .wc-dot:hover::before{transform:scale(1.12)}"
+    + ".wc-nav .wc-dots .wc-dot[aria-pressed=true]{background:transparent}"
+    + ".wc-nav .wc-dots .wc-dot[aria-pressed=true]::after{content:\"\";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;box-shadow:0 0 0 2px var(--ink,#1b1f26)}"
+    + ".wc-nav .wc-dots .wc-dot:focus-visible{outline:3px solid var(--focus,#2f6fed);outline-offset:0}"
+    + "@media (max-width:760px){.wc-nav-in{gap:4px;padding:4px 4px 4px 8px}.wc-nav a{min-height:44px;font-size:15px}.wc-nav .theme-bar{padding-left:8px;border-left:1px solid var(--line,#e1e5ea)}.wc-nav .wc-dots .wc-dot{width:44px;height:44px}}"
+    + "@media (min-width:761px){.wc-nav-in{max-width:1440px}.wc-nav-in{gap:8px;padding:8px 12px}.wc-nav a{gap:6px;padding:0 9px;font-size:13.5px}.wc-nav .wc-nav-home{padding-right:11px;margin-right:4px}}"
+    // лента ссылок прокручивается, кружки темы всегда видны справа; край ленты тает, если есть ещё пункты
+    + ".wc-nav-links.wc-more-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 32px),transparent)}"
+    + ".wc-nav-links.wc-more-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px);mask-image:linear-gradient(90deg,transparent,#000 32px)}"
+    + ".wc-nav-links.wc-more-l.wc-more-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent);mask-image:linear-gradient(90deg,transparent,#000 32px,#000 calc(100% - 32px),transparent)}"
     + "@media print{.wc-nav{display:none!important}}";
   var st = document.createElement("style"); st.id = "wcNavCss"; st.textContent = css; document.head.appendChild(st);
   var nav = document.createElement("nav"); nav.className = "wc-nav no-print"; nav.id = "wcNav"; nav.setAttribute("aria-label", "Калькуляторы сайта");
@@ -108,13 +119,18 @@
   });
   // место для переключателя оформления: его скрипт найдёт .theme-bar и встроится в меню
   var themed = !!document.getElementById("wc-theme");
-  nav.innerHTML = html + "</div>" + (themed ? '<div class="theme-bar no-print"><div class="theme-switch" role="group" aria-label="Оформление сайта"><span class="wc-ts-l">Тема</span><span class="ts-seg"><button type="button" data-theme-v="a">Нейтральное</button><button type="button" data-theme-v="g">Газобетон</button></span></div></div>' : "") + "</div>";
+  nav.innerHTML = html + "</div>" + (themed ? '<div class="theme-bar no-print"><div class="theme-switch wc-dots" role="group" aria-label="Оформление сайта"><button type="button" class="wc-dot wc-dot-a" data-theme-v="a" title="Оформление: нейтральное" aria-label="Оформление: нейтральное"></button><button type="button" class="wc-dot wc-dot-g" data-theme-v="g" title="Оформление: газобетон" aria-label="Оформление: газобетон"></button></div></div>' : "") + "</div>";
   function put() { document.body.insertBefore(nav, document.body.firstChild);
     // если текущий пункт не виден на узком экране — подвинуть ленту так, чтобы он был виден целиком
     var a = nav.querySelector("[aria-current]");
     [nav.querySelector(".wc-nav-in"), nav.querySelector(".wc-nav-links")].forEach(function (L) {
       if (!a || L.scrollWidth <= L.clientWidth) return;
       var r = a.getBoundingClientRect(), lr = L.getBoundingClientRect();
-      if (r.right > lr.right - 24) L.scrollLeft += r.right - lr.right + 48; }); }
+      if (r.right > lr.right - 24) L.scrollLeft += r.right - lr.right + 48; });
+    var LL = nav.querySelector(".wc-nav-links");
+    function edges() { var more = LL.scrollWidth - LL.clientWidth;
+      LL.classList.toggle("wc-more-r", more > 2 && LL.scrollLeft < more - 2);
+      LL.classList.toggle("wc-more-l", more > 2 && LL.scrollLeft > 2); }
+    LL.addEventListener("scroll", edges, { passive: true }); window.addEventListener("resize", edges); edges(); }
   if (document.body) put(); else document.addEventListener("DOMContentLoaded", put);
 })();
