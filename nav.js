@@ -10,7 +10,8 @@
     { path: "gazobeton/", title: "Газобетон",        icon: "block" },
     { path: "roof/",      title: "Кровля",           icon: "roof" },
     { path: "teplo-krovlya/", title: "Теплозащита кровли", icon: "temp" },
-    { path: "universal/", title: "Сравнение стен",   icon: "compare", hideOn: ["gazobeton/"] }
+    { path: "universal/", title: "Сравнение стен",   icon: "compare", hideOn: ["gazobeton/"] },
+    { path: "ai/",        title: "Распознавание",    icon: "scan" }
   ];
   // иконки одной линейки: 24×24, контур 1,75, скругления
   var ICONS = {
@@ -18,6 +19,7 @@
     temp: '<path d="M10 4.5a2 2 0 0 1 4 0v9.3a4 4 0 1 1-4 0z"/><path d="M12 10v6.5"/>',
     block: '<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 12h17M12 5v7M8 12v7M16 12v7"/>',
     roof: '<path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>',
+    scan: '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 15V9h8v6z"/>',
     compare: '<path d="M12 4v16M7 20h10"/><path d="M5 8h14"/><path d="m5 8-2.5 6a2.5 2.5 0 0 0 5 0z"/><path d="m19 8-2.5 6a2.5 2.5 0 0 0 5 0z"/>'
   };
   var svg = function (k) { return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + (ICONS[k] || "") + "</svg>"; };

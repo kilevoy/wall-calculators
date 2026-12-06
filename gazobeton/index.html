@@ -644,6 +644,21 @@ table th{color:var(--muted);font-weight:var(--w-medium);}
 <!-- wc-theme:end -->
 </head>
 <body>
+<!-- wc-ai-import:start -->
+<script>
+/* wall-calculators: приём данных со страницы «Распознавание проекта» (../ai/). Только тот же сайт: через localStorage, ключ удаляется сразу. */
+window.addEventListener("load", function () {
+  if (!/[?&]from=ai\b/.test(location.search)) return;
+  var K = "wc-ai-to-gazobeton", txt = null;
+  try { txt = localStorage.getItem(K); localStorage.removeItem(K); } catch (e) {}
+  try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {}
+  if (!txt || !window.__gbJson) return;
+  window.__gbJson.loadText(txt);
+  var box = document.getElementById("jsonBox"); if (box) { box.open = true; setTimeout(function () { box.scrollIntoView({ block: "start" }); }, 50); }
+});
+</script>
+<!-- wc-ai-import:end -->
+
 <!-- wc-nav:start --><script src="../nav.js"></script><!-- wc-nav:end -->
 <a class="skip-link" href="#verdictCard">Перейти к результату расчёта</a>
 <div class="wrap">
@@ -1906,7 +1921,7 @@ init();
     if (!d || typeof d !== "object" || Array.isArray(d)) return { errs: ["В файле нет объекта с данными проекта."] };
     if (d.format && d.format !== FORMAT) errs.push(`Формат «${d.format}» не похож на файл калькулятора газобетона — загружены только знакомые поля.`);
     if (d.version && +d.version > VERSION) errs.push(`Версия формата ${d.version} новее этой страницы (${VERSION}) — загружены только знакомые поля.`);
-    const KNOWN = ["format", "version", "saved", "house", "floors", "openings", "gables", "block", "internalWalls", "partitions", "city", "calculator"];
+    const KNOWN = ["format", "version", "saved", "house", "floors", "openings", "gables", "block", "internalWalls", "partitions", "city", "calculator", "roof"];
     Object.keys(d).forEach(k => { if (!KNOWN.includes(k)) ign.push(k); });
     const s = defaults();
     // полное состояние калькулятора (если файл сохранён этой страницей)
