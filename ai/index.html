@@ -68,7 +68,7 @@ ol.howto li{margin:4px 0}
 .drw svg{width:100%;height:auto;display:block}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted);margin:8px 0 0}
 .legend i{display:inline-block;width:18px;height:8px;margin-right:4px;vertical-align:middle;border:1px solid #333}
-.op-head,.op{display:grid;grid-template-columns:34px 1fr 1.35fr .75fr .8fr .8fr .6fr 1.1fr 44px;gap:6px;align-items:center}
+.op-head,.op{display:grid;grid-template-columns:30px 1fr 1.3fr .75fr .75fr .75fr .55fr .8fr .8fr 1.05fr 40px;gap:6px;align-items:center}
 .op-head{font-size:13px;color:var(--muted);font-weight:600;padding:0 6px 4px}
 .op{border:1px solid var(--line);border-radius:8px;padding:6px;margin-bottom:6px;background:#fff}
 .op.low{background:#fff7f7;border-color:#f0b4b4}
@@ -97,7 +97,7 @@ details.adv summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;
   .op select,.op input{padding:6px 4px}
   .op .del{justify-self:end;grid-column:3 / 4;grid-row:1}
   .op .lbl{grid-column:1 / -1}
-  .op .cfw{grid-column:span 2}
+  .op .cfw{grid-column:span 3}
   .hint,.prm .t,.prm .note{font-size:14px}
 }
 @media print{.noprint,.tabs,#stepIn,#stepRec{display:none!important}}
@@ -213,10 +213,10 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
     <h3>Схема</h3>
     <p class="hint" style="margin-top:0">Фасад А — главный (вход), Б — справа от него, В — задний, Г — слева. Положение проёмов на схеме примерное, если на чертеже оно не определено.</p>
     <div class="drw" id="drawings"></div>
-    <div class="legend"><span><i style="background:#cfe3ff"></i>окно</span><span><i style="background:#ffd9a8"></i>дверь, ворота</span><span><i style="background:#e6e6e6"></i>проём без заполнения</span></div>
+    <div class="legend"><span><i style="background:#cfe3ff"></i>окно</span><span><i style="background:#ffd9a8"></i>дверь, ворота</span><span><i style="background:#e6e6e6"></i>проём без заполнения</span><span><i style="background:rgba(85,98,42,.25);border-color:#55622a"></i>балкон, терраса, крыльцо</span><span>номер = строка в таблице «Окна и двери»</span></div>
     <h3>Окна и двери</h3>
     <div class="sumline" id="opSum"></div>
-    <div class="op-head"><span>№</span><span>Тип</span><span>Где</span><span>Этаж</span><span>Ширина, м</span><span>Высота, м</span><span>Кол-во</span><span>Уверенность</span><span></span></div>
+    <div class="op-head"><span>№</span><span>Тип</span><span>Где</span><span>Этаж</span><span>Ширина, м</span><span>Высота, м</span><span>Кол-во</span><span>От угла, м</span><span>Низ от пола, м</span><span>Уверенность</span><span></span></div>
     <div id="opList"></div>
     <div class="row"><button type="button" class="btn q" id="opAdd">+ Добавить проём</button></div>
   </section>
@@ -261,7 +261,7 @@ var STRV = { type: "object", additionalProperties: false, required: ["value", "c
 var BOOLV = { anyOf: [{ type: "boolean" }, { type: "null" }] };
 var SCHEMA = {
   type: "object", additionalProperties: false,
-  required: ["format", "version", "house", "extras", "openings", "internalWalls", "sources", "checks"],
+  required: ["format", "version", "house", "extras", "openings", "features", "internalWalls", "sources", "checks"],
   properties: {
     format: { type: "string", enum: [FORMAT] },
     version: { type: "integer", enum: [1] },
@@ -274,12 +274,16 @@ var SCHEMA = {
     extras: { type: "object", additionalProperties: false, required: ["garage", "terrace", "balcony", "mansard"],
       properties: { garage: BOOLV, terrace: BOOLV, balcony: BOOLV, mansard: BOOLV } },
     openings: { type: "array", items: { type: "object", additionalProperties: false,
-      required: ["type", "facade", "floor", "width", "height", "count", "offset", "label", "confidence"],
+      required: ["type", "facade", "floor", "width", "height", "count", "offset", "sill", "label", "confidence"],
       properties: {
         type: { type: "string", enum: ["window", "door", "gate", "opening"] },
         facade: { type: "string", enum: ["A", "B", "C", "D", "internal", "partition"] },
         floor: { type: "integer" }, width: { type: "number" }, height: { type: "number" }, count: { type: "integer" },
-        offset: { anyOf: [{ type: "number" }, { type: "null" }] }, label: { type: "string" }, confidence: CONF } } },
+        offset: { anyOf: [{ type: "number" }, { type: "null" }] }, sill: { anyOf: [{ type: "number" }, { type: "null" }] }, label: { type: "string" }, confidence: CONF } } },
+    features: { type: "array", items: { type: "object", additionalProperties: false, required: ["kind", "facade", "floor", "offset", "width", "depth", "label"],
+      properties: { kind: { type: "string", enum: ["balcony", "terrace", "veranda", "porch", "canopy", "other"] }, facade: { type: "string", enum: ["A", "B", "C", "D"] },
+        floor: { type: "integer" }, offset: { anyOf: [{ type: "number" }, { type: "null" }] }, width: { anyOf: [{ type: "number" }, { type: "null" }] },
+        depth: { anyOf: [{ type: "number" }, { type: "null" }] }, label: { type: "string" } } } },
     internalWalls: { type: "object", additionalProperties: false, required: ["loadBearing", "partitions"],
       properties: { loadBearing: { $ref: "#/$defs/num" }, partitions: { $ref: "#/$defs/num" } } },
     sources: { type: "array", items: { type: "object", additionalProperties: false, required: ["file", "kind", "floor", "facade"],
@@ -303,6 +307,7 @@ var RULES = [
   "6. floorHeight — высота кладки одного этажа (от пола до перекрытия). Если известна только высота потолков, используй её и напиши об этом в note.",
   "7. internalWalls.loadBearing — суммарная длина внутренних несущих стен всех этажей, м; partitions — суммарная длина перегородок всех этажей, м. Это оценка — обычно confidence low или medium.",
   "8. confidence: high — размер подписан на чертеже или дан в тексте; medium — измерен по масштабу; low — догадка. Не выдумывай: если величину нельзя определить, value = null и объясни в note.",
+  "8a. sill — высота низа окна от пола этажа, м (для дверей 0; если не видно — null). features — балконы, террасы, веранды, крыльца, навесы у стен: facade, floor (балкон — этаж, на который из него выходят), offset от левого угла фасада, width вдоль фасада, depth от стены, label. Двери на балкон или террасу указывай в label проёма («выход на балкон»).",
   "9. sources — что изображено на каждом файле (по порядку файлов). checks — короткий список на русском: что человеку проверить (уступы фасада, расхождения плана и фасада, неуверенные проёмы, допущения).",
   "9a. roofType — тип кровли словами (односкатная, двускатная, вальмовая, шатровая, ломаная, сложная); roofAngle — уклон, градусы (по фасаду или разрезу; если нельзя определить — null).",
   "10. Тексты (note, label, checks) — на русском, коротко.",
@@ -474,11 +479,14 @@ function normalize(d) {
     var t = ["window", "door", "gate", "opening"].indexOf(o.type) >= 0 ? o.type : "window";
     var fa = ["A", "B", "C", "D", "internal", "partition"].indexOf(o.facade) >= 0 ? o.facade : "A";
     out.openings.push({ type: t, facade: fa, floor: Math.max(1, Math.round(numv(o.floor) || 1)), width: numv(o.width), height: numv(o.height),
-      count: Math.max(1, Math.round(numv(o.count) || 1)), offset: numv(o.offset), label: String(o.label || ""), confidence: CF_TXT[o.confidence] ? o.confidence : "medium" });
+      count: Math.max(1, Math.round(numv(o.count) || 1)), offset: numv(o.offset), sill: numv(o.sill), label: String(o.label || ""), confidence: CF_TXT[o.confidence] ? o.confidence : "medium" });
   });
   var I = d.internalWalls || {}; ["loadBearing", "partitions"].forEach(function (k) { var v = nv(I[k]); v.value = numv(v.value); out.internalWalls[k] = v; });
   out.sources = Array.isArray(d.sources) ? d.sources : [];
   out.checks = Array.isArray(d.checks) ? d.checks.map(String) : [];
+  out.features = (Array.isArray(d.features) ? d.features : []).filter(function (x) { return x && typeof x === "object"; }).map(function (x) {
+    return { kind: FEAT_TXT[x.kind] ? x.kind : "other", facade: LETTER[x.facade] ? x.facade : "A", floor: Math.max(1, Math.round(numv(x.floor) || 1)),
+      offset: numv(x.offset), width: numv(x.width), depth: numv(x.depth), label: String(x.label || "") }; });
   return out;
 }
 function load(d) {
@@ -519,6 +527,7 @@ $("params").addEventListener("change", function (e) {
 var TYPE_TXT = { window: "Окно", door: "Дверь", gate: "Ворота", opening: "Проём" };
 var WHERE_TXT = { A: "Фасад А", B: "Фасад Б", C: "Фасад В", D: "Фасад Г", internal: "Внутр. стена", partition: "Перегородка" };
 var LETTER = { A: "А", B: "Б", C: "В", D: "Г" };
+var FEAT_TXT = { balcony: "Балкон", terrace: "Терраса", veranda: "Веранда", porch: "Крыльцо", canopy: "Навес", other: "Пристройка" };
 function sel(name, map, val, i) { return '<select data-i="' + i + '" data-f="' + name + '" aria-label="' + name + '">' + Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (k === val ? " selected" : "") + ">" + map[k] + "</option>"; }).join("") + "</select>"; }
 function renderOpenings() {
   var floors = Math.max(1, Math.round(D.house.floors.value || 1)), fl = {}; for (var i = 1; i <= Math.max(floors, 1); i++) fl[i] = i + " эт.";
@@ -530,10 +539,10 @@ function renderOpenings() {
       '<div><span class="lb">Тип</span>' + sel("type", TYPE_TXT, o.type, i) + "</div>" +
       '<div><span class="lb">Где</span>' + sel("facade", WHERE_TXT, o.facade, i) + "</div>" +
       '<div><span class="lb">Этаж</span>' + sel("floor", fl, String(o.floor), i) + "</div>" +
-      inp("width", "Ширина, м") + inp("height", "Высота, м") + inp("count", "Кол-во") +
+      inp("width", "Ширина, м") + inp("height", "Высота, м") + inp("count", "Кол-во") + inp("offset", "От угла, м") + inp("sill", "Низ от пола, м") +
       '<div class="cfw"><span class="lb">Уверенность</span>' + sel("confidence", cf, o.confidence, i) + "</div>" +
       '<button type="button" class="del" data-del="' + i + '" aria-label="Удалить проём ' + (i + 1) + '">×</button>' +
-      (o.label ? '<div class="lbl">' + esc(o.label) + (o.offset != null && o.facade.length === 1 ? " · от левого угла " + fmt(o.offset) + " м" : "") + "</div>" : "") + "</div>";
+      (o.label ? '<div class="lbl">' + esc(o.label) + "</div>" : "") + "</div>";
   }).join("") || '<p class="hint">Проёмов нет — добавьте вручную.</p>';
   var win = 0, dr = 0, area = 0, ext = 0;
   D.openings.forEach(function (o) { var a = (o.width || 0) * (o.height || 0) * o.count; if (o.type === "window") win += o.count; else dr += o.count; area += a; if (o.facade.length === 1) ext += a; });
@@ -551,6 +560,10 @@ $("opList").addEventListener("change", function (e) {
   if (f === "count" && o.count > 1) o.offset = null;
   changed(true);
 });
+$("opList").addEventListener("input", function (e) {
+  var t = e.target, i = t.getAttribute("data-i"), f = t.getAttribute("data-f"); if (i == null || ["width", "height", "offset", "sill"].indexOf(f) < 0) return;
+  var v = numv(t.value); if (v == null && t.value.trim() !== "") return; D.openings[+i][f] = v; renderDrawings();
+});
 $("opList").addEventListener("click", function (e) { var b = e.target.closest("[data-del]"); if (!b) return; D.openings.splice(+b.getAttribute("data-del"), 1); changed(true); });
 $("opAdd").addEventListener("click", function () { D.openings.push({ type: "window", facade: "A", floor: 1, width: 1.5, height: 1.5, count: 1, offset: null, label: "добавлено вручную", confidence: "user" }); changed(true);
   var rows = document.querySelectorAll("#opList .op"); if (rows.length) rows[rows.length - 1].querySelector("input").focus(); });
@@ -566,7 +579,7 @@ function changed(unconfirm) {
 /* ---------- схемы ---------- */
 function svgPlan(floor) {
   var L = D.house.length.value || 10, W = D.house.width.value || 8, t = (D.house.wallThicknessMm.value || 400) / 1000;
-  var S = 300 / Math.max(L, W), m = 34, w = L * S, h = W * S, VW = w + 2 * m, VH = h + 2 * m;
+  var S = 300 / Math.max(L, W), m = 40, w = L * S, h = W * S, VW = w + 2 * m, VH = h + 2 * m + 16;
   var s = '<svg viewBox="0 0 ' + VW.toFixed(0) + " " + VH.toFixed(0) + '" role="img" aria-label="План ' + floor + ' этажа, схема" font-family="Segoe UI,Arial,sans-serif">';
   s += '<rect x="' + m + '" y="' + m + '" width="' + w + '" height="' + h + '" fill="#f3f4f6" stroke="#334155" stroke-width="' + Math.max(3, t * S) + '"/>';
   // стороны: A — низ (слева направо), B — правая (снизу вверх), C — верх (справа налево), D — левая (сверху вниз): так «левый угол» = слева при взгляде снаружи
@@ -591,6 +604,15 @@ function svgPlan(floor) {
       s += '<text x="' + cx.toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" font-size="11" text-anchor="middle" fill="#3b424d">' + (x.i + 1) + "</text>";
     });
   });
+  (D.features || []).forEach(function (x) {
+    if (x.floor !== floor) return; var p = featPos(x, len[x.facade]), d = Math.min((x.depth || 1.2) * S, m - 4), a0 = side[x.facade](p[0]), a1 = side[x.facade](p[0] + p[1]);
+    var rx = Math.min(a0[0], a1[0]), ry = Math.min(a0[1], a1[1]), rw = Math.abs(a1[0] - a0[0]), rh = Math.abs(a1[1] - a0[1]);
+    if (x.facade === "A") { rh = d; } else if (x.facade === "C") { ry -= d; rh = d; } else if (x.facade === "B") { rw = d; } else { rx -= d; rw = d; }
+    s += '<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + Math.max(rw, 2).toFixed(1) + '" height="' + Math.max(rh, 2).toFixed(1) + '" fill="rgba(85,98,42,.15)" stroke="#55622a" stroke-dasharray="4 3"><title>' + esc(x.label || FEAT_TXT[x.kind]) + '</title></rect>';
+    var vert = x.facade === "B" || x.facade === "D", lx = x.facade === "B" ? rx + rw - 5 : (x.facade === "D" ? rx + 9 : rx + rw / 2), ly = x.facade === "A" ? ry + rh - 3 : (x.facade === "C" ? ry + 10 : ry + rh / 2 + 4);
+    if (d >= 12) 
+    s += '<text x="' + lx.toFixed(1) + '" y="' + ly.toFixed(1) + '" font-size="10" font-weight="600" text-anchor="middle" fill="#3b4519"' + (vert ? ' transform="rotate(-90 ' + lx.toFixed(1) + " " + (ly - 4).toFixed(1) + ')"' : "") + ">" + esc(FEAT_TXT[x.kind]) + "</text>";
+  });
   s += '<text x="' + (m + w / 2) + '" y="' + (VH - 3) + '" font-size="13" font-weight="700" text-anchor="middle">А · ' + fmt(L) + ' м</text>';
   s += '<text x="' + (m + w / 2) + '" y="13" font-size="13" font-weight="700" text-anchor="middle">В</text>';
   s += '<text x="' + (VW - 4) + '" y="' + (m + h / 2) + '" font-size="13" font-weight="700" text-anchor="end">Б</text>';
@@ -600,26 +622,47 @@ function svgPlan(floor) {
   if (inn) s += '<text x="' + (m + w / 2) + '" y="' + (m + h / 2 + 16) + '" font-size="11" text-anchor="middle" fill="#565e6b">внутренних дверей: ' + inn + "</text>";
   return s + "</svg>";
 }
+function featPos(x, len) { var fw = x.width || Math.min(3, len), u0 = x.offset != null ? x.offset : (len - fw) / 2; return [Math.max(0, Math.min(len - fw, u0)), Math.min(fw, len)]; }
 function svgFacade(f) {
   var L = D.house.length.value || 10, W = D.house.width.value || 8, n = Math.max(1, Math.round(D.house.floors.value || 1));
   var fh = D.house.floorHeight.value || D.house.ceilingHeight.value || 3, len = (f === "A" || f === "C") ? L : W, H = n * fh;
-  var S = 300 / Math.max(L, W, H), m = 18, w = len * S, h = H * S, VW = w + 2 * m, VH = h + m + 22;
+  var S = 300 / Math.max(L, W, H), m = 18, w = len * S, h = H * S, top0 = 26, VW = w + 2 * m, VH = h + top0 + 26;
+  var Y = function (z) { return top0 + h - z * S; }, X = function (u) { return m + u * S; };
   var s = '<svg viewBox="0 0 ' + VW.toFixed(0) + " " + VH.toFixed(0) + '" role="img" aria-label="Фасад ' + LETTER[f] + ', схема" font-family="Segoe UI,Arial,sans-serif">';
-  s += '<rect x="' + m + '" y="' + m + '" width="' + w + '" height="' + h + '" fill="#f3f4f6" stroke="#334155" stroke-width="2"/>';
-  for (var k = 1; k < n; k++) s += '<line x1="' + m + '" x2="' + (m + w) + '" y1="' + (m + h - k * fh * S) + '" y2="' + (m + h - k * fh * S) + '" stroke="#8a93a1" stroke-dasharray="4 3"/>';
+  s += '<rect x="' + m + '" y="' + top0 + '" width="' + w + '" height="' + h + '" fill="#f3f4f6" stroke="#334155" stroke-width="2"/>';
+  s += '<line x1="2" x2="' + (VW - 2) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" stroke="#334155" stroke-width="2"/>';
+  for (var k = 1; k < n; k++) s += '<line x1="' + m + '" x2="' + (m + w) + '" y1="' + Y(k * fh) + '" y2="' + Y(k * fh) + '" stroke="#8a93a1" stroke-dasharray="4 3"/>';
+  for (var k2 = 1; k2 <= n; k2++) s += '<text x="' + (m + 3) + '" y="' + (Y((k2 - 1) * fh) - 4) + '" font-size="10" fill="#565e6b">' + k2 + " эт.</text>";
   for (var fl = 1; fl <= n; fl++) {
     var ops = []; D.openings.forEach(function (o, i) { if (o.facade === f && o.floor === fl) for (var q = 0; q < o.count; q++) ops.push({ o: o, i: i }); });
-    var base = m + h - (fl - 1) * fh * S;
+    var z0 = (fl - 1) * fh;
     ops.forEach(function (x, q) {
       var ow = x.o.width || 1, oh = x.o.height || 1.4, u0 = (x.o.offset != null && x.o.count === 1) ? x.o.offset : (len * (q + 0.5) / ops.length - ow / 2);
       u0 = Math.max(0.05, Math.min(len - ow - 0.05, u0));
-      var top = Math.min(fh - 0.2, Math.max(oh, 2.4)), bottom = x.o.type === "window" ? Math.max(0, top - oh) : 0;
+      var bottom = x.o.type !== "window" ? 0 : (x.o.sill != null ? x.o.sill : Math.max(0, Math.min(fh - 0.2, Math.max(oh, 2.4)) - oh));
       var col = x.o.type === "window" ? "#cfe3ff" : (x.o.type === "opening" ? "#e6e6e6" : "#ffd9a8");
-      var ry = base - (bottom + oh) * S;
-      s += '<rect x="' + (m + u0 * S).toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + (ow * S).toFixed(1) + '" height="' + (oh * S).toFixed(1) + '" fill="' + col + '" stroke="#1b1f26"/>';
-      s += '<text x="' + (m + (u0 + ow / 2) * S).toFixed(1) + '" y="' + (ry + oh * S / 2 + 4).toFixed(1) + '" font-size="11" text-anchor="middle">' + (x.i + 1) + "</text>";
+      var rx = X(u0), ry = Y(z0 + bottom + oh), rw = ow * S, rh = oh * S;
+      s += '<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="' + col + '" stroke="#1b1f26"><title>' + (x.i + 1) + ". " + TYPE_TXT[x.o.type] + " " + fmt(ow) + "×" + fmt(oh) + (x.o.label ? " — " + esc(x.o.label) : "") + "</title></rect>";
+      var cx = rx + rw / 2, cy = ry + Math.min(rh / 2, 22);
+      s += '<text x="' + cx.toFixed(1) + '" y="' + (cy + 4).toFixed(1) + '" font-size="12" font-weight="700" text-anchor="middle">' + (x.i + 1) + "</text>";
+      if (rw >= 30 && rh >= 34) s += '<text x="' + cx.toFixed(1) + '" y="' + (cy + 16).toFixed(1) + '" font-size="9" text-anchor="middle" fill="#3b424d">' + fmt(ow, 1) + "×" + fmt(oh, 1) + "</text>";
     });
   }
+  // балконы, террасы, крыльца — поверх стены
+  (D.features || []).forEach(function (x) {
+    if (x.facade !== f) return; var p = featPos(x, len), x0 = X(p[0]), xw = p[1] * S, z = (x.floor - 1) * fh, lab = x.label || FEAT_TXT[x.kind];
+    if (x.kind === "balcony" || (x.floor > 1 && x.kind !== "canopy")) {
+      var ry = Y(z + 1.0);
+      s += '<rect x="' + x0 + '" y="' + Y(z) + '" width="' + xw + '" height="' + (0.2 * S) + '" fill="#8a93a1"/>';
+      s += '<rect x="' + x0 + '" y="' + ry + '" width="' + xw + '" height="' + (1.0 * S) + '" fill="rgba(85,98,42,.18)" stroke="#55622a" stroke-width="1.5"/>';
+      s += '<text x="' + (x0 + xw / 2) + '" y="' + (Y(z) + 0.2 * S + 11) + '" font-size="10" font-weight="600" text-anchor="middle" fill="#3b4519">' + esc(lab) + "</text>";
+    } else if (x.kind === "canopy") {
+      s += '<rect x="' + x0 + '" y="' + Y(z + 2.6) + '" width="' + xw + '" height="4" fill="#55622a"/><text x="' + (x0 + xw / 2) + '" y="' + (Y(z + 2.6) - 3) + '" font-size="10" text-anchor="middle" fill="#3b4519">' + esc(lab) + "</text>";
+    } else {
+      s += '<rect x="' + x0 + '" y="' + (Y(0) - 0.25 * S) + '" width="' + xw + '" height="' + (0.25 * S) + '" fill="rgba(85,98,42,.25)" stroke="#55622a"/>';
+      s += '<text x="' + (x0 + xw / 2) + '" y="' + (Y(0) + 11) + '" font-size="10" font-weight="600" text-anchor="middle" fill="#3b4519">' + esc(lab) + "</text>";
+    }
+  });
   s += '<text x="' + (m + w / 2) + '" y="' + (VH - 4) + '" font-size="12" text-anchor="middle" fill="#3b424d">' + fmt(len) + " м · " + n + " эт. × " + fmt(fh) + " м</text>";
   return s + "</svg>";
 }
@@ -693,7 +736,7 @@ $("toGb").addEventListener("click", function () {
 function alertBox(t) { $("confirmHint").textContent = t; }
 
 /* ---------- пример (распознан Claude вручную по чертежам двухэтажного дома 9,54 × 10,86 м) ---------- */
-var EXAMPLE = {"format": "wall-calculators/ai-project", "version": 1, "house": {"length": {"value": 9.54, "confidence": "high", "note": "размер 9 540 на планах (фасады А и В)"}, "width": {"value": 10.86, "confidence": "high", "note": "размер 10 860 на планах (фасады Б и Г)"}, "floors": {"value": 2, "confidence": "high", "note": "два плана этажей, указано в описании"}, "floorHeight": {"value": 3.0, "confidence": "medium", "note": "взята высота потолков 3 м; кладка этажа обычно выше на толщину перекрытия"}, "ceilingHeight": {"value": 3.0, "confidence": "high", "note": "указано в описании"}, "totalArea": {"value": 166.17, "confidence": "high", "note": "указано в описании"}, "wallThicknessMm": {"value": 400, "confidence": "medium", "note": "по масштабу плана ~0,4 м"}, "wallMaterial": {"value": "газобетон", "confidence": "high", "note": "указано в описании"}, "roofType": {"value": "вальмовая", "confidence": "high", "note": "по фасадам; над левой частью фасада А — щипец"}, "roofAngle": {"value": 27, "confidence": "low", "note": "не подписан; по фасаду А примерно 25–30°"}, "foundation": {"value": "свайный с ростверком", "confidence": "high", "note": "указано в описании"}}, "extras": {"garage": true, "terrace": true, "balcony": true, "mansard": false}, "openings": [{"type": "window", "facade": "A", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "кухня", "confidence": "medium"}, {"type": "door", "facade": "A", "floor": 1, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "входная дверь", "confidence": "medium"}, {"type": "gate", "facade": "A", "floor": 1, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "ворота гаража", "confidence": "medium"}, {"type": "window", "facade": "A", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "спальня", "confidence": "medium"}, {"type": "door", "facade": "A", "floor": 2, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "выход на балкон", "confidence": "medium"}, {"type": "window", "facade": "A", "floor": 2, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "спальня, над гаражом", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 1, "width": 0.8, "height": 2.0, "count": 3, "offset": null, "label": "гараж; по плану 0,74 м, по фасаду ~0,9 м", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 2, "width": 2.0, "height": 2.0, "count": 1, "offset": 3.6, "label": "спальня", "confidence": "medium"}, {"type": "window", "facade": "B", "floor": 2, "width": 0.8, "height": 2.0, "count": 1, "offset": 7.5, "label": "гардеробная", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 1, "width": 1.5, "height": 1.7, "count": 1, "offset": 1.25, "label": "котельная", "confidence": "medium"}, {"type": "door", "facade": "C", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "гостиная → веранда, остеклённая", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 2, "width": 0.8, "height": 1.7, "count": 1, "offset": 1.95, "label": "санузел; на плане 0,8 м, на визуализации ~1,5 м", "confidence": "low"}, {"type": "window", "facade": "C", "floor": 2, "width": 1.5, "height": 2.3, "count": 1, "offset": 3.6, "label": "лестница", "confidence": "medium"}, {"type": "window", "facade": "C", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "спальня", "confidence": "medium"}, {"type": "window", "facade": "D", "floor": 1, "width": 2.0, "height": 1.8, "count": 1, "offset": 3.9, "label": "гостиная", "confidence": "medium"}, {"type": "window", "facade": "D", "floor": 2, "width": 2.0, "height": 1.8, "count": 1, "offset": 2.5, "label": "спальня", "confidence": "medium"}, {"type": "door", "facade": "internal", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "холл → гараж, холл → котельная", "confidence": "low"}, {"type": "door", "facade": "partition", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "прихожая, санузел", "confidence": "low"}, {"type": "opening", "facade": "partition", "floor": 1, "width": 1.4, "height": 2.1, "count": 1, "offset": null, "label": "холл → гостиная, складная дверь", "confidence": "low"}, {"type": "door", "facade": "internal", "floor": 2, "width": 0.8, "height": 2.1, "count": 1, "offset": null, "label": "санузел", "confidence": "low"}, {"type": "door", "facade": "partition", "floor": 2, "width": 0.8, "height": 2.1, "count": 5, "offset": null, "label": "4 спальни, гардеробная", "confidence": "low"}], "internalWalls": {"loadBearing": {"value": 26, "confidence": "low", "note": "оценка по плану: ~14 м на 1 этаже, ~12 м на 2 этаже"}, "partitions": {"value": 35, "confidence": "low", "note": "оценка по плану: ~11 м на 1 этаже, ~24 м на 2 этаже"}}, "sources": [{"file": "план 1 этажа", "kind": "plan", "floor": 1, "facade": null}, {"file": "фасад с входом и гаражом", "kind": "facade", "floor": null, "facade": "A"}, {"file": "задний фасад с верандой", "kind": "facade", "floor": null, "facade": "C"}, {"file": "боковой фасад со стороны гаража", "kind": "facade", "floor": null, "facade": "B"}, {"file": "боковой фасад со стороны гостиной", "kind": "facade", "floor": null, "facade": "D"}, {"file": "план 2 этажа", "kind": "plan", "floor": 2, "facade": null}], "checks": ["Фасад А ступенчатый: правая часть (вход, гараж) отступает примерно на 1,3 м, на 2 этаже — ещё глубже под балкон. Периметр как у прямоугольника, но проверьте углы.", "Высота этажа 3 м — это высота потолков. Высота кладки этажа обычно больше на толщину перекрытия (около 0,2 м).", "Высоты проёмов сняты с визуализаций фасадов — точность ±0,1–0,2 м.", "Окно санузла 2 этажа: на плане ~0,8 м, на визуализации ~1,5 м.", "Окна гаража: на плане ~0,74 м, на фасаде ~0,9 м.", "Длина внутренних несущих стен и перегородок — грубая оценка по плану.", "Щипец над левой частью фасада А не включён во фронтоны газобетона."]};
+var EXAMPLE = {"format": "wall-calculators/ai-project", "version": 1, "house": {"length": {"value": 9.54, "confidence": "high", "note": "размер 9 540 на планах (фасады А и В)"}, "width": {"value": 10.86, "confidence": "high", "note": "размер 10 860 на планах (фасады Б и Г)"}, "floors": {"value": 2, "confidence": "high", "note": "два плана этажей, указано в описании"}, "floorHeight": {"value": 3.0, "confidence": "medium", "note": "взята высота потолков 3 м; кладка этажа обычно выше на толщину перекрытия"}, "ceilingHeight": {"value": 3.0, "confidence": "high", "note": "указано в описании"}, "totalArea": {"value": 166.17, "confidence": "high", "note": "указано в описании"}, "wallThicknessMm": {"value": 400, "confidence": "medium", "note": "по масштабу плана ~0,4 м"}, "wallMaterial": {"value": "газобетон", "confidence": "high", "note": "указано в описании"}, "roofType": {"value": "вальмовая", "confidence": "high", "note": "по фасадам; над левой частью фасада А — щипец"}, "roofAngle": {"value": 27, "confidence": "low", "note": "не подписан; по фасаду А примерно 25–30°"}, "foundation": {"value": "свайный с ростверком", "confidence": "high", "note": "указано в описании"}}, "extras": {"garage": true, "terrace": true, "balcony": true, "mansard": false}, "openings": [{"type": "window", "facade": "A", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "кухня", "confidence": "medium", "sill": 0.1}, {"type": "door", "facade": "A", "floor": 1, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "входная дверь", "confidence": "medium", "sill": 0}, {"type": "gate", "facade": "A", "floor": 1, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "ворота гаража", "confidence": "medium", "sill": 0}, {"type": "window", "facade": "A", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 1.15, "label": "спальня", "confidence": "medium", "sill": 0.1}, {"type": "door", "facade": "A", "floor": 2, "width": 0.9, "height": 2.3, "count": 1, "offset": 4.6, "label": "выход на балкон", "confidence": "medium", "sill": 0}, {"type": "window", "facade": "A", "floor": 2, "width": 2.4, "height": 2.3, "count": 1, "offset": 6.6, "label": "спальня над гаражом, выходит к балкону", "confidence": "medium", "sill": 0.1}, {"type": "window", "facade": "B", "floor": 1, "width": 0.8, "height": 2.0, "count": 3, "offset": null, "label": "гараж; по плану 0,74 м, по фасаду ~0,9 м", "confidence": "medium", "sill": 0.4}, {"type": "window", "facade": "B", "floor": 2, "width": 2.0, "height": 2.0, "count": 1, "offset": 3.6, "label": "спальня", "confidence": "medium", "sill": 0.4}, {"type": "window", "facade": "B", "floor": 2, "width": 0.8, "height": 2.0, "count": 1, "offset": 7.5, "label": "гардеробная", "confidence": "medium", "sill": 0.4}, {"type": "window", "facade": "C", "floor": 1, "width": 1.5, "height": 1.7, "count": 1, "offset": 1.25, "label": "котельная", "confidence": "medium", "sill": 0.7}, {"type": "door", "facade": "C", "floor": 1, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "гостиная → веранда, остеклённая", "confidence": "medium", "sill": 0}, {"type": "window", "facade": "C", "floor": 2, "width": 0.8, "height": 1.7, "count": 1, "offset": 1.95, "label": "санузел; на плане 0,8 м, на визуализации ~1,5 м", "confidence": "low", "sill": 0.7}, {"type": "window", "facade": "C", "floor": 2, "width": 1.5, "height": 2.3, "count": 1, "offset": 3.6, "label": "лестница", "confidence": "medium", "sill": 0.1}, {"type": "window", "facade": "C", "floor": 2, "width": 2.0, "height": 2.3, "count": 1, "offset": 6.25, "label": "спальня, панорамное окно с ограждением над верандой", "confidence": "medium", "sill": 0.1}, {"type": "window", "facade": "D", "floor": 1, "width": 2.0, "height": 1.8, "count": 1, "offset": 3.9, "label": "гостиная", "confidence": "medium", "sill": 0.6}, {"type": "window", "facade": "D", "floor": 2, "width": 2.0, "height": 1.8, "count": 1, "offset": 2.5, "label": "спальня", "confidence": "medium", "sill": 0.6}, {"type": "door", "facade": "internal", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "холл → гараж, холл → котельная", "confidence": "low", "sill": null}, {"type": "door", "facade": "partition", "floor": 1, "width": 0.8, "height": 2.1, "count": 2, "offset": null, "label": "прихожая, санузел", "confidence": "low", "sill": null}, {"type": "opening", "facade": "partition", "floor": 1, "width": 1.4, "height": 2.1, "count": 1, "offset": null, "label": "холл → гостиная, складная дверь", "confidence": "low", "sill": null}, {"type": "door", "facade": "internal", "floor": 2, "width": 0.8, "height": 2.1, "count": 1, "offset": null, "label": "санузел", "confidence": "low", "sill": null}, {"type": "door", "facade": "partition", "floor": 2, "width": 0.8, "height": 2.1, "count": 5, "offset": null, "label": "4 спальни, гардеробная", "confidence": "low", "sill": null}], "features": [{"kind": "porch", "facade": "A", "floor": 1, "offset": 4.25, "width": 2.4, "depth": 1.3, "label": "крыльцо"}, {"kind": "balcony", "facade": "A", "floor": 2, "offset": 4.3, "width": 5.24, "depth": 1.5, "label": "балкон 7,9 м²"}, {"kind": "veranda", "facade": "C", "floor": 1, "offset": 5.35, "width": 4.15, "depth": 2.92, "label": "веранда 12 м²"}, {"kind": "balcony", "facade": "C", "floor": 2, "offset": 5.35, "width": 4.15, "depth": 0.3, "label": "ограждение над верандой"}], "internalWalls": {"loadBearing": {"value": 26, "confidence": "low", "note": "оценка по плану: ~14 м на 1 этаже, ~12 м на 2 этаже"}, "partitions": {"value": 35, "confidence": "low", "note": "оценка по плану: ~11 м на 1 этаже, ~24 м на 2 этаже"}}, "sources": [{"file": "план 1 этажа", "kind": "plan", "floor": 1, "facade": null}, {"file": "фасад с входом и гаражом", "kind": "facade", "floor": null, "facade": "A"}, {"file": "задний фасад с верандой", "kind": "facade", "floor": null, "facade": "C"}, {"file": "боковой фасад со стороны гаража", "kind": "facade", "floor": null, "facade": "B"}, {"file": "боковой фасад со стороны гостиной", "kind": "facade", "floor": null, "facade": "D"}, {"file": "план 2 этажа", "kind": "plan", "floor": 2, "facade": null}], "checks": ["Фасад А ступенчатый: правая часть (вход, гараж) отступает примерно на 1,3 м, на 2 этаже — ещё глубже под балкон. Периметр как у прямоугольника, но проверьте углы.", "Балкон 2 этажа — на фасаде А над входом и гаражом; на него выходят дверь 5 (из холла) и окно 6 (спальня). Ограждение над верандой (фасад В) есть только на визуализации, на плане 2 этажа его нет.", "Высота этажа 3 м — это высота потолков. Высота кладки этажа обычно больше на толщину перекрытия (около 0,2 м).", "Высоты проёмов сняты с визуализаций фасадов — точность ±0,1–0,2 м.", "Окно санузла 2 этажа: на плане ~0,8 м, на визуализации ~1,5 м.", "Окна гаража: на плане ~0,74 м, на фасаде ~0,9 м.", "Длина внутренних несущих стен и перегородок — грубая оценка по плану.", "Щипец над левой частью фасада А не включён во фронтоны газобетона."]};
 
 // восстановление после перезагрузки страницы (в пределах вкладки)
 try { var saved = sessionStorage.getItem(RES_STORE); if (saved) { D = normalize(JSON.parse(saved)); render(); updConfirm(); } } catch (e) {}
