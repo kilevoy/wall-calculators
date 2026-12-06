@@ -136,6 +136,78 @@ details.more summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32
 }
 @media print{.nav,.modebar,.btns,.no-print{display:none!important}.side{position:static}.layout{grid-template-columns:1fr}.res{color:#000;background:#fff;border:1px solid #000}.res dt,.res dd,.res .note{color:#000}}
 </style>
+<!-- wc-theme:start -->
+<style id="wc-theme">
+/* ===== Оформление сайта: темы А (нейтральная, по умолчанию) и Г (газобетон). Расчёт не затрагивается. ===== */
+:root{
+  --page:#f5f6f8; --surface:#fff; --surface-soft:#f7f8fa; --surface-sunk:#eef1f4;
+  --line:#e1e5ea; --line-strong:#8a93a1; --ink:#1b1f26; --ink-2:#3b424d; --muted:#565e6b;
+  --acc:#334155; --acc-hover:#1e293b; --acc-soft:#eef1f5; --acc-line:#c4ccd8; --acc-ink:#1e293b;
+  --focus:#2f6fed; --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --ok-solid:#1f7a45; --warn-solid:#b45309; --err-solid:#b91c1c;
+}
+/* тема «Газобетон»: тёплый серый фон, оливковый акцент */
+html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surface-sunk:#efede5;--acc:#55622a;--acc-hover:#434e1f;--acc-soft:#f0f2e4;--acc-line:#cdd3ad;--acc-ink:#3b4519;--focus:#2f6fed;}
+
+.theme-switch{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.2 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--muted)}
+.theme-switch .ts-seg{display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.theme-switch button{font:inherit;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer}
+.theme-switch button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.theme-switch button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.theme-bar{display:flex;justify-content:flex-end;margin:0 0 8px}
+@media (max-width:760px){.theme-switch button{min-height:44px;padding:0 14px;font-size:15px}}
+@media print{.theme-switch,.theme-bar{display:none!important}}
+
+/* ---- универсальный расчёт: к общему стилю ---- */
+:root{--soft:var(--surface-soft);--r:12px;}
+body{background:var(--page);}
+.top{background:transparent;color:var(--ink);padding:var(--s2) 0 var(--s3);border-radius:0;}
+.top h1{font-weight:700;letter-spacing:-0.015em;}
+.top p{color:var(--ink-2);}
+.nav a{color:var(--acc-ink);border-color:var(--acc-line);background:var(--surface);min-height:40px;display:inline-flex;align-items:center;}
+.nav a:hover{border-color:var(--acc);background:var(--acc-soft);}
+.card{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow);}
+.card h2 .n{background:var(--acc-soft);color:var(--acc-ink);border:1px solid var(--acc-line);border-radius:8px;}
+label.f>input,label.f>select,.inp{border-color:var(--line-strong);}
+.seg{border-color:var(--acc-line);background:var(--surface);}
+.seg button{background:var(--surface);}
+.seg button[aria-pressed="true"]{background:var(--acc);color:#fff;}
+.chips button{border-color:var(--acc-line);min-height:40px;}
+.chips button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);}
+.tile{border-color:var(--acc-line);}
+.tile[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);}
+.res{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--acc);box-shadow:var(--shadow);}
+.res .big small,.res dt,.res .note{color:var(--muted);}
+.res .sep{border-top-color:var(--line);}
+.res .tot dt,.res .tot dd{color:var(--ink);}
+.verdict{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--line-strong);}
+.verdict.ok{background:var(--surface);border-color:var(--line);border-left-color:var(--ok-solid);}
+.verdict.warn{background:var(--surface);border-color:var(--line);border-left-color:var(--warn-solid);}
+.verdict.err{background:var(--surface);border-color:var(--line);border-left-color:var(--err-solid);}
+.btn{border-color:var(--acc);color:var(--acc-ink);background:var(--surface);}
+.btn.dark{background:var(--acc);border-color:var(--acc);color:#fff;}
+.tag.best{background:var(--acc);}
+.cmp-summary{background:var(--surface);border-color:var(--line);border-left:6px solid var(--ok-solid);}
+table.cmp th{background:var(--surface-soft);}
+.toast{background:var(--ink);}
+.cell-in input,.cell-in select{min-height:40px;}
+input[type="checkbox"]{accent-color:var(--acc);}
+.tbl-wrap{position:relative;}
+@media (max-width:760px){
+  .nav a{min-height:44px;}
+  .chips button,.cell-in input,.cell-in select,table.cmp select.var{min-height:44px;}
+  details.more summary{min-height:44px;display:flex;align-items:center;}
+  .hint,.cityline,.verdict ul,.warn41{font-size:15px;}
+  .mini{font-size:13px;}
+  .res .note,.foot,.foot p{font-size:14px;}
+  .tbl-wrap::before{content:"Таблица шире экрана — листайте вбок →";display:block;font-size:14px;color:var(--muted);margin-bottom:6px;}
+}
+@media print{body{background:#fff}.card,.res{box-shadow:none}}
+
+</style>
+<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="g")document.documentElement.setAttribute("data-theme","g");}catch(e){}})();
+</script>
+<!-- wc-theme:end -->
 </head>
 <body>
 <div class="wrap">
@@ -667,5 +739,27 @@ syncGeoInputs(); renderTiles(); renderMatBody(); comboInit(); renderAll();
 window.__uni = { get S() { return S; }, T, cache, matCalc, geom, thOf, MAT };
 })();
 </script>
+<!-- wc-theme-js:start -->
+<script>(function(){
+  if (/[?&]embed=1\b/.test(location.search) && window.parent !== window) return;
+  var KEY="wc-theme", root=document.documentElement;
+  function cur(){return root.getAttribute("data-theme")==="g"?"g":"a";}
+  function set(t,save){ if(t==="g") root.setAttribute("data-theme","g"); else root.removeAttribute("data-theme");
+    if(save){try{localStorage.setItem(KEY,t);}catch(e){}}
+    var bs=document.querySelectorAll(".theme-switch button[data-theme-v]");
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-theme-v")===t)); }
+  function init(){
+    var bar=document.querySelector(".theme-bar");
+    if(!bar){ bar=document.createElement("div"); bar.className="theme-bar no-print";
+      bar.innerHTML='<div class="theme-switch" role="group" aria-label="Оформление сайта"><span>Оформление</span><span class="ts-seg"><button type="button" data-theme-v="a">Нейтральное</button><button type="button" data-theme-v="g">Газобетон</button></span></div>';
+      var host=document.querySelector(".wrap")||document.body; host.insertBefore(bar, host.firstChild); }
+    bar.addEventListener("click",function(e){var b=e.target.closest("button[data-theme-v]"); if(b) set(b.getAttribute("data-theme-v"),true);});
+    set(cur(),false);
+    window.addEventListener("storage",function(e){ if(e.key===KEY) set(e.newValue==="g"?"g":"a",false); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+<!-- wc-theme-js:end -->
 </body>
 </html>
