@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Теплозащита мансарды и покрытия по СП 50.13330.2024</title>
+<meta name="description" content="Проверка утеплённого ската мансарды: приведённое сопротивление теплопередаче с учётом стропил против требуемого для покрытий по таблице 3 СП 50.13330.2024, температура внутренней поверхности." />
+<style>
+:root{--page:#f5f6f8;--surface:#fff;--surface-soft:#f7f8fa;--surface-sunk:#eef1f4;--line:#e1e5ea;--line-strong:#8a93a1;--ink:#1b1f26;--ink-2:#3b424d;--muted:#565e6b;
+--acc:#334155;--acc-hover:#1e293b;--acc-soft:#eef1f5;--acc-line:#c4ccd8;--acc-ink:#1e293b;--focus:#2f6fed;--shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+--ok-solid:#1f7a45;--warn-solid:#b45309;--err-solid:#b91c1c;--r:12px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+a{color:var(--acc-ink)}
+.top{padding:8px 0 12px}
+.top h1{margin:0 0 8px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.015em}
+.top p{margin:0;color:var(--ink-2);max-width:820px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nav a{color:var(--acc-ink);text-decoration:none;border:1px solid var(--acc-line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover{border-color:var(--acc);background:var(--acc-soft)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start;margin-top:16px}
+.side{position:sticky;top:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-bottom:16px;box-shadow:var(--shadow);min-width:0}
+.card h2{margin:0 0 12px;font-size:20px;font-weight:600;line-height:1.3}
+.card h2 .n{display:inline-flex;min-width:28px;height:28px;border-radius:8px;background:var(--acc-soft);color:var(--acc-ink);border:1px solid var(--acc-line);font-size:15px;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px}
+.card h3{margin:20px 0 8px;font-size:17px;font-weight:600}
+.hint{color:var(--muted);font-size:14px;margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mt{margin-top:12px}.mt2{margin-top:20px}
+label.f{display:block;font-size:14px;color:var(--ink-2)}
+label.f>input,label.f>select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:9px 10px;min-height:44px}
+label.chk{display:flex;gap:10px;align-items:center;font-size:16px;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--acc)}
+input:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.ori{display:inline-block;font-size:11px;line-height:1;padding:3px 5px;border-radius:4px;background:#fff3d6;color:#7a5200;margin-left:4px;vertical-align:1px;font-weight:600;white-space:nowrap}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--acc-line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:15px;border:0;background:var(--surface);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--acc);color:#fff;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{font:inherit;text-align:left;border:1px solid var(--acc-line);border-radius:10px;background:var(--surface);padding:0;overflow:hidden;cursor:pointer;color:var(--ink);display:flex;flex-direction:column}
+.tile svg{display:block;width:100%;height:96px;padding:6px 0;background:var(--surface-soft)}
+.tile span{padding:8px 10px;font-size:15px;line-height:1.3;font-weight:600}
+.tile[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.res{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.res h2{margin:0 0 4px;font-size:18px;font-weight:600}
+.res .big{font-size:32px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.res .big small{font-size:16px;font-weight:400;color:var(--muted)}
+.res dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 0;font-size:15px}
+.res dt{color:var(--muted)}.res dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.res .sep{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0}
+.res .tot dt,.res .tot dd{color:var(--ink);font-size:17px}
+.note{font-size:14px;color:var(--muted);margin:12px 0 0}
+.warnbox{border:1px solid var(--line);border-left:6px solid var(--warn-solid);background:var(--surface);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:15px}
+.errbox{border:1px solid var(--line);border-left:6px solid var(--err-solid);background:var(--surface);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:15px}
+.infobox{border:1px solid var(--line);border-left:6px solid var(--acc);background:var(--surface-soft);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:15px}
+.big-warn{border:2px solid var(--err-solid);border-radius:10px;padding:14px 16px;margin-top:12px;font-size:16px;background:var(--surface)}
+.big-warn b{color:var(--err-solid)}
+.warnbox p,.errbox p,.infobox p,.big-warn p{margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--acc);background:var(--surface);color:var(--acc-ink);border-radius:8px;padding:10px 14px;min-height:44px;text-decoration:none;cursor:pointer;text-align:center}
+.btn.dark{background:var(--acc);color:#fff}
+.btn.dark:hover{background:var(--acc-hover)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+table.t{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+table.t th{font-weight:600;font-size:14px;color:var(--ink-2);background:var(--surface-soft)}
+table.t td.r,table.t th.r{text-align:right}
+table.t tr.sum td{font-weight:700;border-bottom:0;font-size:16px}
+table.t tr.grp td{font-weight:600;background:var(--surface-sunk);font-size:14px;color:var(--ink-2)}
+table.t input{width:110px;font:inherit;font-size:16px;padding:6px 8px;min-height:40px;border:1px solid var(--line-strong);border-radius:6px;text-align:right;background:var(--surface);color:var(--ink)}
+table.t .sub{display:block;font-size:13px;color:var(--muted)}
+table.t .um{display:none}
+details.more{border:1px solid var(--line);border-radius:10px;padding:0 16px;margin-top:12px;background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.more[open]{padding-bottom:12px}
+.svgbox{border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);padding:8px}
+.svgbox svg{display:block;width:100%;height:auto}
+.schemes{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.cap{font-size:14px;color:var(--muted);margin:6px 2px 0}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mini{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:15px;z-index:50;display:none}
+.combo{position:relative}
+.dd{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 8px 24px rgba(22,24,29,.14);max-height:320px;overflow-y:auto}
+.dd li{padding:10px 12px;cursor:pointer;font-size:16px;line-height:1.3}.dd li small{display:block;color:var(--muted);font-size:14px}
+.dd li.act,.dd li:hover{background:var(--surface-soft)}.dd li.none{cursor:default;color:var(--muted)}
+.tile small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.from-gb{margin-top:12px}
+.print-only{display:none}
+.foot{font-size:14px;color:var(--muted);margin-top:24px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.side{position:static}}
+@media (max-width:760px){
+  .wrap{padding:16px 12px 40px}
+  .top h1{font-size:24px}
+  .card{padding:16px}
+  .grid2,.grid3,.grid4,.schemes{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .nav a{min-height:44px}
+  .hint,.note{font-size:15px}
+  label.f{font-size:15px}
+  .mini{font-size:14px}
+  .ori{font-size:12px}
+  .seg{display:flex}.seg button{flex:1 1 auto}
+  table.t.stack thead{display:none}
+  table.t.stack,table.t.stack tbody,table.t.stack tr,table.t.stack td{display:block;width:100%}
+  table.t.stack tr{border-bottom:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;align-items:center}
+  table.t.stack tr.grp{display:block}
+  table.t.stack td{border:0;padding:3px 0;text-align:left!important;font-size:16px;width:auto}
+  table.t.stack td:first-child{grid-column:1/-1}
+  table.t.stack td.u{display:none}
+  table.t.stack td.pr{grid-column:1/-1;order:5}
+  table.t.stack tr.sum{display:flex;justify-content:space-between}
+  table.t.stack tr.sum td{width:auto}
+  table.t.stack tr.sum td[data-l]::before{content:none}
+  table.t .um{display:inline}
+  table.t .sub{font-size:14px}
+  table.t.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:15px}
+  table.t.stack tr.grp td{padding:6px 8px}
+  table.t.stack tr.sum td{font-size:17px}
+  table.t input{width:140px;min-height:44px}
+}
+@media print{
+  body{background:#fff;font-size:12px}
+  .no-print,.nav,.theme-bar,details.more:not(.pr){display:none!important}
+  .layout{display:block}.card,.res{box-shadow:none;break-inside:avoid;border-color:#bbb}
+  .print-only{display:block}
+  table.t input{border:0;width:auto;padding:0;min-height:0}
+}
+.combo{position:relative}
+.dd{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 8px 24px rgba(22,24,29,.14);max-height:320px;overflow-y:auto}
+.dd li{padding:10px 12px;cursor:pointer;font-size:16px;line-height:1.3}.dd li small{display:block;color:var(--muted);font-size:14px}
+.dd li.act,.dd li:hover{background:var(--surface-soft)}.dd li.none{cursor:default;color:var(--muted)}
+</style>
+<!-- wc-theme:start -->
+<style id="wc-theme">
+/* ===== Оформление сайта: темы А (нейтральная, по умолчанию) и Г (газобетон). Расчёт не затрагивается. ===== */
+:root{
+  --page:#f5f6f8; --surface:#fff; --surface-soft:#f7f8fa; --surface-sunk:#eef1f4;
+  --line:#e1e5ea; --line-strong:#8a93a1; --ink:#1b1f26; --ink-2:#3b424d; --muted:#565e6b;
+  --acc:#334155; --acc-hover:#1e293b; --acc-soft:#eef1f5; --acc-line:#c4ccd8; --acc-ink:#1e293b;
+  --focus:#2f6fed; --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --ok-solid:#1f7a45; --warn-solid:#b45309; --err-solid:#b91c1c;
+}
+/* тема «Газобетон»: тёплый серый фон, оливковый акцент */
+html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surface-sunk:#efede5;--acc:#55622a;--acc-hover:#434e1f;--acc-soft:#f0f2e4;--acc-line:#cdd3ad;--acc-ink:#3b4519;--focus:#2f6fed;}
+
+.theme-switch{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.2 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--muted)}
+.theme-switch .ts-seg{display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.theme-switch button{font:inherit;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer}
+.theme-switch button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.theme-switch button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.theme-bar{display:flex;justify-content:flex-end;margin:0 0 8px}
+@media (max-width:760px){.theme-switch button{min-height:44px;padding:0 14px;font-size:15px}}
+@media print{.theme-switch,.theme-bar{display:none!important}}
+
+/* ---- кровля: стиль страницы уже на токенах темы ---- */
+
+</style>
+<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="g")document.documentElement.setAttribute("data-theme","g");}catch(e){}})();
+</script>
+<!-- wc-theme:end -->
+</head>
+<body>
+<!-- wc-nav:start --><script src="../nav.js"></script><!-- wc-nav:end -->
+<div class="wrap">
+<header class="top">
+  <h1>Теплозащита мансарды и покрытия</h1>
+  <p>Проверка утеплённого ската по СП 50.13330.2024: приведённое сопротивление теплопередаче с учётом стропил против требуемого для покрытий по таблице 3, температура внутренней поверхности. Климат и теплопроводность материалов — из базы теплотехнического калькулятора сайта.</p>
+  <div class="infobox from-gb" id="fromRoof" hidden></div>
+</header>
+
+<div class="layout">
+<main>
+  <section class="card">
+    <h2><span class="n">1</span>Город и помещение</h2>
+    <div class="combo">
+      <label class="f">Город или населённый пункт<input id="cityIn" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cityList" placeholder="Начните вводить название"></label>
+      <ul class="dd" id="cityList" role="listbox" hidden></ul>
+    </div>
+    <p class="hint" id="cityLine">Загрузка базы климата…</p>
+    <div id="cityWarn"></div>
+    <div class="grid3 mt">
+      <label class="f">Температура воздуха в мансарде tв, °С<input data-k="tIn" inputmode="decimal"></label>
+      <label class="f">Влажность воздуха φв, %<input data-k="rhIn" inputmode="decimal"></label>
+      <label class="f">Условия эксплуатации<select data-k="condMode"><option value="auto">Авто по Табл. 1–2</option><option value="A">А</option><option value="B">Б</option></select></label>
+    </div>
+    <p class="hint" id="condLine"></p>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span><span data-t-roof="Состав ската изнутри наружу" data-t-attic="Состав чердачного перекрытия снизу вверх">Состав ската изнутри наружу</span></h2>
+    <div class="seg" role="group" aria-label="Что утепляется" id="modeSeg"><button type="button" data-v="roof">Мансарда: утепление по скатам</button><button type="button" data-v="attic">Холодный чердак: утепление перекрытия</button></div>
+    <p class="hint">Мансарда — жилое помещение под крышей, требование как к покрытию. Холодный нежилой чердак — утепляется перекрытие, требование для чердачных перекрытий (таблица 3 СП 50.13330.2024).</p>
+    <div class="grid3 mt" data-show="mode=attic">
+      <label class="f">Перекрытие<select data-k="base"><option value="wood">Деревянные балки</option><option value="slab">Железобетонная плита</option></select></label>
+      <label class="f" data-show2="base=slab">Толщина плиты, мм<input data-k="slabTh" inputmode="numeric"></label>
+    </div>
+    <div class="svgbox" id="pieSvg"></div>
+    <p class="cap">Разрез поперёк стропил, без масштаба по ширине. Слои за вентилируемым зазором (мембрана, контробрешётка, обрешётка, кровля) в расчёт не входят.</p>
+    <h3 data-t-roof="Внутренняя отделка" data-t-attic="Потолок снизу">Внутренняя отделка</h3>
+    <div class="grid3">
+      <label class="f">Обшивка<select data-k="lining"><option value="gkl">Гипсокартон (М.1 поз. 54)</option><option value="wood">Вагонка, сосна (М.1 поз. 209)</option><option value="none">Без обшивки</option></select></label>
+      <label class="f" data-show="lining=gkl,wood">Толщина обшивки, мм<input data-k="linTh" inputmode="decimal"></label>
+      <label class="f">Замкнутая воздушная прослойка<select data-k="air"><option value="0">Нет</option><option value="20">20 мм (каркас)</option><option value="30">30 мм</option><option value="50">40–50 мм</option></select></label>
+    </div>
+    <p class="hint">Пароизоляция обязательна, но её термическое сопротивление не учитывается.</p>
+    <h3 data-t-roof="Дополнительный слой поперёк стропил" data-t-attic="Дополнительный слой сверху, поперёк балок">Дополнительный слой поперёк стропил</h3>
+    <div class="grid4">
+      <label class="f">Толщина, мм <span class="mini">0 — нет</span><input data-k="t2" inputmode="numeric"></label>
+      <label class="f">Утеплитель<select data-k="ins2" class="insSel"></select></label>
+      <label class="f">Брусок, ширина, мм<input data-k="b2" inputmode="numeric"></label>
+      <label class="f">Шаг брусков, мм<input data-k="s2" inputmode="numeric"></label>
+    </div>
+    <h3 data-t-roof="Утеплитель между стропилами" data-t-attic="Утеплитель между балками / по плите">Утеплитель между стропилами</h3>
+    <div class="grid4">
+      <label class="f">Толщина, мм<input data-k="t1" inputmode="numeric"></label>
+      <label class="f">Утеплитель<select data-k="ins1" class="insSel"></select></label>
+      <label class="f" data-show2="base=wood"><span data-t-roof="Стропило, толщина, мм" data-t-attic="Балка, толщина, мм">Стропило, толщина, мм</span><input data-k="rB" inputmode="numeric"></label>
+      <label class="f" data-show2="base=wood"><span data-t-roof="Шаг стропил, мм" data-t-attic="Шаг балок, мм">Шаг стропил, мм</span><input data-k="rStep" inputmode="numeric"></label>
+    </div>
+    <div class="grid3 mt">
+      <label class="f" data-show2="base=wood"><span data-t-roof="Высота стропила, мм" data-t-attic="Высота балки, мм">Высота стропила, мм</span><input data-k="rH" inputmode="numeric"></label>
+      <label class="f" data-show="mode=roof">Наружная поверхность<select data-k="aOut"><option value="12">С вентзазором над утеплителем (αн = 12)</option><option value="23">Без вентзазора (αн = 23)</option></select></label>
+      <label class="f">Коэффициент однородности r <span class="mini">узлы, крепёж</span><input data-k="r" inputmode="decimal"></label>
+    </div>
+    <div id="pieWarn"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Расчёт по участкам</h2>
+    <div id="partsBox"></div>
+    <details class="more">
+      <summary>Методика и допущения</summary>
+      <ul>
+        <li>ГСОП = (tв − tот)·zот, ф. (5.2); tот и zот — для периода со среднесуточной температурой не более 8 °С по СП 131.13330 (база теплотехнического калькулятора).</li>
+        <li>Требуемое R₀тр, таблица 3 СП 50.13330.2024, поз. 1.1 (жилые), mр = 1 (ф. 5.1): мансарда — графа «Покрытий и перекрытий над проездами», R₀тр = 0,0005·ГСОП + 2,2; холодный чердак — графа «Перекрытий чердачных…», R₀тр = 0,00045·ГСОП + 1,9.</li><li>Чердачное перекрытие: αн = 12 (Табл. 6, поз. 3), αв = 8,7 (Табл. 4, поз. 1). Железобетон — М.1 поз. 216.</li>
+        <li>Условное сопротивление каждого участка: ф. (Г.6) R = 1/αв + ΣR + 1/αн; αв = 8,7 (Табл. 4, поз. 1); αн = 12 при вентзазоре над утеплителем — по аналогии с поз. 3 Табл. 6 (для покрытий с вентзазором отдельной строки нет), 23 — поз. 1 Табл. 6.</li>
+        <li>Стропила и бруски учитываются как отдельные участки, осреднение по площади: ф. (Г.5) R₀усл = 1 / Σ(aᵢ/R₀ᵢ). Древесина в слое утеплителя — сосна поперёк волокон (М.1 поз. 209), толщина равна толщине слоя утеплителя.</li>
+        <li>Приведённое сопротивление R₀пр = r·R₀усл (ф. Г.4). Линейные и точечные неоднородности (узлы примыкания, мауэрлат, окна, крепёж) расчётом не определяются — их учитывает коэффициент r, который вводите вы (по умолчанию 1, то есть без них).</li>
+        <li>Замкнутая воздушная прослойка — Табл. Г.1, поток тепла снизу вверх, положительная температура: 0,14 (м²·°С)/Вт. Пароизоляционная плёнка не учитывается.</li>
+        <li>Слои за вентилируемым зазором не учитываются (примечание 2 к п. 6.5, СП 345.1325800).</li>
+        <li>Температура внутренней поверхности по п. 5.7 нормативно определяется расчётом температурных полей. Здесь — оценка по участку через стропило: τв = tв − (tв − tн)/(R₀·αв), tн — пятидневка 0,92.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+<aside class="side">
+  <div class="res" id="resBox" aria-live="polite"><h2>Расчёт…</h2></div>
+  <div class="res no-print">
+    <div class="btns" style="margin-top:0">
+      <button type="button" class="btn" id="copyLinkBtn">Скопировать ссылку на расчёт</button>
+      <button type="button" class="btn" id="printBtn">Печать / PDF</button>
+    </div>
+  </div>
+</aside>
+</div>
+<p class="foot">Результаты справочные и не заменяют проектный теплотехнический расчёт. Комплексное требование (удельная теплозащитная характеристика здания, п. 5.5) и влажностный режим конструкции здесь не проверяются.</p>
+<div class="toast" id="toast" role="status"></div>
+<iframe id="teploFrame" title="Теплотехнический калькулятор (данные)" src="../teplo/?embed=1" style="position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0" tabindex="-1" aria-hidden="true"></iframe>
+</div>
+<script>
+"use strict";
+/* Теплозащита мансарды и покрытия (wall-calculators/teplo-krovlya). Климат и λ — от теплотехнического калькулятора (../teplo/) через postMessage. */
+const STORE_KEY = "wc-teplo-krovlya-v1";
+const EMBED = /[?&]embed=1\b/.test(location.search) && window.parent !== window;
+const A_IN = 8.7;          // Табл. 4, поз. 1
+const R_AIR = 0.14;        // Табл. Г.1: 0,02–0,05 м, поток снизу вверх, положительная температура
+// Табл. 3 СП 50.13330.2024, поз. 1.1 (жилые): графа 4 «Покрытий…», графа 5 «Перекрытий чердачных…»
+const NORMS = { roof: { a: 0.0005, b: 2.2, col: "графа «Покрытий и перекрытий над проездами»" }, attic: { a: 0.00045, b: 1.9, col: "графа «Перекрытий чердачных…»" } };
+
+function defaults() {
+  return { mode: "roof", base: "wood", slabTh: 220, locId: "", tIn: 20, rhIn: 55, condMode: "auto", lining: "gkl", linTh: 12.5, air: "0",
+    t2: 50, ins2: "mw70", b2: 50, s2: 600, t1: 200, ins1: "mw70", rB: 50, rH: 200, rStep: 600, aOut: "12", r: 1 };
+}
+let state = defaults();
+const $ = (id) => document.getElementById(id);
+function num(v) { if (v === "" || v == null) return NaN; const x = parseFloat(String(v).replace(/\s/g, "").replace(",", ".")); return isFinite(x) ? x : NaN; }
+function pos(v, d) { const x = num(v); return x > 0 ? x : d; }
+function nn(v, d) { const x = num(v); return x >= 0 ? x : d; }
+function fmt(x, d = 2) {
+  if (!isFinite(x)) return "—";
+  const s = (Math.round(x * 10 ** d) / 10 ** d).toFixed(d);
+  let [i, f] = s.split("."); const neg = i.startsWith("-"); if (neg) i = i.slice(1);
+  i = i.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  return (neg ? "−" : "") + i + (f ? "," + f : "");
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+/* ---------- обмен с теплотехническим калькулятором ---------- */
+const teplo = { ready: false, cities: null, defaultLocId: "", cache: {}, pending: {}, seq: 0, waiters: [] };
+function teploAsk(params) {
+  const key = JSON.stringify([params.locId, params.tIn, params.rhIn]);
+  if (teplo.cache[key]) return Promise.resolve(teplo.cache[key]);
+  return new Promise((resolve) => {
+    const go = () => { const id = "r" + (++teplo.seq); teplo.pending[id] = (d) => { teplo.cache[key] = d; resolve(d); };
+      $("teploFrame").contentWindow.postMessage({ type: "teplo:rdata", id, params: Object.assign({ withCities: !teplo.cities }, params) }, "*"); };
+    if (teplo.ready) go(); else teplo.waiters.push(go);
+  });
+}
+window.addEventListener("message", (e) => {
+  const fr = $("teploFrame");
+  if (!fr || e.source !== fr.contentWindow) return;
+  const m = e.data || {};
+  if (m.type === "teplo:ready") { teplo.ready = true; const w = teplo.waiters.splice(0); w.forEach((f) => f()); return; }
+  if (m.type === "teplo:rdata" && teplo.pending[m.id]) {
+    if (m.cities) { teplo.cities = m.cities; teplo.defaultLocId = m.defaultLocId; }
+    const f = teplo.pending[m.id]; delete teplo.pending[m.id]; f(m);
+  }
+});
+
+/* ---------- расчёт (чистая функция от состояния и данных) ---------- */
+function compute(s, d) {
+  const cond = s.condMode === "A" || s.condMode === "B" ? s.condMode : d.cond;
+  const L = (m) => cond === "A" ? m.lA : m.lB;
+  const ins = (id) => d.mats.insulations.find((x) => x.id === id) || d.mats.insulations[0];
+  const i1 = ins(s.ins1), i2 = ins(s.ins2), pine = d.mats.pine, gkl = d.mats.gkl;
+  const t1 = nn(s.t1, 0) / 1000, t2 = nn(s.t2, 0) / 1000;
+  const attic = s.mode === "attic", slab = attic && s.base === "slab";
+  const NORM = NORMS[attic ? "attic" : "roof"];
+  const f1 = slab ? 0 : Math.min(0.9, pos(s.rB, 50) / pos(s.rStep, 600));
+  const f2 = t2 > 0 ? Math.min(0.9, pos(s.b2, 50) / pos(s.s2, 600)) : 0;
+  const aOut = attic ? 12 : (+s.aOut === 23 ? 23 : 12);
+  const layersCommon = [];
+  if (s.lining === "gkl") layersCommon.push({ name: `Гипсокартон ${fmt(pos(s.linTh, 12.5), 1)} мм`, R: pos(s.linTh, 12.5) / 1000 / L(gkl), lam: L(gkl), src: gkl.src });
+  if (s.lining === "wood") layersCommon.push({ name: `Вагонка (сосна) ${fmt(pos(s.linTh, 12.5), 1)} мм`, R: pos(s.linTh, 12.5) / 1000 / L(pine), lam: L(pine), src: pine.src });
+  if (slab) layersCommon.push({ name: `Железобетонная плита ${fmt(pos(s.slabTh, 220), 0)} мм`, R: pos(s.slabTh, 220) / 1000 / L(d.mats.rc), lam: L(d.mats.rc), src: d.mats.rc.src });
+  if (+s.air > 0) layersCommon.push({ name: `Замкнутая воздушная прослойка ${s.air === "50" ? "40–50" : s.air} мм`, R: R_AIR, lam: null, src: "СП 50.13330.2024, Табл. Г.1" });
+  const rIn = 1 / A_IN, rOut = 1 / aOut;
+  const rCommon = layersCommon.reduce((a, l) => a + l.R, 0);
+  const R2i = t2 / L(i2), R2w = t2 / L(pine), R1i = t1 / L(i1), R1w = t1 / L(pine);
+  const parts = [
+    { name: "Утеплитель / утеплитель", a: (1 - f1) * (1 - f2), R2: R2i, R1: R1i },
+    { name: "Утеплитель / стропило", a: f1 * (1 - f2), R2: R2i, R1: R1w },
+    { name: "Брусок / утеплитель", a: (1 - f1) * f2, R2: R2w, R1: R1i },
+    { name: "Брусок / стропило", a: f1 * f2, R2: R2w, R1: R1w }
+  ].filter((p) => p.a > 1e-9);
+  parts.forEach((p) => { p.R0 = rIn + rCommon + p.R2 + p.R1 + rOut; p.U = 1 / p.R0; });
+  const rUsl = 1 / parts.reduce((a, p) => a + p.a / p.R0, 0);       // ф. (Г.5)
+  const r = Math.min(1, Math.max(0.5, pos(s.r, 1)));
+  const rPr = r * rUsl;                                               // ф. (Г.4)
+  const clim = d.climate;
+  const gsop = (s.tIn - clim.t8) * clim.z8;                           // ф. (5.2)
+  const rReq = NORM.a * gsop + NORM.b;                                // Табл. 3, ф. (5.1), mр = 1
+  const worst = parts.reduce((a, p) => (p.R0 < a.R0 ? p : a), parts[0]);
+  const tauWorst = s.tIn - (s.tIn - clim.t5) / (worst.R0 * A_IN);
+  const tauAvg = s.tIn - (s.tIn - clim.t5) / (rPr * A_IN);
+  const sanOk = tauWorst >= d.tDew;
+  const status = rPr >= rReq && sanOk ? "ok" : "err";
+  // сколько добавить поперечным слоем (шаг 10 мм), тем же утеплителем и брусками
+  let needMm = 0;
+  if (rPr < rReq) {
+    for (let add = 10; add <= 600; add += 10) {
+      const s2 = Object.assign({}, s, { t2: nn(s.t2, 0) + add });
+      if (!(nn(s.t2, 0) > 0)) { s2.b2 = pos(s.b2, 50); s2.s2 = pos(s.s2, 600); }
+      s2.condMode = cond;
+      const r2 = r * computeUsl(s2, d);
+      if (r2 >= rReq) { needMm = add; break; }
+    }
+  }
+  return { NORM, attic, slab, cond, i1, i2, pine, layersCommon, rIn, rOut, aOut, parts, rUsl, r, rPr, gsop, rReq, pct: rPr / rReq * 100,
+    worst, tauWorst, tauAvg, tDew: d.tDew, sanOk, status, needMm, clim, f1, f2, t1, t2 };
+}
+function computeUsl(s, d) {
+  const L = (m) => s.condMode === "A" ? m.lA : m.lB;
+  const ins = (id) => d.mats.insulations.find((x) => x.id === id) || d.mats.insulations[0];
+  const i1 = ins(s.ins1), i2 = ins(s.ins2), pine = d.mats.pine, gkl = d.mats.gkl;
+  const t1 = nn(s.t1, 0) / 1000, t2 = nn(s.t2, 0) / 1000;
+  const attic = s.mode === "attic", slab = attic && s.base === "slab";
+  const f1 = slab ? 0 : Math.min(0.9, pos(s.rB, 50) / pos(s.rStep, 600)), f2 = t2 > 0 ? Math.min(0.9, pos(s.b2, 50) / pos(s.s2, 600)) : 0;
+  let rc = 1 / A_IN + 1 / (attic ? 12 : (+s.aOut === 23 ? 23 : 12));
+  if (slab) rc += pos(s.slabTh, 220) / 1000 / L(d.mats.rc);
+  if (s.lining === "gkl") rc += pos(s.linTh, 12.5) / 1000 / L(gkl);
+  if (s.lining === "wood") rc += pos(s.linTh, 12.5) / 1000 / L(pine);
+  if (+s.air > 0) rc += R_AIR;
+  const R2i = t2 / L(i2), R2w = t2 / L(pine), R1i = t1 / L(i1), R1w = t1 / L(pine);
+  const ps = [[(1 - f1) * (1 - f2), R2i + R1i], [f1 * (1 - f2), R2i + R1w], [(1 - f1) * f2, R2w + R1i], [f1 * f2, R2w + R1w]];
+  return 1 / ps.reduce((a, [w, R]) => a + (w > 0 ? w / (rc + R) : 0), 0);
+}
+
+/* ---------- отрисовка ---------- */
+let last = null, lastData = null;
+function pieSvg(s) {
+  const W0 = 560, H0 = 190, x0 = 20, x1 = 540;
+  const t1 = nn(s.t1, 0), t2 = nn(s.t2, 0), lin = s.lining === "none" ? 0 : pos(s.linTh, 12.5), air = +s.air || 0, rH = pos(s.rH, 200);
+  const k = Math.min(0.5, 150 / (lin + air + t2 + Math.max(t1, rH) + 60));
+  let y = H0 - 16; const p = [];
+  const band = (h, fill, label, pat) => { const hh = Math.max(h * k, h > 0 ? 3 : 0); if (!hh) return; y -= hh;
+    p.push(`<rect x="${x0}" y="${y.toFixed(1)}" width="${x1 - x0}" height="${hh.toFixed(1)}" fill="${fill}" stroke="var(--line-strong)" stroke-width=".6"/>`);
+    if (label) p.push(`<text x="${x1 + 4}" y="${(y + hh / 2 + 4).toFixed(1)}" font-size="11" fill="var(--ink-2)"></text>`); return hh; };
+  p.push(`<text x="${x0}" y="${H0 - 2}" font-size="12" fill="var(--ink-2)">${s.mode === "attic" ? "внутри (помещение под перекрытием)" : "внутри (мансарда)"}</text>`);
+  const slabM = s.mode === "attic" && s.base === "slab";
+  band(lin, s.lining === "wood" ? "#e9cf9f" : "#eceff3");
+  if (slabM) band(pos(s.slabTh, 220), "#a9afb8");
+  band(air, "var(--surface)");
+  const y2b = y; band(t2, "#f6e58d");
+  if (t2 > 0) { const st = pos(s.s2, 600), bw = pos(s.b2, 50); const sc = (x1 - x0) / 2400; for (let x = 150; x < 2400; x += st) p.push(`<rect x="${(x0 + x * sc).toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(3, bw * sc).toFixed(1)}" height="${(y2b - y).toFixed(1)}" fill="#dfbb85" stroke="#a5773f" stroke-width=".6"/>`); }
+  const y1b = y; band(t1, "#f6e58d");
+  const hR = slabM ? 0 : rH * k; const sc = (x1 - x0) / 2400;
+  if (!slabM) for (let x = 300; x < 2400; x += pos(s.rStep, 600)) p.push(`<rect x="${(x0 + x * sc).toFixed(1)}" y="${(y1b - hR).toFixed(1)}" width="${Math.max(4, pos(s.rB, 50) * sc).toFixed(1)}" height="${hR.toFixed(1)}" fill="#dfbb85" stroke="#a5773f" stroke-width=".8"/>`);
+  const yTop = Math.min(y, y1b - hR);
+  p.push(`<line x1="${x0}" y1="${(yTop - 6).toFixed(1)}" x2="${x1}" y2="${(yTop - 6).toFixed(1)}" stroke="var(--acc)" stroke-width="2" stroke-dasharray="6 4"/>`);
+  p.push(`<text x="${x0}" y="${(yTop - 12).toFixed(1)}" font-size="12" fill="var(--ink-2)">${s.mode === "attic" ? "холодный чердак (αн = 12)" : (+s.aOut === 23 ? "наружу" : "вентзазор, мембрана, кровля — не учитываются")}</text>`);
+  return `<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="Разрез ската">${p.join("")}</svg>`;
+}
+function render() {
+  const s = state;
+  document.querySelectorAll("#modeSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.mode)));
+  document.querySelectorAll("[data-t-roof]").forEach((el) => { el.textContent = s.mode === "attic" ? el.dataset.tAttic : el.dataset.tRoof; });
+  document.querySelectorAll("[data-show]").forEach((el) => { const [k, vs] = el.dataset.show.split("="); el.hidden = !vs.split(",").includes(String(s[k])); });
+  document.querySelectorAll("[data-show2]").forEach((el) => { const [k, vs] = el.dataset.show2.split("="); el.hidden = s.mode === "attic" && !vs.split(",").includes(String(s[k])); });
+  $("pieSvg").innerHTML = pieSvg(s);
+  const warns = [];
+  const slabM = s.mode === "attic" && s.base === "slab";
+  if (!slabM && nn(s.t1, 0) > pos(s.rH, 200)) warns.push(`Утеплитель ${s.t1} мм толще стропила ${s.rH} мм: часть слоя окажется в вентзазоре. Нарастите стропила или перенесите часть утеплителя в поперечный слой.`);
+  $("pieWarn").innerHTML = warns.map((w) => `<div class="warnbox">${esc(w)}</div>`).join("");
+  if (!lastData) return;
+  const r = compute(s, lastData); last = r;
+  const c = r.clim;
+  $("cityLine").textContent = `${c.name}, ${c.region}${c.isAlias ? ` — данные ст. ${c.stationName} (${fmt(c.distKm, 0)} км)` : ""}. tот = ${fmt(c.t8, 1)} °С, zот = ${c.z8} сут, t₅ = ${c.t5} °С.`;
+  $("cityWarn").innerHTML = c.aliasWarn ? `<div class="warnbox">Пункт далеко от метеостанции или отличается высотой: по п. 4.1 СП 131.13330 климатические данные уточняют по данным территориального УГМС.</div>` : "";
+  $("condLine").textContent = `Режим помещения: ${lastData.regime.toLowerCase()}; условия эксплуатации ${r.cond === "A" ? "А" : "Б"}${s.condMode === "auto" ? " (авто)" : " (задано вручную)"}. Точка росы внутреннего воздуха tр = ${fmt(r.tDew, 1)} °С.`;
+  const st = r.status === "ok";
+  $("resBox").innerHTML = `
+    <h2>${st ? "Теплозащита достаточна" : "Теплозащита недостаточна"}</h2>
+    <div class="big" style="color:${st ? "var(--ok-solid)" : "var(--err-solid)"}">${fmt(r.pct, 0)} <small>% от нормы</small></div>
+    <dl>
+      <dt>R₀пр ${r.attic ? "перекрытия" : "ската"}</dt><dd>${fmt(r.rPr, 2)}</dd>
+      <dt>R₀тр ${r.attic ? "чердачного перекрытия" : "покрытия"}</dt><dd>${fmt(r.rReq, 2)}</dd>
+      <dt>ГСОП</dt><dd>${fmt(r.gsop, 0)}</dd>
+      <div class="sep"></div>
+      <dt>τв ${r.slab ? "потолка" : (r.attic ? "по балке" : "по стропилу")}</dt><dd>${fmt(r.tauWorst, 1)} °С</dd>
+      <dt>Точка росы tр</dt><dd>${fmt(r.tDew, 1)} °С</dd>
+      <dt>Санитарное (п. 5.7)</dt><dd style="color:${r.sanOk ? "var(--ok-solid)" : "var(--err-solid)"}">${r.sanOk ? "выполняется" : "нет"}</dd>
+    </dl>
+    ${r.needMm ? `<p class="note"><b>Чтобы выйти на норму:</b> добавьте ~${r.needMm} мм поперечного слоя (${esc(r.i2.name.split(" (")[0])}).</p>` : ""}
+    <p class="note">R в (м²·°С)/Вт. ${r.r < 1 ? `Учтён r = ${fmt(r.r, 2)}.` : "Узлы и крепёж не учтены (r = 1)."}</p>`;
+  const rows = [];
+  rows.push(`<tr class="grp"><td colspan="3">Общие слои</td></tr>`);
+  rows.push(`<tr><td>Внутренняя поверхность, 1/αв (αв = 8,7)</td><td class="r">—</td><td class="r">${fmt(r.rIn, 3)}</td></tr>`);
+  r.layersCommon.forEach((l) => rows.push(`<tr><td>${esc(l.name)}<span class="sub">${esc(l.src)}</span></td><td class="r">${l.lam ? fmt(l.lam, 3) : "—"}</td><td class="r">${fmt(l.R, 3)}</td></tr>`));
+  rows.push(`<tr><td>Наружная поверхность, 1/αн (αн = ${r.aOut})</td><td class="r">—</td><td class="r">${fmt(r.rOut, 3)}</td></tr>`);
+  rows.push(`<tr class="grp"><td colspan="3">Слои утепления, λ (${r.cond === "A" ? "А" : "Б"})</td></tr>`);
+  rows.push(`<tr><td>${esc(r.i1.name)}<span class="sub">${esc(r.i1.src)}</span></td><td class="r">${fmt(r.cond === "A" ? r.i1.lA : r.i1.lB, 3)}</td><td class="r">${fmt(r.t1 / (r.cond === "A" ? r.i1.lA : r.i1.lB), 3)}</td></tr>`);
+  if (r.t2 > 0) rows.push(`<tr><td>${esc(r.i2.name)} (поперечный слой)<span class="sub">${esc(r.i2.src)}</span></td><td class="r">${fmt(r.cond === "A" ? r.i2.lA : r.i2.lB, 3)}</td><td class="r">${fmt(r.t2 / (r.cond === "A" ? r.i2.lA : r.i2.lB), 3)}</td></tr>`);
+  rows.push(`${r.slab && !(r.t2 > 0) ? "" : `<tr><td>${r.attic ? "Балки" : "Стропила"} и бруски: ${esc(r.pine.name)}<span class="sub">${esc(r.pine.src)}</span></td><td class="r">${fmt(r.cond === "A" ? r.pine.lA : r.pine.lB, 3)}</td><td class="r">—</td></tr>`}`);
+  const pr = r.parts.map((p) => `<tr><td>${esc(p.name)}</td><td class="r">${fmt(p.a * 100, 1)} %</td><td class="r">${fmt(p.R0, 3)}</td></tr>`).join("");
+  $("partsBox").innerHTML = `<table class="t"><thead><tr><th>Слой</th><th class="r">λ, Вт/(м·°С)</th><th class="r">R</th></tr></thead><tbody>${rows.join("")}</tbody></table>
+    <h3>Участки (поперечный слой / слой между стропилами)</h3>
+    <table class="t"><thead><tr><th>Участок</th><th class="r">Доля площади</th><th class="r">R₀ участка</th></tr></thead><tbody>${pr}
+    <tr class="sum"><td>R₀усл по ф. (Г.5)</td><td></td><td class="r">${fmt(r.rUsl, 3)}</td></tr>
+    <tr class="sum"><td>R₀пр = r · R₀усл</td><td></td><td class="r">${fmt(r.rPr, 3)}</td></tr>
+    <tr class="sum"><td>R₀тр = ${String(r.NORM.a).replace(".", ",")} · ${fmt(r.gsop, 0)} + ${String(r.NORM.b).replace(".", ",")} (Табл. 3, ${r.NORM.col})</td><td></td><td class="r">${fmt(r.rReq, 3)}</td></tr></tbody></table>
+    ${r.slab ? "" : `<p class="hint">Без ${r.attic ? "балок" : "стропил"} (только утеплитель) было бы R₀ = ${fmt(r.parts[0].R0, 2)}; стропила снижают его на ${fmt((1 - r.rUsl / r.parts[0].R0) * 100, 0)} %.</p>`}`;
+}
+
+/* ---------- состояние, ссылка, город ---------- */
+function snapshot() { return btoa(unescape(encodeURIComponent(JSON.stringify(state)))); }
+function save() { if (EMBED) return; try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} if (!EMBED) history.replaceState(null, "", "#s=" + snapshot()); }
+function load() {
+  if (EMBED) return;
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) state = Object.assign(defaults(), JSON.parse(raw)); } catch (e) {}
+  try { if (location.hash.startsWith("#s=")) { state = Object.assign(defaults(), state, JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))))); $("fromRoof").hidden = false; $("fromRoof").innerHTML = "<b>Данные взяты из ссылки</b> (например, из расчёта кровли). Изменения сохраняются в этом браузере."; } } catch (e) {}
+}
+function syncInputs() {
+  document.querySelectorAll("[data-k]").forEach((el) => { const v = state[el.dataset.k]; if (el.tagName === "SELECT") el.value = String(v); else el.value = v == null ? "" : String(v).replace(".", ","); });
+}
+async function refresh() {
+  render();
+  const d = await teploAsk({ locId: state.locId, tIn: pos(state.tIn, 20), rhIn: pos(state.rhIn, 55) });
+  if (!state.locId) { state.locId = d.climate.id; }
+  if (!document.querySelector(".insSel option")) {
+    document.querySelectorAll(".insSel").forEach((sel) => { sel.innerHTML = d.mats.insulations.map((i) => `<option value="${i.id}">${esc(i.name)}</option>`).join(""); });
+    syncInputs();
+  }
+  if (document.activeElement !== $("cityIn")) $("cityIn").value = d.climate.name + ", " + d.climate.region;
+  lastData = d; state.tIn = state.tIn; render();
+}
+const normS = (x) => String(x).toLowerCase().replace(/ё/g, "е").replace(/[\s\-–—.,()]+/g, " ").trim();
+function cityUi() {
+  const inp = $("cityIn"), list = $("cityList"); let act = -1, items = [];
+  function show() {
+    if (!teplo.cities) return;
+    const q = normS(inp.value); if (!q) { list.hidden = true; return; }
+    items = teplo.cities.filter((c) => normS(c[1]).startsWith(q)).concat(teplo.cities.filter((c) => !normS(c[1]).startsWith(q) && normS(c[1] + " " + c[2]).includes(q))).slice(0, 30);
+    list.innerHTML = items.length ? items.map((c, i) => `<li role="option" data-i="${i}">${esc(c[1])}<small>${esc(c[2])}${c[3] ? " · по ст. " + esc(c[3]) : ""}</small></li>`).join("") : `<li class="none">Не найдено</li>`;
+    list.hidden = false; act = -1; inp.setAttribute("aria-expanded", "true");
+  }
+  function pick(i) { const c = items[i]; if (!c) return; state.locId = c[0]; inp.value = c[1] + ", " + c[2]; list.hidden = true; inp.setAttribute("aria-expanded", "false"); save(); refresh(); }
+  inp.addEventListener("input", show);
+  inp.addEventListener("focus", () => inp.select());
+  inp.addEventListener("keydown", (e) => {
+    const lis = list.querySelectorAll("li[data-i]");
+    if (e.key === "ArrowDown") { act = Math.min(lis.length - 1, act + 1); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { act = Math.max(0, act - 1); e.preventDefault(); }
+    else if (e.key === "Enter") { pick(act >= 0 ? act : 0); e.preventDefault(); return; }
+    else if (e.key === "Escape") { list.hidden = true; return; }
+    lis.forEach((li, i) => li.classList.toggle("act", i === act));
+  });
+  list.addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
+  inp.addEventListener("blur", () => setTimeout(() => { list.hidden = true; if (lastData) inp.value = lastData.climate.name + ", " + lastData.climate.region; }, 150));
+}
+function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = "none"; }, 2200); }
+
+/* ---------- встраивание в расчёт кровли: tk:list / tk:calc ---------- */
+if (EMBED) {
+  window.addEventListener("message", async (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    const reply = (msg) => e.source.postMessage(msg, (e.origin && e.origin !== "null") ? e.origin : "*");
+    if (m.type === "tk:list") {
+      const d = await teploAsk({ locId: "", tIn: 20, rhIn: 55 });
+      reply({ type: "tk:list", id: m.id, cities: teplo.cities, defaultLocId: teplo.defaultLocId, insulations: d.mats.insulations.map((i) => [i.id, i.name]) });
+      return;
+    }
+    if (m.type !== "tk:calc") return;
+    const s = Object.assign(defaults(), m.params || {});
+    const d = await teploAsk({ locId: s.locId, tIn: pos(s.tIn, 20), rhIn: pos(s.rhIn, 55) });
+    if (!s.locId) s.locId = d.climate.id;
+    const r = compute(s, d);
+    reply({ type: "tk:result", id: m.id, status: r.status, rPr: r.rPr, rReq: r.rReq, pct: r.pct, gsop: r.gsop, tauWorst: r.tauWorst, tDew: r.tDew, sanOk: r.sanOk,
+      needMm: r.needMm, insName: r.i2.name, city: d.climate.name, region: d.climate.region, aliasWarn: d.climate.aliasWarn, cond: r.cond,
+      snapshot: btoa(unescape(encodeURIComponent(JSON.stringify(s)))) });
+  });
+}
+
+function init() {
+  load(); syncInputs(); cityUi();
+  $("modeSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.mode = b.dataset.v; if (state.mode === "attic" && state.t2 === 50 && state.t1 === 200) { /* те же умолчания */ } save(); refresh(); });
+  document.addEventListener("input", (e) => {
+    const el = e.target, k = el.dataset && el.dataset.k; if (!k) return;
+    state[k] = el.value; save(); refresh();
+  });
+  $("copyLinkBtn").addEventListener("click", async () => { save(); try { await navigator.clipboard.writeText(location.href); toast("Ссылка скопирована"); } catch (e) { toast("Скопируйте адрес из строки браузера"); } });
+  $("printBtn").addEventListener("click", () => window.print());
+  refresh();
+  if (EMBED) window.parent.postMessage({ type: "tk:ready" }, "*");
+}
+window.__tk = { compute, defaults, get state() { return state; }, get data() { return lastData; } };
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init); else init();
+</script>
+<!-- wc-theme-js:start -->
+<script>(function(){
+  if (/[?&]embed=1\b/.test(location.search) && window.parent !== window) return;
+  var KEY="wc-theme", root=document.documentElement;
+  function cur(){return root.getAttribute("data-theme")==="g"?"g":"a";}
+  function set(t,save){ if(t==="g") root.setAttribute("data-theme","g"); else root.removeAttribute("data-theme");
+    if(save){try{localStorage.setItem(KEY,t);}catch(e){}}
+    var bs=document.querySelectorAll(".theme-switch button[data-theme-v]");
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-theme-v")===t)); }
+  function init(){
+    var bar=document.querySelector(".theme-bar");
+    if(!bar){ bar=document.createElement("div"); bar.className="theme-bar no-print";
+      bar.innerHTML='<div class="theme-switch" role="group" aria-label="Оформление сайта"><span>Оформление</span><span class="ts-seg"><button type="button" data-theme-v="a">Нейтральное</button><button type="button" data-theme-v="g">Газобетон</button></span></div>';
+      var host=document.querySelector(".wrap")||document.body; host.insertBefore(bar, host.firstChild); }
+    bar.addEventListener("click",function(e){var b=e.target.closest("button[data-theme-v]"); if(b) set(b.getAttribute("data-theme-v"),true);});
+    set(cur(),false);
+    window.addEventListener("storage",function(e){ if(e.key===KEY) set(e.newValue==="g"?"g":"a",false); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+<!-- wc-theme-js:end -->
+</body>
+</html>

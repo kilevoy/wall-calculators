@@ -44,7 +44,7 @@ input:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visi
 .seg button[aria-pressed="true"]{background:var(--acc);color:#fff;font-weight:600}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .tile{font:inherit;text-align:left;border:1px solid var(--acc-line);border-radius:10px;background:var(--surface);padding:0;overflow:hidden;cursor:pointer;color:var(--ink);display:flex;flex-direction:column}
-.tile svg{display:block;width:100%;height:76px;background:var(--surface-soft)}
+.tile svg{display:block;width:100%;height:96px;padding:6px 0;background:var(--surface-soft)}
 .tile span{padding:8px 10px;font-size:15px;line-height:1.3;font-weight:600}
 .tile[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .res{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
@@ -85,6 +85,11 @@ details.more[open]{padding-bottom:12px}
 .faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .mini{font-size:13px;color:var(--muted)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:15px;z-index:50;display:none}
+.combo{position:relative}
+.dd{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 8px 24px rgba(22,24,29,.14);max-height:320px;overflow-y:auto}
+.dd li{padding:10px 12px;cursor:pointer;font-size:16px;line-height:1.3}.dd li small{display:block;color:var(--muted);font-size:14px}
+.dd li.act,.dd li:hover{background:var(--surface-soft)}.dd li.none{cursor:default;color:var(--muted)}
+.tile small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
 .from-gb{margin-top:12px}
 .print-only{display:none}
 .foot{font-size:14px;color:var(--muted);margin-top:24px}
@@ -162,9 +167,6 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
 <header class="top">
   <h1>Расчёт кровли</h1>
   <p>Площадь скатов, раскладка листов металлочерепицы и профнастила, доборные элементы, плёнки, обрешётка, стропильная система и смета по вашим ценам. Работает в браузере, данные никуда не отправляются.</p>
-  <nav class="nav no-print" aria-label="Другие калькуляторы">
-    <a href="../">Все калькуляторы</a><a href="../gazobeton/">Объёмы газобетона</a><a href="../teplo/">Теплотехника стены</a><a href="../universal/">Сравнение стен</a>
-  </nav>
   <div class="infobox from-gb" id="fromGb" hidden></div>
 </header>
 
@@ -198,20 +200,54 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
   </section>
 
   <section class="card" id="sSheet">
-    <h2><span class="n">3</span>Кровельный материал и раскладка листов</h2>
+    <h2><span class="n">3</span>Кровельный материал</h2>
     <div class="seg" role="group" aria-label="Материал" id="matSeg">
-      <button type="button" data-v="tile">Металлочерепица</button><button type="button" data-v="prof">Профнастил</button>
+      <button type="button" data-v="tile">Металлочерепица</button><button type="button" data-v="prof">Профнастил</button><button type="button" data-v="soft">Мягкая черепица</button><button type="button" data-v="seam">Фальцевая</button>
     </div>
-    <label class="f mt">Профиль <span class="ori">ориентир., уточняйте у производителя</span><select data-k="profile" id="profileSel"></select></label>
-    <div class="grid3 mt">
-      <label class="f">Полная ширина листа, мм<input data-k="fullW" inputmode="numeric"></label>
-      <label class="f">Рабочая ширина, мм<input data-k="workW" inputmode="numeric"></label>
-      <label class="f"><span data-show="mat=tile">Шаг волны, мм</span><span data-show="mat=prof">Кратность длины листа, мм</span><input data-k="stepL" inputmode="numeric"></label>
-      <label class="f">Наибольшая длина листа, м <span class="ori">ориентир.</span><input data-k="maxL" inputmode="decimal"></label>
-      <label class="f">Нахлёст листов по длине, мм <span class="ori">ориентир.</span><input data-k="ovL" inputmode="numeric"></label>
-      <label class="f">Свес листа за карниз, мм <span class="ori">ориентир.</span><input data-k="drip" inputmode="numeric"></label>
+    <div id="slopeCheck"></div>
+    <div data-show="mat=tile,prof,seam">
+      <label class="f mt">Профиль <span class="ori">ориентир., уточняйте у производителя</span><select data-k="profile" id="profileSel"></select></label>
+      <div class="grid3 mt">
+        <label class="f"><span data-show="mat=tile,prof">Полная ширина листа, мм</span><span data-show="mat=seam">Ширина заготовки (рулона), мм</span><input data-k="fullW" inputmode="numeric"></label>
+        <label class="f"><span data-show="mat=tile,prof">Рабочая ширина, мм</span><span data-show="mat=seam">Рабочая ширина картины, мм</span><input data-k="workW" inputmode="numeric"></label>
+        <label class="f"><span data-show="mat=tile">Шаг волны, мм</span><span data-show="mat=prof,seam">Кратность длины, мм</span><input data-k="stepL" inputmode="numeric"></label>
+        <label class="f"><span data-show="mat=tile,prof">Наибольшая длина листа, м</span><span data-show="mat=seam">Наибольшая длина картины, м</span> <span class="ori">ориентир.</span><input data-k="maxL" inputmode="decimal"></label>
+        <label class="f"><span data-show="mat=tile,prof">Нахлёст листов по длине, мм</span><span data-show="mat=seam">Запас на поперечный стык, мм</span> <span class="ori">ориентир.</span><input data-k="ovL" inputmode="numeric"></label>
+        <label class="f">Свес за карниз, мм <span class="ori">ориентир.</span><input data-k="drip" inputmode="numeric"></label>
+      </div>
     </div>
-    <p class="hint">Длина листа округляется вверх до <span data-show="mat=tile">целого числа волн</span><span data-show="mat=prof">кратности</span>. Если скат длиннее наибольшей длины листа, лист делится на ряды с нахлёстом. Обрезки на вальмах и треугольных скатах считаются отходами, повторно не используются (расчёт с запасом).</p>
+    <div data-show="mat=seam">
+      <div class="grid3 mt">
+        <label class="f">Фальц<select data-k="fold"><option value="double">Двойной стоячий</option><option value="single">Одинарный стоячий</option><option value="click">Кликфальц (защёлка)</option></select></label>
+        <label class="f">Шаг кляммеров, мм <span class="ori">по инструкции производителя</span><input data-k="klStep" inputmode="numeric"></label>
+        <label class="f">Основание<select data-k="seamBase"><option value="sparse">Разреженная обрешётка</option><option value="solid">Сплошное (OSB / фанера)</option></select></label>
+      </div>
+      <label class="chk mt" data-show="seamBase=solid"><input type="checkbox" data-k="sepOn"> Разделительный (шумоизоляционный) слой по сплошному основанию</label>
+      <p class="hint">Вид фальца — для заявки; на площади не влияет. Картины идут на всю длину ската; если длиннее наибольшей длины — поперечный стык.</p>
+    </div>
+    <div data-show="mat=soft">
+      <div class="grid3 mt">
+        <label class="f">Площадь черепицы в упаковке, м² <span class="ori">уточняйте у производителя</span><input data-k="softPack" inputmode="decimal"></label>
+        <label class="f">Отходы черепицы, %<input data-k="softWaste" inputmode="decimal"></label>
+        <label class="f">Коньково-карнизная черепица, пог. м в упаковке <span class="ori">уточняйте у производителя</span><input data-k="rcPack" inputmode="decimal"></label>
+        <label class="f">Подкладочный ковёр<select data-k="underMode"><option value="full">Сплошной (СП 17.13330.2017, п. 6.2.4)</option><option value="part">Только карнизы, ендовы, примыкания</option></select></label>
+        <label class="f">Площадь рулона подкладочного ковра, м² <span class="ori">ориентир.</span><input data-k="underRollA" inputmode="decimal"></label>
+        <label class="f">Ендовный ковёр, длина рулона, м <span class="ori">ориентир.</span><input data-k="valleyRollL" inputmode="decimal"></label>
+        <label class="f" data-show="underMode=part">Полоса по карнизу, м <span class="ori">по инструкции</span><input data-k="partEaveW" inputmode="decimal"></label>
+        <label class="f" data-show="underMode=part">Полоса в ендове и на примыканиях, м <span class="ori">по инструкции</span><input data-k="partValleyW" inputmode="decimal"></label>
+        <label class="f">Гвозди, кг на м² <span class="ori">по инструкции производителя</span><input data-k="nailsKg" inputmode="decimal" placeholder="введите"></label>
+        <label class="f">Мастика, л на пог. м ендов, примыканий и торцов <span class="ori">по инструкции производителя</span><input data-k="mastic" inputmode="decimal" placeholder="введите"></label>
+      </div>
+    </div>
+    <div data-show="mat=soft">
+      <h3>Сплошное основание</h3>
+    </div>
+    <div class="grid3" data-show="mat=soft" id="osbGrid">
+      <label class="f">Лист OSB-3 / фанеры, м × м<input data-k="osbSize" inputmode="text"></label>
+      <label class="f">Отходы основания, % <span class="ori">ориентир.</span><input data-k="osbWaste" inputmode="decimal"></label>
+      <label class="f">Толщина, мм <span class="mini">СП 17, п. 6.2.1: 9–12 мм</span><input data-k="osbTh" inputmode="numeric"></label>
+    </div>
+    <p class="hint" data-show="mat=tile,prof,seam">Длина листа округляется вверх до кратности (у металлочерепицы — до целого числа волн). Обрезки на вальмах и треугольных скатах считаются отходами, повторно не используются.</p>
   </section>
 
   <section class="card" id="sExtra">
@@ -221,7 +257,7 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
       <label class="f">Примыкания, м <span class="mini">к трубам, стенам</span><input data-k="abut" inputmode="decimal"></label>
       <label class="f">Длина доборной планки, м <span class="ori">ориентир.</span><input data-k="plankL" inputmode="decimal"></label>
       <label class="f">Нахлёст планок, мм <span class="ori">ориентир.</span><input data-k="plankOv" inputmode="numeric"></label>
-      <label class="f">Саморезы кровельные, шт/м² <span class="ori">ориентир.</span><input data-k="scrM2" inputmode="decimal"></label>
+      <label class="f" data-show="mat=tile,prof">Саморезы кровельные, шт/м² <span class="ori">ориентир.</span><input data-k="scrM2" inputmode="decimal"></label>
       <label class="f">Саморезы на добор, шт/м <span class="ori">ориентир.</span><input data-k="scrM" inputmode="decimal"></label>
     </div>
     <h3>Плёнки</h3>
@@ -272,37 +308,78 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
   </section>
 
   <section class="card" id="sIns">
-    <h2><span class="n">6</span>Утепление мансарды</h2>
-    <label class="chk"><input type="checkbox" data-k="insOn"> Мансарда утепляется по скатам</label>
-    <div data-show="insOn=1">
+    <h2><span class="n">6</span>Утепление</h2>
+    <div class="seg" role="group" aria-label="Что утепляется" id="insSeg">
+      <button type="button" data-v="slope">Мансарда: по скатам</button><button type="button" data-v="ceiling">Холодный чердак: по перекрытию</button><button type="button" data-v="none">Не считать</button>
+    </div>
+    <div data-show="insMode=slope,ceiling">
       <div class="grid3 mt">
-        <label class="f">Утеплитель между стропилами, мм<input data-k="insT" inputmode="numeric"></label>
-        <label class="f">Доп. слой поперёк стропил, мм <span class="mini">0 — нет</span><input data-k="insT2" inputmode="numeric"></label>
-        <label class="f">Площадь утепления, м² <span class="mini">пусто — скаты в пределах стен</span><input data-k="insA" inputmode="decimal" placeholder="авто"></label>
+        <label class="f"><span data-show="insMode=slope">Утеплитель между стропилами, мм</span><span data-show="insMode=ceiling">Утеплитель между балками, мм</span><input data-k="insT" inputmode="numeric"></label>
+        <label class="f">Доп. слой поперёк, мм <span class="mini">0 — нет</span><input data-k="insT2" inputmode="numeric"></label>
         <label class="f">Запас утеплителя, % <span class="ori">ориентир.</span><input data-k="insRes" inputmode="decimal"></label>
+        <label class="f" data-show="insMode=ceiling">Балки перекрытия: толщина, мм<input data-k="bB" inputmode="numeric"></label>
+        <label class="f" data-show="insMode=ceiling">Шаг балок, мм<input data-k="bStep" inputmode="numeric"></label>
+        <label class="f">Площадь утепления, м² <span class="mini">пусто — по геометрии</span><input data-k="insA" inputmode="decimal" placeholder="авто"></label>
       </div>
       <div id="insOut"></div>
-      <div class="infobox">
-        <b>Проверка теплозащиты мансарды пока не подключена.</b>
-        <p>Теплотехнический калькулятор сайта считает только наружные стены (графа «Стены» таблицы 3 СП 50.13330.2024). Для покрытий в той же таблице своя графа «Покрытия и перекрытия над проездами», и требуемое сопротивление теплопередаче для них выше, чем для стен. Формулы сюда не копируются, чтобы расчёт оставался в одном месте.</p>
-        <p>Чтобы проверка работала так же, как в расчёте газобетона, в теплотехнический калькулятор нужно добавить тип конструкции «покрытие / мансардный скат»: графу «Покрытия» таблицы 3, слои кровельного пирога (утеплитель между стропилами с учётом доли дерева, дополнительный слой, пароизоляция, внутренняя обшивка) и ответ на запрос с этой страницы.</p>
+      <h3>Проверка теплозащиты</h3>
+      <div class="grid2">
+        <div class="combo">
+          <label class="f">Город<input id="cityIn" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="cityList" placeholder="Начните вводить название"></label>
+          <ul class="dd" id="cityList" role="listbox" hidden></ul>
+        </div>
+        <label class="f">Утеплитель<select data-k="insId" id="insIdSel"><option value="mw70">Минвата 60–80 кг/м³</option></select></label>
       </div>
+      <div id="tkBox" class="infobox">Загрузка теплотехнической проверки…</div>
+      <div class="btns no-print"><a class="btn" id="toTkBtn" href="../teplo-krovlya/" target="_blank">Подробный расчёт теплозащиты →</a></div>
+    </div>
+    <details class="more" id="insCmp">
+      <summary>Что выгоднее утеплять: скаты или перекрытие</summary>
+      <div id="insCmpBox"></div>
+    </details>
+  </section>
+
+  <section class="card" id="sDrain">
+    <h2><span class="n">7</span>Водосток</h2>
+    <label class="chk"><input type="checkbox" data-k="drainOn"> Считать водосточную систему</label>
+    <div data-show="drainOn=1">
+      <div class="grid3 mt">
+        <label class="f">Система (желоб / труба), мм<select data-k="drainSys"><option value="auto">Подобрать</option><option value="125">125 / 90</option><option value="150">150 / 100</option></select></label>
+        <label class="f">Материал<select data-k="drainMat"><option value="металл">Металл</option><option value="ПВХ">ПВХ</option></select></label>
+        <label class="f">Высота от карниза до земли, м<input data-k="drainH" inputmode="decimal"></label>
+      </div>
+      <details class="more">
+        <summary>Параметры элементов</summary>
+        <div class="grid3 mt">
+          <label class="f">Площадь кровли на воронку 125/90, м²<input data-k="aPer125" inputmode="decimal"></label>
+          <label class="f">Площадь кровли на воронку 150/100, м²<input data-k="aPer150" inputmode="decimal"></label>
+          <label class="f">Желоба на воронку, наибольшая длина 125 / 150, м<input data-k="lMaxS" inputmode="text"></label>
+          <label class="f">Длина желоба, м<input data-k="gutPiece" inputmode="decimal"></label>
+          <label class="f">Длина трубы, м<input data-k="pipePiece" inputmode="decimal"></label>
+          <label class="f">Шаг кронштейнов желоба, м<input data-k="hookStep" inputmode="decimal"></label>
+          <label class="f">Шаг хомутов трубы, м<input data-k="clampStep" inputmode="decimal"></label>
+          <label class="f">Колен на одну трубу <span class="mini">2 колена + слив</span><input data-k="elbows" inputmode="numeric"></label>
+        </div>
+        <p class="hint">По умолчанию — «Инструкция по расчёту водосточных систем 125×90, 150×100» Grand Line (ред. 22.06.2020): на воронку 70–94 м² (125/90) и 133–178 м² (150/100), берётся нижняя граница; желоба на воронку не более 10 и 15 м; желоб и труба 3 м; крюки длинные 0,6–0,9 м; кронштейны трубы не реже 1 м и не менее 2 на трубу. Для другой системы введите данные её производителя.</p>
+      </details>
+      <div id="drainOut"></div>
     </div>
   </section>
 
   <section class="card" id="sScheme">
-    <h2><span class="n">7</span>Схема и раскладка листов</h2>
+    <h2><span class="n">8</span>Схема и раскладка листов</h2>
     <div class="schemes">
       <div><div class="svgbox" id="planSvg"></div><p class="cap">Вид сверху: пунктир — стены, сплошная — карнизы и конёк.</p></div>
       <div><div class="svgbox" id="secSvg"></div><p class="cap">Разрез поперёк конька.</p></div>
     </div>
-    <h3>Раскладка листов по скатам</h3>
+    <h3 data-show="mat=tile,prof,seam">Раскладка листов по скатам</h3>
     <div class="faces" id="faceSvgs"></div>
+    <p class="hint" data-show="mat=soft">Мягкая черепица не раскладывается листами: расход — по площади с отходами, основание — листами OSB / фанеры.</p>
     <p class="hint">Каждая полоса — колонна листов по рабочей ширине, число — длина листа в метрах; «×2» — лист делится на ряды. Схемы условные, без масштаба по высоте полосы.</p>
   </section>
 
   <section class="card" id="sSpec">
-    <h2><span class="n">8</span>Спецификация и смета</h2>
+    <h2><span class="n">9</span>Спецификация и смета</h2>
     <p class="hint no-print">Цены вводите свои (₽ за единицу из колонки «Ед.»). Пустая цена — позиция в сумму не входит. Цены сохраняются в этом браузере.</p>
     <table class="t stack" id="specTbl">
       <thead><tr><th>Позиция</th><th class="r">Кол-во</th><th>Ед.</th><th class="r">Цена, ₽</th><th class="r">Сумма, ₽</th></tr></thead>
@@ -341,6 +418,7 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
 </div>
 <p class="foot">Результаты справочные: количество материалов для заявки и сметы. Калькулятор не заменяет проект кровли и расчёт стропильной системы. Параметры листов и нормы расхода — ориентировочные, проверяйте у производителя.</p>
 <div class="toast" id="toast" role="status"></div>
+<iframe id="tkFrame" title="Теплозащита кровли (расчёт)" src="../teplo-krovlya/?embed=1" style="position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0" tabindex="-1" aria-hidden="true"></iframe>
 </div>
 <script>
 "use strict";
@@ -361,8 +439,17 @@ const PROFILES = {
     { id: "hc35", name: "Профнастил НС-35", fullW: 1060, workW: 1000, stepL: 10 },
     { id: "h60", name: "Профнастил Н-60", fullW: 902, workW: 845, stepL: 10 },
     { id: "custom", name: "Свой профиль (ввести размеры)" }
-  ]
+  ],
+  seam: [
+    { id: "r625", name: "Картина из заготовки 625 мм", fullW: 625, workW: 560, stepL: 10 },
+    { id: "custom", name: "Свой размер (ввести)" }
+  ],
+  soft: [{ id: "soft", name: "Мягкая черепица" }]
 };
+// наименьший уклон: СП 17.13330.2017, табл. 4.1
+const MIN_SLOPE = { tile: [12, "п. 2.3 табл. 4.1 СП 17.13330.2017 (металлочерепица)"], prof: [12, "п. 2.3 табл. 4.1 СП 17.13330.2017 (профилированные листы)"],
+  soft: [12, "п. 2.1.1 табл. 4.1 СП 17.13330.2017 (битумная черепица)"], seam: [6, "п. 3 табл. 4.1 СП 17.13330.2017 (металлические листы)"] };
+const TYPE_SUB = { shed: "1 скат", gable: "2 ската, 2 фронтона", hip: "2 трапеции + 2 треугольные вальмы", tent: "4 треугольника к одной вершине" };
 const TYPES = [
   { id: "shed", name: "Односкатная" },
   { id: "gable", name: "Двускатная" },
@@ -370,7 +457,7 @@ const TYPES = [
   { id: "tent", name: "Шатровая" }
 ];
 const PRICE_KEYS = ["sheets", "ridge", "valleyB", "valleyT", "wind", "eave", "abutP", "scr", "scr2", "hydro", "vapor", "rafters", "hips", "mauer", "purlin", "lath", "cnt", "ins",
-  "wRaft", "wLath", "wRoof", "wIns"];
+  "wRaft", "wLath", "wRoof", "wIns", "soft", "rcTile", "osb", "under", "valleyC", "nails", "mastic", "klam", "sep", "gut", "gutCon", "gutCap", "gutCor", "funnel", "pipe", "elbow", "hook", "clamp", "wDrain"];
 
 function defaults() {
   return {
@@ -381,6 +468,11 @@ function defaults() {
     latStep: 350, latSec: "25×100", cntSec: "50×50", cntOn: true,
     rStep: 600, rB: 50, rH: 200, mSec: "150×150", pSec: "150×150", woodRes: 10, purlinOn: true,
     insOn: true, insT: 200, insT2: 0, insA: "", insRes: 5,
+    fold: "double", klStep: 500, seamBase: "sparse", sepOn: false,
+    softPack: 3, softWaste: 10, rcPack: 12, underMode: "full", underRollA: 15, valleyRollL: 10, partEaveW: 0.6, partValleyW: 1, nailsKg: "", mastic: "",
+    osbSize: "2,5×1,25", osbWaste: 10, osbTh: 9,
+    insMode: "slope", bB: 50, bStep: 600, locId: "", insId: "mw70",
+    drainOn: true, drainSys: "auto", drainMat: "металл", drainH: 3, aPer125: 70, aPer150: 133, lMaxS: "10/15", gutPiece: 3, pipePiece: 3, hookStep: 0.6, clampStep: 1, elbows: 3,
     prices: {}
   };
 }
@@ -471,6 +563,7 @@ function innerArea(type, L, W, alpha) {
 
 /* ---------- листы ---------- */
 function sheetLayout(s, g) {
+  if (s.mat === "soft") { g.faces.forEach((f) => { f.cols = []; f.sheets = 0; f.sheetArea = 0; }); return { total: 0, area: 0, waste: 0, list: [], linear: 0, bw: 0, bf: 0, longest: 0, usefulArea: 0 }; }
   const bw = pos(s.workW, 1100) / 1000, bf = Math.max(bw, pos(s.fullW, 1180) / 1000);
   const step = pos(s.stepL, 10) / 1000, maxL = Math.max(0.5, pos(s.maxL, 6)), ov = nn(s.ovL, 200) / 1000, drip = nn(s.drip, 0) / 1000;
   const roundUp = (x) => Math.ceil(x / step - 1e-9) * step;
@@ -593,16 +686,68 @@ function calc(s) {
   const hydroA = g.area * kf, hydroRolls = Math.ceil(hydroA / rollA - 1e-9);
   // утепление
   let ins = null;
-  if (s.insOn) {
-    const A = num(s.insA) > 0 ? num(s.insA) : g.innerArea;
+  if (s.insMode === "slope" || s.insMode === "ceiling") {
+    const ceil = s.insMode === "ceiling";
+    const A = num(s.insA) > 0 ? num(s.insA) : (ceil ? g.L * g.W : g.innerArea);
     const t1 = nn(s.insT, 0) / 1000, t2 = nn(s.insT2, 0) / 1000;
-    const share = Math.min(0.9, rf.bR / rf.st);
+    const share = ceil ? Math.min(0.9, pos(s.bB, 50) / pos(s.bStep, 600)) : Math.min(0.9, rf.bR / rf.st);
     const v1 = A * t1 * (1 - share), v2 = A * t2, k = 1 + nn(s.insRes, 5) / 100;
     const vapA = A * kf;
     ins = { A, t1, t2, share, v1, v2, vol: (v1 + v2) * k, vapA, vapRolls: Math.ceil(vapA / rollA - 1e-9),
-      fits: t1 <= rf.hR + 1e-9, auto: !(num(s.insA) > 0) };
+      fits: ceil || t1 <= rf.hR + 1e-9, auto: !(num(s.insA) > 0), ceil };
   }
-  return { g, sh, rf, lt, add, scr, scr2, kf, hydroA, hydroRolls, ins };
+  // мягкая черепица
+  let soft = null;
+  if (s.mat === "soft") {
+    const wst = 1 + nn(s.softWaste, 10) / 100;
+    const [ow, oh] = String(s.osbSize || "").replace(/,/g, ".").split(/[×xх*]/i).map(Number);
+    const osbA = (ow > 0 ? ow : 2.5) * (oh > 0 ? oh : 1.25);
+    const underA = s.underMode === "part" ? (g.eave * nn(s.partEaveW, 0.6) + (valley + abut) * nn(s.partValleyW, 1)) * kf : g.area * kf;
+    const rcLen = ridgeLine + g.eave;
+    soft = { packs: Math.ceil(g.area * wst / pos(s.softPack, 3) - 1e-9), osbN: Math.ceil(g.area * (1 + nn(s.osbWaste, 10) / 100) / osbA - 1e-9), osbA,
+      underA, underRolls: Math.ceil(underA / pos(s.underRollA, 15) - 1e-9), valleyRolls: valley > 0 ? Math.ceil(valley / pos(s.valleyRollL, 10) - 1e-9) : 0,
+      rcLen, rcPacks: Math.ceil(rcLen / pos(s.rcPack, 12) - 1e-9), nails: num(s.nailsKg) > 0 ? g.area * num(s.nailsKg) : NaN,
+      mastic: num(s.mastic) > 0 ? (2 * valley + abut + wind) * num(s.mastic) : NaN };
+  }
+  // фальц
+  let seam = null;
+  if (s.mat === "seam") {
+    let kl = 0; const st = pos(s.klStep, 500) / 1000;
+    g.faces.forEach((f) => f.cols.forEach((c) => { if (c.pcs.length) kl += f.n * (Math.ceil(c.len / st - 1e-9) + 1); }));
+    const [ow, oh] = String(s.osbSize || "").replace(/,/g, ".").split(/[×xх*]/i).map(Number);
+    const osbA = (ow > 0 ? ow : 2.5) * (oh > 0 ? oh : 1.25);
+    seam = { kl, solid: s.seamBase === "solid", osbN: Math.ceil(g.area * (1 + nn(s.osbWaste, 10) / 100) / osbA - 1e-9), osbA,
+      sepRolls: s.seamBase === "solid" && s.sepOn ? Math.ceil(g.area * kf / rollA - 1e-9) : 0 };
+  }
+  const drain = s.drainOn ? drainage(s, g) : null;
+  const cmp = insCompare(s, g, rf);
+  return { g, sh, rf, lt, add, scr, scr2, kf, hydroA, hydroRolls, ins, soft, seam, drain, cmp };
+}
+/* водосток: по каждой линии карниза — своя площадь ската */
+function drainage(s, g) {
+  const [l125, l150] = String(s.lMaxS || "10/15").split("/").map((x) => num(x));
+  const sys = { "125": { a: pos(s.aPer125, 70), l: l125 > 0 ? l125 : 10, name: "125 / 90" }, "150": { a: pos(s.aPer150, 133), l: l150 > 0 ? l150 : 15, name: "150 / 100" } };
+  const funnelsFor = (k) => g.faces.reduce((a, f) => a + f.n * Math.max(1, Math.ceil(f.area / sys[k].a - 1e-9), Math.ceil(f.B / sys[k].l - 1e-9)), 0);
+  let key = s.drainSys === "150" ? "150" : "125";
+  if (s.drainSys === "auto" && funnelsFor("150") < funnelsFor("125")) key = "150";
+  const S = sys[key];
+  const gp = pos(s.gutPiece, 3), pp = pos(s.pipePiece, 3), H = pos(s.drainH, 3);
+  let gut = 0, gutPcs = 0, con = 0, hooks = 0, len = 0;
+  g.faces.forEach((f) => { const n = Math.ceil(f.B / gp - 1e-9); gutPcs += n * f.n; con += (n - 1) * f.n; hooks += (Math.ceil(f.B / pos(s.hookStep, 0.6) - 1e-9) + 1) * f.n; len += f.B * f.n; });
+  const closed = g.type === "hip" || g.type === "tent";
+  const corners = closed ? 4 : 0, caps = closed ? 0 : (g.type === "gable" ? 4 : 2);
+  const funnels = funnelsFor(key);
+  const pipePcs = Math.ceil(H / pp - 1e-9);
+  const clamps = Math.max(Math.ceil(H / pos(s.clampStep, 1) - 1e-9), 2 * pipePcs);
+  return { key, name: S.name, aPer: S.a, lMax: S.l, len, gutPcs, con: con + 0, caps, corners, funnels, pipes: funnels * pipePcs, pipeLen: funnels * H,
+    elbows: funnels * Math.round(nn(s.elbows, 3)), hooks, clamps: funnels * clamps, mat: s.drainMat };
+}
+/* сравнение: утепление по скатам или по перекрытию */
+function insCompare(s, g, rf) {
+  const t1 = nn(s.insT, 0) / 1000, t2 = nn(s.insT2, 0) / 1000, k = 1 + nn(s.insRes, 5) / 100;
+  const aS = g.innerArea, aC = g.L * g.W;
+  const shS = Math.min(0.9, rf.bR / rf.st), shC = Math.min(0.9, pos(s.bB, 50) / pos(s.bStep, 600));
+  return { aS, aC, vS: (aS * t1 * (1 - shS) + aS * t2) * k, vC: (aC * t1 * (1 - shC) + aC * t2) * k };
 }
 
 /* ---------- спецификация ---------- */
@@ -611,14 +756,33 @@ function specRows(s, r) {
   const plank = `планки ${fmt(pos(s.plankL, 2), 2)} м`;
   const rows = [];
   rows.push({ grp: "Кровельное покрытие" });
-  rows.push({ k: "sheets", name: `${s.mat === "tile" ? "Металлочерепица" : "Профнастил"}: ${sh.total} листов`, sub: sh.list.map((x) => `${fmt(x.len, 2)} м × ${x.n}`).join("; "), q: sh.area, u: "м²", d: 2 });
+  const FOLD = { double: "двойной стоячий фальц", single: "одинарный стоячий фальц", click: "кликфальц" };
+  if (s.mat === "tile" || s.mat === "prof") rows.push({ k: "sheets", name: `${s.mat === "tile" ? "Металлочерепица" : "Профнастил"}: ${sh.total} листов`, sub: sh.list.map((x) => `${fmt(x.len, 2)} м × ${x.n}`).join("; "), q: sh.area, u: "м²", d: 2 });
+  if (s.mat === "seam") {
+    rows.push({ k: "sheets", name: `Фальцевые картины (${FOLD[s.fold] || "фальц"}): ${sh.total} шт`, sub: sh.list.map((x) => `${fmt(x.len, 2)} м × ${x.n}`).join("; ") + `; заготовка ${fmt0(pos(s.fullW, 625))} мм`, q: sh.area, u: "м²", d: 2 });
+    rows.push({ k: "klam", name: "Кляммеры", sub: `шаг ${fmt0(pos(s.klStep, 500))} мм`, q: r.seam.kl, u: "шт" });
+  }
+  if (s.mat === "soft") {
+    const so = r.soft;
+    rows.push({ k: "soft", name: "Мягкая черепица", sub: `${fmt1(g.area)} м² + ${fmt0(nn(s.softWaste, 10))} %, ${fmt1(pos(s.softPack, 3))} м² в упаковке`, q: so.packs, u: "уп." });
+    rows.push({ k: "rcTile", name: "Коньково-карнизная черепица", sub: `${fmt1(so.rcLen)} м (конёк, рёбра, карнизы)`, q: so.rcPacks, u: "уп." });
+    rows.push({ k: "under", name: s.underMode === "full" ? "Подкладочный ковёр (сплошной)" : "Подкладочный ковёр (карнизы, ендовы, примыкания)", sub: `${fmt1(so.underA)} м² с нахлёстом`, q: so.underRolls, u: "рул." });
+    if (so.valleyRolls) rows.push({ k: "valleyC", name: "Ендовный ковёр", sub: `${fmt1(add.valley)} м`, q: so.valleyRolls, u: "рул." });
+    rows.push({ k: "nails", name: "Гвозди кровельные", sub: isFinite(so.nails) ? `${fmt(num(s.nailsKg), 3)} кг/м²` : "введите норму производителя в разделе 3", q: isFinite(so.nails) ? so.nails : 0, u: "кг", d: 1 });
+    rows.push({ k: "mastic", name: "Битумная мастика", sub: isFinite(so.mastic) ? `${fmt(num(s.mastic), 2)} л/м` : "введите норму производителя в разделе 3", q: isFinite(so.mastic) ? so.mastic : 0, u: "л", d: 1 });
+  }
+  if (s.mat === "soft" || (s.mat === "seam" && r.seam.solid)) {
+    const n = s.mat === "soft" ? r.soft.osbN : r.seam.osbN;
+    rows.push({ k: "osb", name: `Сплошное основание: OSB-3 / фанера ${fmt0(pos(s.osbTh, 9))} мм`, sub: `листы ${esc(String(s.osbSize))} м, +${fmt0(nn(s.osbWaste, 10))} %`, q: n, u: "шт" });
+  }
+  if (s.mat === "seam" && r.seam.sepRolls) rows.push({ k: "sep", name: "Разделительный (шумоизоляционный) слой", sub: `${fmt1(g.area * r.kf)} м²`, q: r.seam.sepRolls, u: "рул." });
   rows.push({ grp: "Доборные элементы" });
-  if (add.ridgeN) rows.push({ k: "ridge", name: g.hips.length ? "Конёк и рёбра (коньковая планка)" : "Конёк (коньковая планка)", sub: `${fmt(add.ridgeLine, 2)} м, ${plank}`, q: add.ridgeN, u: "шт" });
+  if (add.ridgeN && s.mat !== "soft") rows.push({ k: "ridge", name: g.hips.length ? "Конёк и рёбра (коньковая планка)" : "Конёк (коньковая планка)", sub: `${fmt(add.ridgeLine, 2)} м, ${plank}`, q: add.ridgeN, u: "шт" });
   if (add.valleyN) { rows.push({ k: "valleyB", name: "Ендова нижняя", sub: `${fmt(add.valley, 2)} м`, q: add.valleyN, u: "шт" }); rows.push({ k: "valleyT", name: "Ендова верхняя", sub: `${fmt(add.valley, 2)} м`, q: add.valleyN, u: "шт" }); }
   if (add.windN) rows.push({ k: "wind", name: "Ветровая (торцевая) планка", sub: `${fmt(add.wind, 2)} м`, q: add.windN, u: "шт" });
   if (add.eaveN) rows.push({ k: "eave", name: "Карнизная планка", sub: `${fmt(add.eave, 2)} м`, q: add.eaveN, u: "шт" });
   if (add.abutN) rows.push({ k: "abutP", name: "Планка примыкания", sub: `${fmt(add.abut, 2)} м`, q: add.abutN, u: "шт" });
-  rows.push({ k: "scr", name: "Саморезы кровельные", sub: `${fmt1(nn(s.scrM2, 8))} шт/м²`, q: r.scr, u: "шт" });
+  if (s.mat === "tile" || s.mat === "prof") rows.push({ k: "scr", name: "Саморезы кровельные", sub: `${fmt1(nn(s.scrM2, 8))} шт/м²`, q: r.scr, u: "шт" });
   rows.push({ k: "scr2", name: "Саморезы для доборных элементов", sub: `${fmt1(nn(s.scrM, 4))} шт/м`, q: r.scr2, u: "шт" });
   rows.push({ grp: "Плёнки" });
   rows.push({ k: "hydro", name: "Гидро-ветрозащитная мембрана", sub: `${fmt1(r.hydroA)} м² с нахлёстом`, q: r.hydroRolls, u: "рул." });
@@ -634,11 +798,25 @@ function specRows(s, r) {
     rows.push({ grp: "Утепление" });
     rows.push({ k: "ins", name: "Утеплитель", sub: `${fmt1(ins.A)} м² × ${fmt0(ins.t1 * 1000)}${ins.t2 ? " + " + fmt0(ins.t2 * 1000) : ""} мм, +${fmt0(nn(s.insRes, 5))} %`, q: ins.vol, u: "м³", d: 2 });
   }
+  if (r.drain) {
+    const d = r.drain;
+    rows.push({ grp: `Водосток ${d.name} мм, ${d.mat}` });
+    rows.push({ k: "gut", name: `Желоб ${fmt(pos(s.gutPiece, 3), 1)} м`, sub: `${fmt1(d.len)} м по карнизам`, q: d.gutPcs, u: "шт" });
+    if (d.con) rows.push({ k: "gutCon", name: "Соединитель желоба", q: d.con, u: "шт" });
+    if (d.caps) rows.push({ k: "gutCap", name: "Заглушка желоба", q: d.caps, u: "шт" });
+    if (d.corners) rows.push({ k: "gutCor", name: "Угол желоба внешний", q: d.corners, u: "шт" });
+    rows.push({ k: "funnel", name: "Воронка", sub: `по ${fmt0(d.aPer)} м² кровли и не более ${fmt0(d.lMax)} м желоба на воронку`, q: d.funnels, u: "шт" });
+    rows.push({ k: "pipe", name: `Труба ${fmt(pos(s.pipePiece, 3), 1)} м`, sub: `${d.funnels} стояка по ${fmt(pos(s.drainH, 3), 1)} м`, q: d.pipes, u: "шт" });
+    rows.push({ k: "elbow", name: "Колено / слив", q: d.elbows, u: "шт" });
+    rows.push({ k: "hook", name: "Кронштейн (крюк) желоба", sub: `шаг ${fmt(pos(s.hookStep, 0.6), 2)} м`, q: d.hooks, u: "шт" });
+    rows.push({ k: "clamp", name: "Хомут (кронштейн) трубы", sub: `шаг ${fmt(pos(s.clampStep, 1), 2)} м, не менее 2 на трубу`, q: d.clamps, u: "шт" });
+  }
   rows.push({ grp: "Работы (по вашим расценкам)" });
   rows.push({ k: "wRaft", name: "Монтаж стропильной системы", q: g.area, u: "м²", d: 1, work: 1 });
   rows.push({ k: "wLath", name: "Плёнки, обрешётка, контробрешётка", q: g.area, u: "м²", d: 1, work: 1 });
   rows.push({ k: "wRoof", name: "Кровельное покрытие и доборные элементы", q: g.area, u: "м²", d: 1, work: 1 });
-  if (ins) rows.push({ k: "wIns", name: "Утепление мансарды и пароизоляция", q: ins.A, u: "м²", d: 1, work: 1 });
+  if (ins) rows.push({ k: "wIns", name: ins.ceil ? "Утепление перекрытия и пароизоляция" : "Утепление мансарды и пароизоляция", q: ins.A, u: "м²", d: 1, work: 1 });
+  if (r.drain) rows.push({ k: "wDrain", name: "Монтаж водостока", q: r.drain.len, u: "м", d: 1, work: 1 });
   return rows;
 }
 
@@ -714,14 +892,39 @@ function svgFace(f, maxL) {
   p.push(`<text x="${W0 / 2}" y="${H0 - 6}" font-size="12" text-anchor="middle" fill="var(--ink-2)">по карнизу ${fmt(f.B, 2)} м, скат ${fmt(f.Ls, 2)} м</text>`);
   return `<svg viewBox="0 0 ${W0} ${H0}" role="img" aria-label="Раскладка листов: ${esc(f.name)}">${p.join("")}</svg>`;
 }
+/* значок формы крыши: аксонометрия 3/4, скаты тонируются по освещённости */
 function typeIcon(id) {
-  const st = 'fill="var(--acc-soft)" stroke="var(--acc)" stroke-width="2" stroke-linejoin="round"';
-  const wl = 'fill="var(--surface)" stroke="var(--line-strong)"';
-  const walls = `<rect x="34" y="46" width="92" height="22" ${wl}/>`;
-  if (id === "shed") return `<svg viewBox="0 0 160 76" aria-hidden="true">${walls}<path d="M26 50 L134 30 L134 36 L26 56 Z" ${st}/></svg>`;
-  if (id === "gable") return `<svg viewBox="0 0 160 76" aria-hidden="true">${walls}<path d="M24 50 L80 14 L136 50 Z" ${st}/></svg>`;
-  if (id === "hip") return `<svg viewBox="0 0 160 76" aria-hidden="true">${walls}<path d="M22 50 L58 18 L102 18 L138 50 Z" ${st}/><path d="M58 18 L70 50 M102 18 L90 50" stroke="var(--acc)" stroke-width="1.5" fill="none"/></svg>`;
-  return `<svg viewBox="0 0 160 76" aria-hidden="true">${walls}<path d="M22 50 L80 10 L138 50 Z" ${st}/><path d="M80 10 L80 50" stroke="var(--acc)" stroke-width="1.5"/></svg>`;
+  const L = id === "tent" ? 1.35 : (id === "hip" ? 2.1 : 1.8), W = id === "tent" ? 1.35 : 1.1, h = 0.5, H = id === "shed" ? 0.42 : 0.6;
+  const sc = 40, cx = 0, cy = 0;
+  const P = ([x, y, z]) => [cx + (x - y) * 0.866 * sc, cy + (x + y) * 0.5 * sc - z * sc];
+  const light = [0.35, 0.75, 0.9]; const ln = Math.hypot(...light);
+  const shade = (pts) => { const [a, b, c] = pts; const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map((x) => x / nl); if (n[2] < 0) n = n.map((x) => -x);
+    return Math.max(0, (n[0] * light[0] + n[1] * light[1] + n[2] * light[2]) / ln); };
+  const poly = (pts, roof) => { const k = shade(pts); const op = roof ? (0.25 + 0.7 * (1 - k)).toFixed(2) : "1";
+    return `<polygon points="${pts.map(P).map((q) => q[0].toFixed(1) + "," + q[1].toFixed(1)).join(" ")}" fill="${roof ? "var(--acc)" : "var(--surface)"}" fill-opacity="${op}" stroke="var(--ink)" stroke-width="1.2" stroke-linejoin="round"/>`; };
+  const t = h + H, faces = [];
+  // видимые стены: x = L (правый торец) и y = W (фасад)
+  const walls = [poly([[L, 0, 0], [L, W, 0], [L, W, h], [L, 0, h]]), poly([[0, W, 0], [L, W, 0], [L, W, h], [0, W, h]])];
+  if (id === "shed") {
+    walls.push(poly([[L, 0, h], [L, W, h], [L, 0, t]]));
+    faces.push([[0, 0, t], [L, 0, t], [L, W, h], [0, W, h]]);
+  } else if (id === "gable") {
+    walls.push(poly([[L, 0, h], [L, W, h], [L, W / 2, t]]));
+    faces.push([[0, 0, h], [L, 0, h], [L, W / 2, t], [0, W / 2, t]], [[0, W, h], [L, W, h], [L, W / 2, t], [0, W / 2, t]]);
+  } else if (id === "hip") {
+    const a = W / 2;
+    faces.push([[0, 0, h], [L, 0, h], [L - a, a, t], [a, a, t]], [[0, 0, h], [0, W, h], [a, a, t]], [[0, W, h], [L, W, h], [L - a, a, t], [a, a, t]], [[L, 0, h], [L, W, h], [L - a, a, t]]);
+  } else {
+    const c = [L / 2, W / 2, t];
+    faces.push([[0, 0, h], [L, 0, h], c], [[0, 0, h], [0, W, h], c], [[0, W, h], [L, W, h], c], [[L, 0, h], [L, W, h], c]);
+  }
+  const depth = (f) => f.reduce((a, p) => a + p[0] + p[1] + p[2] * 0.3, 0) / f.length;
+  faces.sort((a, b) => depth(a) - depth(b));
+  const all = [[0, 0, 0], [L, 0, 0], [0, W, 0], [L, W, 0], [0, 0, h + H], [L, W, h + H], [L, 0, h + H], [0, W, h + H]].map(P);
+  const xs = all.map((q) => q[0]), ys = all.map((q) => q[1]);
+  const x0 = Math.min(...xs) - 6, y0 = Math.min(...ys) - 6, w = Math.max(...xs) - x0 + 6, hh = Math.max(...ys) - y0 + 6;
+  return `<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${w.toFixed(0)} ${hh.toFixed(0)}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${walls.join("")}${faces.map((f) => poly(f, true)).join("")}</svg>`;
 }
 
 /* ---------- отрисовка: интерфейс ---------- */
@@ -757,18 +960,35 @@ function render() {
   if (deg(g.alpha) < 12 && s.mat === "tile") warns.push("Уклон меньше 12°: проверьте у производителя наименьший допустимый уклон для металлочерепицы.");
   if (deg(g.alpha) > 60) warns.push("Уклон больше 60°: проверьте исходные данные.");
   $("sizeWarn").innerHTML = warns.map((w) => `<div class="warnbox">${esc(w)}</div>`).join("");
+  document.querySelectorAll("#insSeg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === s.insMode)));
+  const ms = MIN_SLOPE[s.mat];
+  const angD = deg(g.alpha), angE = g.alphaEnd ? deg(g.alphaEnd) : angD;
+  $("slopeCheck").innerHTML = Math.min(angD, angE) < ms[0] - 1e-6 ? `<div class="errbox">Уклон ${fmt1(Math.min(angD, angE))}° меньше наименьшего ${ms[0]}° (${ms[1]}). Проверьте также инструкцию производителя.</div>` : `<p class="hint">Уклон ${fmt1(Math.min(angD, angE))}° не меньше ${ms[0]}° (${ms[1]}); у производителя может быть своё ограничение.</p>`;
   // обрешётка
-  $("latHint").textContent = s.mat === "tile" ? `Для металлочерепицы шаг обрешётки обычно равен шагу волны (${fmt0(pos(s.stepL, 350))} мм); первая доска у карниза — по инструкции производителя.` : "Шаг обрешётки под профнастил зависит от профиля и уклона — по инструкции производителя.";
+  if (s.mat === "soft" || s.mat === "seam") $("latHint").textContent = s.mat === "soft" ? "Под мягкую черепицу — обрешётка из обрезных досок под сплошной настил (СП 17.13330.2017, п. 6.2.1); шаг — по проекту." : (s.seamBase === "solid" ? "Под сплошное основание — обрешётка из досок; шаг — по проекту." : "Шаг разреженной обрешётки под фальцевую кровлю — по инструкции производителя.");
+  else $("latHint").textContent = s.mat === "tile" ? `Для металлочерепицы шаг обрешётки обычно равен шагу волны (${fmt0(pos(s.stepL, 350))} мм); первая доска у карниза — по инструкции производителя.` : "Шаг обрешётки под профнастил зависит от профиля и уклона — по инструкции производителя.";
   // утепление
-  if (ins) {
+  if (!ins) $("insOut").innerHTML = "";
+  if (ins && ins.ceil) $("insOut").innerHTML = `<p class="note">Утеплитель по перекрытию: ${fmt1(ins.A)} м²${ins.auto ? " (длина × ширина дома)" : ""}, объём ${fmt(ins.vol, 2)} м³ с запасом; доля балок ${fmt0(ins.share * 100)} %.</p>`;
+  else if (ins) {
     let h = `<p class="note">Утеплитель: ${fmt1(ins.A)} м²${ins.auto ? " (скаты в пределах стен)" : ""}, объём ${fmt(ins.vol, 2)} м³ с запасом; доля стропил в слое ${fmt0(ins.share * 100)} %.</p>`;
     if (!ins.fits) h += `<div class="warnbox">Утеплитель ${fmt0(ins.t1 * 1000)} мм толще стропила ${fmt0(rf.hR * 1000)} мм. Нужен доп. слой поперёк стропил или наращивание стропил брусом, иначе мембрана ляжет на утеплитель без зазора.</div>`;
     $("insOut").innerHTML = h;
   }
+  // сравнение скаты / перекрытие
+  const cm = r.cmp, pI = num(s.prices.ins);
+  $("insCmpBox").innerHTML = `<table class="t"><thead><tr><th></th><th class="r">По скатам</th><th class="r">По перекрытию</th></tr></thead><tbody>
+    <tr><td>Площадь утепления</td><td class="r">${fmt1(cm.aS)} м²</td><td class="r">${fmt1(cm.aC)} м²</td></tr>
+    <tr><td>Утеплитель при тех же толщинах</td><td class="r">${fmt(cm.vS, 2)} м³</td><td class="r">${fmt(cm.vC, 2)} м³</td></tr>
+    <tr><td>Стоимость утеплителя</td><td class="r">${pI > 0 ? rub(cm.vS * pI) : "—"}</td><td class="r">${pI > 0 ? rub(cm.vC * pI) : "—"}</td></tr></tbody></table>
+    <p class="note">Чердак нежилой — утепляйте перекрытие: площадь меньше, норма для чердачного перекрытия ниже, чем для покрытия. Мансарда (жилое помещение под крышей) — утепляйте скаты. ${pI > 0 ? "" : "Стоимость появится после ввода цены утеплителя в смете."}</p>`;
+  // водосток
+  $("drainOut").innerHTML = r.drain ? `<p class="note"><b>${r.drain.funnels} воронок и стояков</b>, система ${r.drain.name} мм (${r.drain.mat}), желоба ${fmt1(r.drain.len)} м. Источник: таблица Grand Line — до ${fmt0(r.drain.aPer)} м² кровли и ${fmt0(r.drain.lMax)} м желоба на воронку; данные можно заменить в «Параметрах элементов».</p>` : "";
+  tkRequest();
   // схемы
   $("planSvg").innerHTML = svgPlan(g);
   $("secSvg").innerHTML = svgSection(g);
-  $("faceSvgs").innerHTML = g.faces.map((f) => `<div><div class="svgbox">${svgFace(f)}</div><p class="cap"><b>${esc(f.name)}</b>${f.n > 1 ? " × " + f.n : ""}: ${fmt1(f.area)} м², ${f.sheets} лист.${f.n > 1 ? " на скат" : ""}</p></div>`).join("");
+  $("faceSvgs").innerHTML = g.faces.map((f) => `<div><div class="svgbox">${svgFace(f)}</div><p class="cap"><b>${esc(f.name)}</b>${f.n > 1 ? " × " + f.n : ""}: ${fmt1(f.area)} м²${s.mat === "soft" ? "" : `, ${f.sheets} ${s.mat === "seam" ? "картин" : "лист."}${f.n > 1 ? " на скат" : ""}`}</p></div>`).join("");
   // результат
   const longW = sh.longest > pos(s.maxL, 6) + 1e-6;
   $("resBox").innerHTML = `
@@ -776,10 +996,11 @@ function render() {
     <div class="big">${fmt1(g.area)} <small>м²</small></div>
     <dl>
       <dt>Уклон</dt><dd>${fmt1(deg(g.alpha))}°</dd>
-      <dt>Листов ${s.mat === "tile" ? "металлочерепицы" : "профнастила"}</dt><dd>${sh.total} шт</dd>
-      <dt>Площадь листов</dt><dd>${fmt1(sh.area)} м²</dd>
+      ${s.mat === "soft" ? `<dt>Мягкая черепица</dt><dd>${r.soft.packs} уп.</dd><dt>Основание OSB / фанера</dt><dd>${r.soft.osbN} листов</dd><dt>Коньково-карнизная</dt><dd>${fmt1(r.soft.rcLen)} м</dd>` : `
+      <dt>${s.mat === "seam" ? "Фальцевых картин" : "Листов " + (s.mat === "tile" ? "металлочерепицы" : "профнастила")}</dt><dd>${sh.total} шт</dd>
+      <dt>Площадь ${s.mat === "seam" ? "заготовок" : "листов"}</dt><dd>${fmt1(sh.area)} м²</dd>
       <dt>Отходы и нахлёсты</dt><dd>${fmt1(sh.waste * 100)} %</dd>
-      <dt>Самый длинный лист</dt><dd>${fmt(sh.longest, 2)} м</dd>
+      <dt>Самый длинный ${s.mat === "seam" ? "лист (картина)" : "лист"}</dt><dd>${fmt(sh.longest, 2)} м</dd>`}
       <div class="sep"></div>
       ${g.ridge > 0 ? `<dt>Конёк</dt><dd>${fmt(g.ridge, 2)} м</dd>` : ""}
       ${g.hips.length ? `<dt>Рёбра (${g.hips.length})</dt><dd>${fmt(g.hips[0], 2)} м</dd>` : ""}
@@ -841,6 +1062,72 @@ function interHtml(s, r) {
   return `<table class="t"><tbody>${rows.join("")}</tbody></table>`;
 }
 
+/* ---------- проверка теплозащиты через ../teplo-krovlya/ (postMessage, адрес сайта не зашит) ---------- */
+const tk = { ready: false, cities: null, seq: 0, pending: {}, last: null, lastKey: "", timer: 0 };
+function tkPost(msg) { const fr = $("tkFrame"); if (fr && fr.contentWindow) fr.contentWindow.postMessage(msg, "*"); }
+function tkParams() {
+  const s = state;
+  return { mode: s.insMode === "ceiling" ? "attic" : "roof", locId: s.locId, t1: nn(s.insT, 0), t2: nn(s.insT2, 0), ins1: s.insId, ins2: s.insId,
+    rB: s.insMode === "ceiling" ? pos(s.bB, 50) : pos(s.rB, 50), rStep: s.insMode === "ceiling" ? pos(s.bStep, 600) : pos(s.rStep, 600), rH: pos(s.rH, 200) };
+}
+function tkRequest() {
+  if (!(state.insMode === "slope" || state.insMode === "ceiling")) return;
+  if (!tk.ready) return;
+  clearTimeout(tk.timer);
+  tk.timer = setTimeout(() => { const id = "q" + (++tk.seq); tk.pending[id] = JSON.stringify(tkParams()); tkPost({ type: "tk:calc", id, params: tkParams() }); }, 150);
+}
+function tkRender() {
+  const box = $("tkBox"), a = tk.last;
+  if (!a) return;
+  const ok = a.status === "ok";
+  box.className = ok ? "infobox" : "errbox";
+  box.style.borderLeftColor = ok ? "var(--ok-solid)" : "";
+  box.innerHTML = `<b>${ok ? "Теплозащита достаточна" : "Теплозащита недостаточна"}: ${fmt(a.pct, 0)} % от нормы</b>
+    <p>${esc(a.city)}: R₀пр = ${fmt(a.rPr, 2)} при требуемом ${fmt(a.rReq, 2)} (м²·°С)/Вт — ${state.insMode === "ceiling" ? "чердачное перекрытие" : "покрытие"}, табл. 3 СП 50.13330.2024; стропила или балки учтены.
+    ${a.sanOk ? "" : " Температура поверхности по стропилу ниже точки росы."}${a.needMm ? ` Добавьте ~${a.needMm} мм поперечного слоя.` : ""}</p>
+    ${a.aliasWarn ? "<p>Пункт далеко от метеостанции: климат уточняют по данным УГМС (п. 4.1 СП 131.13330).</p>" : ""}
+    <p class="mini">Считает калькулятор «Теплозащита кровли»; узлы и крепёж не учтены.</p>`;
+  $("toTkBtn").href = "../teplo-krovlya/#s=" + a.snapshot;
+}
+function tkInit() {
+  window.addEventListener("message", (e) => {
+    const fr = $("tkFrame"); if (!fr || e.source !== fr.contentWindow) return;
+    const m = e.data || {};
+    if (m.type === "tk:ready") { tk.ready = true; tkPost({ type: "tk:list", id: "list" }); tkRequest(); return; }
+    if (m.type === "tk:list") {
+      tk.cities = m.cities;
+      if (!state.locId) state.locId = m.defaultLocId;
+      $("insIdSel").innerHTML = m.insulations.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join("");
+      $("insIdSel").value = state.insId;
+      const c = tk.cities.find((x) => x[0] === state.locId); if (c) $("cityIn").value = c[1] + ", " + c[2];
+      tkRequest(); return;
+    }
+    if (m.type === "tk:result" && tk.pending[m.id]) { delete tk.pending[m.id]; tk.last = m; tkRender(); }
+  });
+  const inp = $("cityIn"), list = $("cityList"); let act = -1, items = [];
+  const normS = (x) => String(x).toLowerCase().replace(/ё/g, "е").replace(/[\s\-–—.,()]+/g, " ").trim();
+  function show() {
+    if (!tk.cities) return;
+    const q = normS(inp.value); if (!q) { list.hidden = true; return; }
+    items = tk.cities.filter((c) => normS(c[1]).startsWith(q)).concat(tk.cities.filter((c) => !normS(c[1]).startsWith(q) && normS(c[1] + " " + c[2]).includes(q))).slice(0, 30);
+    list.innerHTML = items.length ? items.map((c, i) => `<li role="option" data-i="${i}">${esc(c[1])}<small>${esc(c[2])}${c[3] ? " · по ст. " + esc(c[3]) : ""}</small></li>`).join("") : `<li class="none">Не найдено</li>`;
+    list.hidden = false; act = -1;
+  }
+  function pick(i) { const c = items[i]; if (!c) return; state.locId = c[0]; inp.value = c[1] + ", " + c[2]; list.hidden = true; save(); tkRequest(); }
+  inp.addEventListener("input", (e) => { e.stopPropagation(); show(); });
+  inp.addEventListener("focus", () => inp.select());
+  inp.addEventListener("keydown", (e) => {
+    const lis = list.querySelectorAll("li[data-i]");
+    if (e.key === "ArrowDown") { act = Math.min(lis.length - 1, act + 1); e.preventDefault(); }
+    else if (e.key === "ArrowUp") { act = Math.max(0, act - 1); e.preventDefault(); }
+    else if (e.key === "Enter") { pick(act >= 0 ? act : 0); e.preventDefault(); return; }
+    else if (e.key === "Escape") { list.hidden = true; return; }
+    lis.forEach((li, i) => li.classList.toggle("act", i === act));
+  });
+  list.addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(+li.dataset.i); } });
+  inp.addEventListener("blur", () => setTimeout(() => { list.hidden = true; const c = tk.cities && tk.cities.find((x) => x[0] === state.locId); if (c) inp.value = c[1] + ", " + c[2]; }, 150));
+}
+
 /* ---------- заявка ---------- */
 function orderText() {
   const s = state, r = last;
@@ -850,7 +1137,8 @@ function orderText() {
   L.push(`Заявка на кровельные материалы`);
   L.push(`Кровля: ${tn.toLowerCase()}, дом ${fmt(r.g.L, 2)} × ${fmt(r.g.W, 2)} м, уклон ${fmt1(deg(r.g.alpha))}°, площадь ${fmt1(r.g.area)} м².`);
   const prof = PROFILES[s.mat].find((p) => p.id === s.profile);
-  L.push(`Покрытие: ${prof && prof.id !== "custom" ? prof.name : (s.mat === "tile" ? "металлочерепица" : "профнастил")}, ширина полная/рабочая ${s.fullW}/${s.workW} мм.`);
+  if (s.mat === "soft") L.push("Покрытие: мягкая (гибкая битумная) черепица.");
+  else L.push(`Покрытие: ${prof && prof.id !== "custom" ? prof.name : ({ tile: "металлочерепица", prof: "профнастил", seam: "фальцевые картины" })[s.mat]}, ширина ${s.mat === "seam" ? "заготовки/картины" : "полная/рабочая"} ${s.fullW}/${s.workW} мм.`);
   L.push("");
   let grp = "";
   rows.forEach((x) => {
@@ -859,8 +1147,7 @@ function orderText() {
     L.push(`- ${x.name} — ${q} ${x.u}${x.sub ? " (" + x.sub + ")" : ""}`);
   });
   L.push("");
-  L.push("Листы по длинам (длина — количество):");
-  r.sh.list.forEach((x) => L.push(`  ${fmt(x.len, 2)} м — ${x.n} шт`));
+  if (r.sh.list.length) { L.push(s.mat === "seam" ? "Картины по длинам (длина — количество):" : "Листы по длинам (длина — количество):"); r.sh.list.forEach((x) => L.push(`  ${fmt(x.len, 2)} м — ${x.n} шт`)); }
   L.push("");
   L.push("Прошу подтвердить наличие, цену, сроки и стоимость доставки. Количество рассчитано калькулятором, параметры листа уточняю по вашему каталогу.");
   L.push("Объект: ____  Адрес доставки: ____  Желаемая дата: ____  Разгрузка: ____");
@@ -905,11 +1192,13 @@ function applyProfile() {
   if (state.mat === "tile") state.latStep = pos(state.stepL, 350);
 }
 function init() {
-  $("typeTiles").innerHTML = TYPES.map((t) => `<button type="button" class="tile" data-v="${t.id}">${typeIcon(t.id)}<span>${t.name}</span></button>`).join("");
+  $("typeTiles").innerHTML = TYPES.map((t) => `<button type="button" class="tile" data-v="${t.id}">${typeIcon(t.id)}<span>${t.name}<small>${TYPE_SUB[t.id]}</small></span></button>`).join("");
   document.querySelectorAll("select.gostB").forEach((s) => { s.innerHTML = GOST_B.filter((x) => x >= 40).map((x) => `<option value="${x}">${x}</option>`).join(""); });
   document.querySelectorAll("select.gostH").forEach((s) => { s.innerHTML = GOST_H.map((x) => `<option value="${x}">${x}</option>`).join(""); });
   load();
   fillProfiles(); syncInputs(); render();
+  $("insSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.insMode = b.dataset.v; save(); render(); });
+  tkInit();
   $("typeTiles").addEventListener("click", (e) => { const b = e.target.closest(".tile"); if (!b) return; state.type = b.dataset.v; save(); render(); });
   $("slopeSeg").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -922,6 +1211,7 @@ function init() {
     const b = e.target.closest("button"); if (!b || b.dataset.v === state.mat) return;
     state.mat = b.dataset.v; state.profile = PROFILES[state.mat][0].id; applyProfile();
     if (state.mat === "prof") state.latStep = 500;
+    if (state.mat === "soft") state.latStep = 300;
     fillProfiles(); syncInputs(); save(); render();
   });
   document.addEventListener("input", (e) => {
