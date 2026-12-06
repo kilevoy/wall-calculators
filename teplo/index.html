@@ -3215,6 +3215,40 @@ renderAll();
   });
 })();
 </script>
+<!-- wc-rdata:start -->
+<script>
+/* wall-calculators: данные для расчёта теплозащиты покрытия (teplo-krovlya/) через postMessage.
+   Отдаём только исходные данные этого калькулятора (климат СП 131, λ по Табл. М.1, условия А/Б по Табл. 1–2, точку росы).
+   Расчёт стен не используется. Отвечаем только родительской странице, адрес сайта не зашит. */
+(function () {
+  if (window.parent === window) return;
+  const reply = (e, msg) => e.source.postMessage(msg, (e.origin && e.origin !== "null") ? e.origin : "*");
+  window.addEventListener("message", (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    if (m.type !== "teplo:rdata") return;
+    const p = m.params || {};
+    const loc = LOC_BY_ID[p.locId] || DEFAULT_LOC;
+    const tIn = isFinite(+p.tIn) && +p.tIn > 0 ? +p.tIn : 20, rh = isFinite(+p.rhIn) && +p.rhIn > 0 ? +p.rhIn : 55;
+    const regime = getRoomHumidityRegime(tIn, rh);
+    const cond = getAutoCondition(regime.id, loc.hz);
+    const tDew = dewPointFromE(satVaporPressure(tIn) * (rh / 100));
+    const pick = (o) => ({ id: o.id, name: o.name || o.label, lA: o.lA, lB: o.lB, rho: o.rho, src: o.src });
+    const out = { type: "teplo:rdata", id: m.id,
+      climate: { id: loc.id, name: loc.name, region: loc.region, isAlias: !!loc.isAlias, stationName: loc.stationName, distKm: loc.distKm || 0, note: loc.note || "",
+        aliasWarn: !!loc.isAlias && (loc.distKm > 100 || !!(loc.note && (loc.note.includes("500 м") || loc.note.includes(">100")))),
+        t5: loc.t5, t8: loc.t8, z8: loc.z8, t10: loc.t10, z10: loc.z10, hz: loc.hz },
+      tIn, rhIn: rh, regime: regime.label, regimeId: regime.id, cond, tDew,
+      mats: { insulations: INSULATIONS.map(pick),
+        pine: pick(WALL_MATERIALS.wood.variants.find(v => v.id === "pine")),
+        rc: pick(WALL_MATERIALS.concrete.variants.find(v => v.id === "rc")),
+        gkl: Object.assign(pick(INNER_FINISHES.gklGlue), { id: "gkl" }) } };
+    if (p.withCities) { out.cities = ALL_LOCATIONS.map(l => [l.id, l.name, l.region, l.isAlias ? l.stationName : ""]); out.defaultLocId = DEFAULT_LOC.id; }
+    reply(e, out);
+  });
+})();
+</script>
+<!-- wc-rdata:end -->
 <!-- wc-theme-js:start -->
 <script>(function(){
   if (/[?&]embed=1\b/.test(location.search) && window.parent !== window) return;
