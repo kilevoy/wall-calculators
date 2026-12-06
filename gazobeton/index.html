@@ -423,6 +423,15 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
 
 #openFacTable td:first-child { white-space: nowrap; }
 
+.th-result { margin-top: var(--s3, 12px); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; background: var(--surface-soft); }
+.th-result.ok { border-color: var(--ok-line); background: var(--ok-bg); }
+.th-result.warn { border-color: var(--warn-line); background: var(--warn-bg); }
+.th-result.err { border-color: var(--err-line); background: var(--err-bg); }
+.th-status { font-weight: 600; }
+.th-result.ok .th-status { color: var(--ok-ink); } .th-result.warn .th-status { color: var(--warn-ink); } .th-result.err .th-status { color: var(--err-ink); }
+.th-lines { margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.th-lines li { margin: 2px 0; }
+@media (max-width: 640px) { #thermoCard .grid-2 { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -633,17 +642,23 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
         <p class="hint mt3">Кладка стен — наружные и внутренние несущие. Объём работ — кладка нетто (за вычетом проёмов, включая зоны U-блоков), без запаса.</p>
       </section>
 
-      <section class="card import-box no-print">
-        <div class="card-head"><h2 class="step-title">Связь с теплотехническим расчётом</h2></div>
-        <p class="hint" style="margin-top:0">Вставьте ссылку из теплотехнического калькулятора (кнопка «Скопировать ссылку» в v2.6): марка и толщина газобетона перейдут в наружные стены. Работает только для автоклавного газобетона.</p>
-        <div class="import-row">
-          <input class="txt" id="importInput" placeholder="https://…/teplo/#s=…" aria-label="Ссылка из теплотехнического расчёта">
-          <button type="button" class="btn" id="importBtn">Взять марку и толщину</button>
+      <section class="card import-box" id="thermoCard">
+        <div class="card-head"><h2 class="step-title">Теплозащита наружной стены</h2></div>
+        <p class="hint" style="margin-top:0">Проверка по СП 50.13330.2024 и СП 131.13330.2025 для марки и толщины наружных стен. Считает теплотехнический калькулятор этого сайта, его расчёт не дублируется.</p>
+        <div class="grid-2">
+          <label class="field">Город<input class="txt" id="thCity" list="thCityList" autocomplete="off" placeholder="Начните вводить город" aria-label="Город строительства"><datalist id="thCityList"></datalist></label>
+          <label class="field">Отделка фасада<select id="thFacade"></select></label>
         </div>
-        <div class="actions-secondary">
-          <button type="button" class="btn" id="toTeploBtn">Проверить теплозащиту этой стены →</button>
-          <p class="hint mt3">Откроет теплотехнический расчёт с маркой и толщиной наружных стен. Город и остальные параметры там вернутся к значениям по умолчанию (Челябинск): так устроена ссылка v2.6.</p>
+        <div class="grid-2 mt3">
+          <label class="field">Утеплитель<select id="thInsul"><option value="">Без утеплителя</option></select></label>
+          <label class="field" id="thInsulThWrap">Толщина утеплителя, мм<input class="num" id="thInsulTh" inputmode="numeric"></label>
         </div>
+        <div class="th-result" id="thResult" aria-live="polite"><div class="th-status">Подключаю теплотехнический расчёт…</div></div>
+        <div class="actions-secondary no-print">
+          <a class="btn" id="toTeploBtn" href="../teplo/" target="_blank" style="text-decoration:none;text-align:center">Подробный теплотехнический расчёт →</a>
+          <p class="hint mt3">Откроет теплотехнический калькулятор в новой вкладке с этими же городом, стеной, утеплителем и отделкой.</p>
+        </div>
+        <iframe id="teploFrame" title="Теплотехнический расчёт (служебный)" aria-hidden="true" tabindex="-1" style="display:none"></iframe>
       </section>
     </div>
 
@@ -725,7 +740,7 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
 /* Расчёт объёмов газобетона v1.0 */
 const VERSION = "1.1";
 const STORE_KEY = "gazobeton_v11";
-const TEPLO_URL = "../teplo/"; // путь к теплотехническому калькулятору
+const TEPLO_URL = "../teplo/"; // относительный путь к теплотехническому калькулятору: сайт можно переносить целиком
 const PALLET_M3_DEFAULT = 1.8;   // ориентир для «шт на поддоне» по умолчанию
 const STEEL_RHO = 7850;
 const MARKS = { D300: 300, D400: 400, D500: 500, D600: 600, custom: null };
@@ -765,6 +780,7 @@ function defaults() {
     reserve: 5, glueRate: 20, bagKg: 25, moisture: 0, wholePallets: true,
     gluePrice: "", rebarPrice: "", concretePrice: "", palletDeposit: "",
     workWall: "", workWallUnit: "m2", workPart: "", workPartUnit: "m2", workBelt: "", workOther: "",
+    thermo: { locId: "", facadeId: "wet", insulId: "", insulTh: 100 },
   };
 }
 let state = defaults();
@@ -1184,6 +1200,7 @@ function loadState() {
   try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const d = JSON.parse(raw); const def = defaults();
     state = Object.assign(def, d); state.groups = Object.assign(def.groups, d.groups || {});
     GROUPS.forEach(g => state.groups[g.id] = Object.assign(defaults().groups[g.id], (d.groups || {})[g.id] || {}));
+    state.thermo = Object.assign(defaults().thermo, d.thermo || {});
     if (!Array.isArray(state.walls)) state.walls = def.walls; if (!Array.isArray(state.openings)) state.openings = def.openings; } } catch (e) { state = defaults(); }
 }
 /* Принимает: ссылку/хэш v2.6 вида #s=<base64 JSON> (wallMat, wallVar, wallTh) или параметры ?mark=D400&t=400 */
@@ -1198,7 +1215,7 @@ function parseTeploLink(str) {
       let mark = null, note = "";
       if (d.wallVar && TEPLO_MARKS.includes(d.wallVar)) mark = d.wallVar;
       else if (d.wallVar) note = ` Вариант «${d.wallVar}» не автоклавный — марку задайте вручную.`;
-      return { mark, t: d.wallTh !== undefined ? +d.wallTh : null, note };
+      return { mark, t: d.wallTh !== undefined ? +d.wallTh : null, note, thermo: d.locId ? { locId: d.locId, facadeId: d.facadeId, insulId: d.hasInsul ? d.insulId : "", insulTh: d.insulTh } : null };
     }
     const qi = str.indexOf("?");
     if (qi >= 0) {
@@ -1216,15 +1233,96 @@ function applyImport(res) {
   const G = state.groups.ext; const parts = [];
   if (res.mark) { G.mark = res.mark; parts.push(res.mark); }
   if (res.t && res.t > 0) { G.t = res.t; parts.push(`${res.t} мм`); }
+  if (res.thermo) { Object.keys(res.thermo).forEach(k => { if (res.thermo[k] !== undefined && res.thermo[k] !== null) state.thermo[k] = res.thermo[k]; }); thermoSyncInputs(); }
   syncInputs(); render();
   showToast(parts.length ? `Наружные стены: ${parts.join(", ")} из теплотехнического расчёта.${res.note || ""}` : `Нечего переносить.${res.note || ""}`);
   return parts.length > 0;
 }
+function thermoParams() {
+  const G = state.groups.ext, T = state.thermo;
+  return { wallMat: "aac", wallVar: G.mark, wallTh: num(G.t), locId: T.locId || undefined, facadeId: T.facadeId,
+           hasInsul: !!T.insulId && num(T.insulTh) > 0, insulId: T.insulId || undefined, insulTh: num(T.insulTh) };
+}
 function teploLink() {
-  const G = state.groups.ext;
-  const d = { wallMat: "aac", wallTh: num(G.t) };
-  if (TEPLO_MARKS.includes(G.mark)) d.wallVar = G.mark;
+  // если встроенный расчёт ответил — передаём ровно тот набор параметров, по которому получен вердикт
+  const d = (thermo.last && thermo.last.snapshot && thermo.lastKey === JSON.stringify(thermoParams())) ? thermo.last.snapshot : thermoParams();
+  if (!TEPLO_MARKS.includes(d.wallVar)) delete d.wallVar;
   return TEPLO_URL + "#s=" + btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+}
+
+/* ---------- теплозащита: запрос к теплотехническому калькулятору в скрытом iframe ---------- */
+const thermo = { frame: null, ready: false, failed: false, list: null, seq: 0, pending: 0, last: null, lastKey: "", timer: null };
+const thEl = (id) => document.getElementById(id);
+function thermoInit() {
+  const f = thEl("teploFrame"); thermo.frame = f;
+  window.addEventListener("message", (e) => {
+    if (!f.contentWindow || e.source !== f.contentWindow) return; // только наш iframe, адрес сайта не зашит
+    const m = e.data || {};
+    if (m.type === "teplo:ready") { thermo.ready = true; clearTimeout(thermo.failTimer); f.contentWindow.postMessage({ type: "teplo:list", id: 0 }, "*"); }
+    else if (m.type === "teplo:list") { thermo.list = m; thermoFillLists(); thermoRequest(); }
+    else if (m.type === "teplo:result" && m.id === thermo.pending) { thermo.last = m; thermo.lastKey = thermo.pendingKey; thermoRender(); }
+  });
+  thermo.failTimer = setTimeout(() => { if (!thermo.ready) { thermo.failed = true; thermoRender(); } }, 10000);
+  f.src = TEPLO_URL + "?embed=1";
+  thEl("thCity").addEventListener("change", thermoCityChosen);
+  thEl("thCity").addEventListener("input", () => { if (thermoFindCity(thEl("thCity").value)) thermoCityChosen(); });
+  thEl("thFacade").addEventListener("change", () => { state.thermo.facadeId = thEl("thFacade").value; saveState(); thermoRequest(); });
+  thEl("thInsul").addEventListener("change", () => { state.thermo.insulId = thEl("thInsul").value; thermoSyncInputs(); saveState(); thermoRequest(); });
+  thEl("thInsulTh").addEventListener("input", () => { const v = parseNum(thEl("thInsulTh").value); if (v > 0) { state.thermo.insulTh = v; saveState(); thermoRequest(); } });
+  thEl("toTeploBtn").addEventListener("click", (e) => { e.currentTarget.href = teploLink(); });
+  thermoSyncInputs(); thermoRender();
+}
+const cityLabel = (c) => `${c[1]} (${c[2]})`;
+function thermoFindCity(txt) { if (!thermo.list) return null; const s = String(txt).trim().toLowerCase().replace(/ё/g, "е");
+  return thermo.list.cities.find(c => cityLabel(c).toLowerCase().replace(/ё/g, "е") === s) || null; }
+function thermoCityChosen() {
+  const c = thermoFindCity(thEl("thCity").value);
+  if (!c) return;
+  if (state.thermo.locId !== c[0]) { state.thermo.locId = c[0]; saveState(); thermoRequest(); }
+}
+function thermoFillLists() {
+  const L = thermo.list;
+  if (!state.thermo.locId || !L.cities.some(c => c[0] === state.thermo.locId)) state.thermo.locId = L.defaultLocId;
+  thEl("thCityList").innerHTML = L.cities.map(c => `<option value="${cityLabel(c).replace(/"/g, "&quot;")}"></option>`).join("");
+  thEl("thFacade").innerHTML = L.facades.map(f => `<option value="${f[0]}">${f[1]}${f[2] ? " — " + f[2] : ""}</option>`).join("");
+  thEl("thInsul").innerHTML = '<option value="">Без утеплителя</option>' + L.insulations.map(i => `<option value="${i[0]}">${i[1]}</option>`).join("");
+  thermoSyncInputs();
+}
+function thermoSyncInputs() {
+  const T = state.thermo, L = thermo.list;
+  if (L) { const c = L.cities.find(x => x[0] === T.locId); if (c && document.activeElement !== thEl("thCity")) thEl("thCity").value = cityLabel(c);
+    thEl("thFacade").value = T.facadeId; thEl("thInsul").value = T.insulId || ""; }
+  if (document.activeElement !== thEl("thInsulTh")) thEl("thInsulTh").value = fmtIn(T.insulTh);
+  thEl("thInsulThWrap").hidden = !T.insulId;
+}
+function thermoRequest() {
+  if (!thermo.ready || !thermo.list) { thermoRender(); return; }
+  clearTimeout(thermo.timer);
+  thermo.timer = setTimeout(() => {
+    const p = thermoParams();
+    if (!TEPLO_MARKS.includes(p.wallVar) || !(p.wallTh > 0)) { thermo.last = null; thermo.lastKey = ""; thermoRender(); return; }
+    thermo.pending = ++thermo.seq; thermo.pendingKey = JSON.stringify(p);
+    thermo.frame.contentWindow.postMessage({ type: "teplo:calc", id: thermo.pending, params: p }, "*");
+  }, 120);
+}
+function thermoRender() {
+  const box = thEl("thResult"); if (!box) return;
+  const G = state.groups.ext;
+  box.className = "th-result";
+  if (thermo.failed) { box.innerHTML = '<div class="th-status">Встроенный расчёт не загрузился.</div><ul class="th-lines"><li>Так бывает, если файл открыт отдельно от папки сайта. Кнопка ниже откроет теплотехнический калькулятор с маркой, толщиной и городом.</li></ul>'; return; }
+  if (!TEPLO_MARKS.includes(G.mark)) { box.innerHTML = '<div class="th-status">Для проверки выберите у наружных стен марку D300–D600.</div><ul class="th-lines"><li>Для марки «другая» в СП 50.13330.2024, Табл. М.1, нет расчётных λ.</li></ul>'; return; }
+  const r = thermo.last;
+  if (!r || r.error) { box.innerHTML = '<div class="th-status">' + (r && r.error ? "Не удалось посчитать: проверьте толщину стены." : "Считаю…") + '</div>'; return; }
+  const f2 = (x) => fmt(x, 2), f1 = (x) => fmt(x, 1);
+  const head = r.status === "ok" ? "✓ Стена проходит по теплозащите" : (r.status === "warn" ? "⚡ Ниже R₀тр, но выше 0,63·R₀тр: допустимо только при выполнении п. 10.1" : "✕ Стена не проходит по теплозащите");
+  const diff = r.rPr - r.rReq;
+  const city = r.isAlias ? `${r.city} (по метеостанции ${r.stationName})` : r.city;
+  box.className = "th-result " + r.status;
+  box.innerHTML = `<div class="th-status">${head}</div><ul class="th-lines">
+    <li>${city}: R₀пр = <b>${f2(r.rPr)}</b> при требуемом R₀тр = <b>${f2(r.rReq)}</b> (м²·°С)/Вт, ${fmt(r.rPr / r.rReq * 100)} %</li>
+    <li>${diff >= 0 ? `Запас +${f2(diff)}` : `Не хватает ${f2(-diff)} (м²·°С)/Вт, это примерно +${r.needMm} мм утеплителя (λ = ${fmt(r.lamAdd, 3)})`}</li>
+    <li>Температура внутренней поверхности τв = ${f1(r.tauIn)} °С, точка росы при φв ${r.rhNorm} % = ${f1(r.tDewNorm)} °С: ${r.tauIn >= r.tDewNorm ? "требование п. 5.7 выполнено" : "требование п. 5.7 не выполнено"}</li>
+  </ul>`;
 }
 
 /* ---------- события ---------- */
@@ -1259,14 +1357,9 @@ function init() {
   // импорт из адреса страницы
   const imp = parseTeploLink(location.href);
   if (imp) { applyImport(imp); history.replaceState(null, "", location.pathname); }
+  thermoInit();
   document.getElementById("addWall").addEventListener("click", () => { state.walls.push({ name: `Стена ${state.walls.length + 1}`, len: 0, h: num(state.floorH, 3), n: 1 }); renderLists(); syncInputs(); render(); });
   document.getElementById("addOpen").addEventListener("click", () => { state.openings.push({ type: "win", loc: "A", w: 1.2, h: 1.4, n: 1 }); renderLists(); syncInputs(); render(); });
-  document.getElementById("importBtn").addEventListener("click", () => {
-    const v = document.getElementById("importInput").value.trim();
-    const res = parseTeploLink(v); if (!res) { showToast("Это не ссылка теплотехнического расчёта: нужен адрес с #s=… или ?mark=…&t=…"); return; }
-    applyImport(res);
-  });
-  document.getElementById("toTeploBtn").addEventListener("click", () => window.open(teploLink(), "_blank"));
   document.getElementById("copyOrderBtn").addEventListener("click", async () => {
     const txt = orderText(last);
     try { await navigator.clipboard.writeText(txt); showToast("Заявка скопирована в буфер обмена"); }
@@ -1274,9 +1367,10 @@ function init() {
       try { document.execCommand("copy"); showToast("Заявка скопирована в буфер обмена"); } catch (e2) { showToast("Не удалось скопировать: выделите текст заявки ниже"); } ta.remove(); }
   });
   document.getElementById("printBtn").addEventListener("click", () => window.print());
-  document.getElementById("resetBtn").addEventListener("click", () => { state = defaults(); try { localStorage.removeItem(STORE_KEY); } catch (e) {} renderLists(); syncInputs(); render(); showToast("Значения сброшены"); });
+  document.getElementById("resetBtn").addEventListener("click", () => { state = defaults(); try { localStorage.removeItem(STORE_KEY); } catch (e) {} renderLists(); syncInputs(); if (thermo.list) thermoFillLists(); render(); showToast("Значения сброшены"); });
 }
-window.__gb = { calc, defaults, parseTeploLink, teploLink, get state() { return state; } };
+const __render0 = render; render = function () { __render0(); if (thermo.frame) thermoRequest(); };
+window.__gb = { calc, defaults, parseTeploLink, teploLink, thermo, get state() { return state; } };
 init();
 
 </script>
