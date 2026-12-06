@@ -219,11 +219,24 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
     <button type="button" class="btn" id="siteBtn">Взять общий файл сайта</button>
     <button type="button" class="btn danger" id="clearBtn">Удалить прайс из этого браузера</button>
   </div>
+  <div class="infobox mt" id="diffBox" role="status" hidden></div>
+  <details class="more mt">
+    <summary>Как обновить прайс на сайте</summary>
+    <ol class="hint">
+      <li>Получите новый прайс в виде <b>prices.json</b> или таблицы <b>.csv</b>. PDF эта страница не читает: PDF Металл Профиля переводит в prices.json Claude (тот же разбор, что для прайса от 19.11.2026). Можно и без файла — вставить строки из Excel в раздел 2.</li>
+      <li>Нажмите «Открыть файл прайса» и выберите файл. Страница покажет, что изменилось: цены, новые и исчезнувшие позиции. Привязка «Для расчёта» переносится из прежнего прайса.</li>
+      <li>Проверьте позиции с пометкой «проверить» (фильтр в разделе 3) и поправьте цены, если нужно. Смета кровли в этом браузере уже считает по новому прайсу.</li>
+      <li>Нажмите «Скачать prices.json».</li>
+      <li>Откройте репозиторий сайта на GitHub, папку <b>prices</b>, кнопка <b>Add file → Upload files</b>, перетащите скачанный prices.json, внизу <b>Commit changes</b>. Через 1–2 минуты сайт пересоберётся.</li>
+      <li>После этого все посетители получают новый прайс. Браузер со старой копией переключится на файл сайта сам, если дата нового прайса позже. Поэтому в поле «Дата прайса» ставьте дату из нового прайса.</li>
+    </ol>
+  </details>
   <details class="more mt">
     <summary>Как это работает и где хранится</summary>
     <ul class="hint">
       <li>Прайс, открытый или исправленный здесь, сохраняется <b>только в этом браузере</b>. Калькуляторы на этом же устройстве сразу берут цены отсюда.</li>
-      <li>Чтобы цены видели все посетители сайта, скачайте <b>prices.json</b> и положите его в папку <b>prices/</b> сайта. Репозиторий сайта публичный: файл увидит любой, кто откроет адрес.</li>
+      <li>Общий прайс сайта — файл <b>prices/prices.json</b>, его видят все посетители. Репозиторий сайта публичный: файл увидит любой, кто откроет адрес.</li>
+      <li>Калькуляторы берут копию этого браузера, если она не старее общего файла по дате прайса, иначе — общий файл.</li>
       <li>Калькулятор кровли предлагает позиции по колонке «Для расчёта». Цена из прайса подставляется, пока вы не впишете в смете свою — тогда берётся ваша.</li>
       <li>Единица цены должна совпадать с единицей в смете: лист — м², доборные и водосток — шт, плёнки — рулон (проверьте площадь рулона).</li>
     </ul>
@@ -302,7 +315,7 @@ const USES = [
 ];
 const USE_NAME = Object.fromEntries(USES);
 const PAGE = 100;
-let doc = null, from = "", shown = PAGE, mode = "merge";
+let doc = null, from = "", shown = PAGE, mode = "merge", siteNewer = null;
 
 function num(v) { if (v === "" || v == null) return NaN; const t = String(v).replace(/[\s\u00a0]/g, "").replace(/₽|руб\.?/gi, "").replace(",", "."); return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; }
 function fmtP(x) { return typeof x === "number" ? String(x).replace(".", ",") : ""; }
@@ -319,10 +332,11 @@ function showSrc() {
   const priced = doc.items.filter((i) => typeof i.price === "number").length;
   const tagged = doc.items.filter((i) => i.use).length;
   const flagged = doc.items.filter((i) => i.flag).length;
-  const where = from === "local" ? "Сохранён в этом браузере — калькуляторы на этом устройстве берут цены отсюда." : "Это общий файл сайта (prices/prices.json). Любая правка создаст копию в этом браузере.";
-  const d = doc.date ? new Date(doc.date + "T00:00:00") : null;
-  box.innerHTML = `<b>${esc(doc.title || "Прайс")}${d && !isNaN(d) ? " от " + d.toLocaleDateString("ru-RU") : ""}</b>: позиций ${doc.items.length}, с ценой ${priced}, привязано к расчёту ${tagged}${flagged ? `, с пометкой «проверить» ${flagged}` : ""}. ${where}`;
+  const where = from === "local" ? (siteNewer ? "Старая копия в этом браузере." : "Сохранён в этом браузере — калькуляторы на этом устройстве берут цены отсюда.") : "Это общий файл сайта (prices/prices.json). Любая правка создаст копию в этом браузере.";
+  box.innerHTML = `<b>${esc(doc.title || "Прайс")}${dateRu(doc.date)}</b>: позиций ${doc.items.length}, с ценой ${priced}, привязано к расчёту ${tagged}${flagged ? `, с пометкой «проверить» ${flagged}` : ""}. ${where}`
+    + (siteNewer && from === "local" ? `<br><b>На сайте прайс новее${dateRu(siteNewer.date)}.</b> Калькуляторы уже берут его, а здесь показана старая копия этого браузера. Нажмите «Взять общий файл сайта».` : "");
 }
+function dateRu(x) { const d = x ? new Date(x + "T00:00:00") : null; return d && !isNaN(d) ? " от " + d.toLocaleDateString("ru-RU") : ""; }
 function fillMeta() { $("docTitle").value = doc ? doc.title || "" : ""; $("docDate").value = doc ? doc.date || "" : ""; $("docNote").value = doc ? doc.note || "" : ""; }
 function useOptions(sel, withAll) {
   const used = new Set(doc ? doc.items.map((i) => i.use || "") : []);
@@ -445,10 +459,47 @@ function openFile(f) {
     let d = null;
     if (/^\s*\{/.test(text)) { try { d = JSON.parse(text); } catch (e) { toast("Файл не читается как JSON"); return; } if (!WCPrices.valid(d)) { toast("Это не файл прайса калькуляторов (нет format: wc-prices)"); return; } }
     else { const list = parseTable(text); if (!list.length) { toast("В файле не нашлось строк с наименованием"); return; } d = emptyDoc(); d.title = f.name.replace(/\.[^.]+$/, ""); d.items = list.map((it) => Object.assign({ id: it.id || newId() }, it)); }
-    doc = d; shown = PAGE;
-    if (store()) { all(); toast(`Загружено позиций: ${doc.items.length}`); }
+    const prev = doc && doc.items.length ? doc : null;
+    const diff = prev ? compare(prev, d) : null;
+    doc = d; shown = PAGE; siteNewer = null;
+    if (store()) { all(); showDiff(prev, diff); toast(`Загружено позиций: ${doc.items.length}`); }
   };
   r.readAsText(f, "utf-8");
+}
+
+/* ---------- сравнение нового прайса с прежним ---------- */
+// сопоставление по id, затем по группе+наименованию+варианту; «Для расчёта» переносится из прежнего прайса, если в новом не задано
+function compare(prev, next) {
+  const byId = new Map(prev.items.map((i) => [i.id, i])), byKey = new Map(prev.items.map((i) => [keyOf(i), i]));
+  const seen = new Set(), added = [], changed = [];
+  let kept = 0;
+  next.items.forEach((it) => {
+    const old = byId.get(it.id) || byKey.get(keyOf(it));
+    if (!old) { added.push(it); return; }
+    seen.add(old);
+    if (!it.use && old.use) { it.use = old.use; kept++; }
+    if (typeof old.price === "number" && typeof it.price === "number" && old.price !== it.price) changed.push({ it, from: old.price, to: it.price });
+  });
+  const removed = prev.items.filter((i) => !seen.has(i));
+  return { added, removed, changed, kept };
+}
+function showDiff(prev, r) {
+  const box = $("diffBox");
+  if (!prev || !r) { box.hidden = true; box.innerHTML = ""; return; }
+  const up = r.changed.filter((c) => c.to > c.from).length, down = r.changed.length - up;
+  const nm = (i) => esc([i.name, i.variant].filter(Boolean).join(" · "));
+  const pct = (c) => { const v = Math.round((c.to - c.from) / c.from * 1000) / 10; return (v > 0 ? "+" : "") + String(v).replace(".", ",") + " %"; };
+  const rows = r.changed.slice().sort((a, b) => Math.abs(b.to / b.from) - Math.abs(a.to / a.from))
+    .map((c) => `<tr><td>${nm(c.it)}</td><td class="r">${fmtP(c.from)}</td><td class="r">${fmtP(c.to)}</td><td class="r">${pct(c)}</td></tr>`).join("");
+  const list = (a) => a.slice(0, 300).map((i) => `<li>${nm(i)}${typeof i.price === "number" ? " — " + fmtP(i.price) + " ₽" : ""}</li>`).join("") + (a.length > 300 ? `<li>… и ещё ${a.length - 300}</li>` : "");
+  box.innerHTML = `<b>Что изменилось по сравнению с прежним прайсом${dateRu(prev.date)}:</b> было ${prev.items.length} поз., стало ${doc.items.length}. `
+    + `Цена изменилась у ${r.changed.length} (подорожало ${up}, подешевело ${down}), новых позиций ${r.added.length}, исчезло ${r.removed.length}.`
+    + (r.kept ? ` Привязка «Для расчёта» перенесена из прежнего прайса у ${r.kept} поз.` : "")
+    + (r.changed.length ? `<details class="more mt"><summary>Изменения цен (${r.changed.length})</summary><table class="t pt"><thead><tr><th>Позиция</th><th class="r">Было, ₽</th><th class="r">Стало, ₽</th><th class="r">Δ</th></tr></thead><tbody>${rows}</tbody></table></details>` : "")
+    + (r.added.length ? `<details class="more"><summary>Новые позиции (${r.added.length})</summary><ul class="hint">${list(r.added)}</ul></details>` : "")
+    + (r.removed.length ? `<details class="more"><summary>Исчезли из прайса (${r.removed.length})</summary><ul class="hint">${list(r.removed)}</ul></details>` : "")
+    + `<p class="hint">Новый прайс уже сохранён в этом браузере. Чтобы его получили все посетители сайта, скачайте prices.json и замените файл на сайте (см. «Как обновить прайс на сайте»).</p>`;
+  box.hidden = false;
 }
 
 /* ---------- события ---------- */
@@ -460,7 +511,7 @@ function bind() {
     WCPrices.site().then((d) => {
       if (!d || !d.items.length) { toast("Общий файл сайта пуст или недоступен"); return; }
       if (doc && from === "local" && doc.items.length && !confirm("Заменить прайс этого браузера общим файлом сайта?")) return;
-      WCPrices.clear(); doc = d; from = "site"; shown = PAGE; all(); toast("Открыт общий файл сайта");
+      WCPrices.clear(); doc = d; from = "site"; siteNewer = null; shown = PAGE; all(); toast("Открыт общий файл сайта");
     });
   });
   $("clearBtn").addEventListener("click", () => {
@@ -508,9 +559,13 @@ function bind() {
 }
 function init2() {
   const l = WCPrices.local();
-  if (l) { doc = l; from = "local"; all(); return; }
-  all();
-  WCPrices.site().then((d) => { if (d && d.items.length && !doc) { doc = d; from = "site"; all(); } });
+  if (l) { doc = l; from = "local"; all(); }
+  else all();
+  WCPrices.site().then((d) => {
+    if (!d || !d.items.length) return;
+    if (!doc) { doc = d; from = "site"; all(); }
+    else if (from === "local" && WCPrices.newer(d, doc)) { siteNewer = d; showSrc(); }
+  });
 }
 bind(); init2();
 </script>
