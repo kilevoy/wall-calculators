@@ -1,0 +1,26 @@
+{
+  "format": "wall-calculators/gazobeton",
+  "version": 1,
+  "house": { "mode": "rect", "length": 10, "width": 8 },
+  "floors": { "count": 2, "height": 3, "heights": [null, 2.8], "mansard": false, "mansardHeight": 1.2 },
+  "openings": [
+    { "type": "door",   "where": "A", "floor": 1, "width": 1.0, "height": 2.1, "count": 1 },
+    { "type": "window", "where": "A", "floor": 1, "width": 1.5, "height": 1.5, "count": 2 },
+    { "type": "window", "where": "A", "floor": 2, "width": 1.5, "height": 1.5, "count": 2 },
+    { "type": "window", "where": "B", "floor": 1, "width": 1.5, "height": 1.5, "count": 1 },
+    { "type": "window", "where": "C", "floor": 2, "width": 1.2, "height": 1.4, "count": 2 },
+    { "type": "window", "where": "D", "floor": 1, "width": 1.5, "height": 1.5, "count": 1 },
+    { "type": "door",   "where": "internal", "width": 0.9, "height": 2.1, "count": 2 }
+  ],
+  "gables": {
+    "enabled": true, "roofAngle": 30, "trimPercent": 7,
+    "items": [
+      { "shape": "triangle", "base": null, "top": null, "height": null, "thickness": null, "count": 2,
+        "windows": [{ "width": 0.9, "height": 1.2, "count": 1 }] }
+    ]
+  },
+  "block": { "mark": "D400", "thickness": 400, "length": 600, "height": 250 },
+  "internalWalls": { "enabled": true, "length": 10, "height": 3, "thickness": 300, "mark": "D500" },
+  "partitions": { "enabled": false },
+  "city": { "name": "Челябинск" }
+}
