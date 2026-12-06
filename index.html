@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Калькуляторы стены: теплотехника и объёмы газобетона</title>
+<meta name="description" content="Два связанных калькулятора: теплотехнический расчёт стены по СП 50.13330.2024 и СП 131.13330.2025 и расчёт объёмов газобетона." />
+<style>
+:root{--bg:#fff;--surface-soft:#f5f6f7;--line:#dcdfe4;--line-strong:#858d9b;--ink:#16181d;--ink-2:#3d434d;--muted:#545b68;--focus:#2f6fed;--readout:#16181d;--readout-line:#3a3f48}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:32px 16px}
+header{background:var(--readout);color:#fff;border-radius:12px;padding:24px;margin-bottom:24px}
+header h1{margin:0 0 8px;font-size:28px;line-height:1.2;font-weight:600}
+header p{margin:0;color:#c9ced6;font-size:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.grid{grid-template-columns:1fr}header h1{font-size:22px}}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;padding:24px;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:var(--line-strong);box-shadow:0 4px 16px rgba(22,24,29,.08)}
+.card:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.card h2{margin:0 0 8px;font-size:20px;font-weight:600}
+.card .tag{font-size:13px;color:var(--muted);margin-bottom:12px}
+.card ul{margin:0 0 16px;padding-left:20px;color:var(--ink-2);font-size:15px}
+.card .go{margin-top:auto;display:inline-block;align-self:flex-start;background:var(--ink);color:#fff;border-radius:8px;padding:10px 16px;font-weight:600;font-size:15px}
+.link{margin-top:24px;background:var(--surface-soft);border-radius:12px;padding:16px 24px;font-size:15px;color:var(--ink-2)}
+.link b{color:var(--ink)}
+.note{margin-top:16px;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Калькуляторы стены</h1>
+    <p>Теплотехнический расчёт и расчёт объёмов газобетона. Работают в браузере, данные никуда не отправляются.</p>
+  </header>
+  <div class="grid">
+    <a class="card" href="teplo/">
+      <h2>Теплотехнический расчёт стены</h2>
+      <div class="tag">СП 50.13330.2024 · СП 131.13330.2025</div>
+      <ul>
+        <li>Сопротивление теплопередаче и требуемое R₀ по городу</li>
+        <li>Послойный расчёт, точка росы, санитарное требование</li>
+        <li>Равноценные стены, затраты на отопление, отчёт и PDF</li>
+      </ul>
+      <span class="go">Открыть →</span>
+    </a>
+    <a class="card" href="gazobeton/">
+      <h2>Расчёт объёмов газобетона</h2>
+      <div class="tag">Блоки, клей, армирование, смета</div>
+      <ul>
+        <li>Стены по габаритам дома или списком, проёмы по фасадам</li>
+        <li>Объём, поддоны, вес, клей, армопояс, U-блоки</li>
+        <li>Смета материалы + работа, заявка поставщику</li>
+      </ul>
+      <span class="go">Открыть →</span>
+    </a>
+  </div>
+  <div class="link"><b>Калькуляторы связаны.</b> Кнопка «Объём газобетона →» в теплотехническом расчёте переносит марку и толщину стены в расчёт объёмов. Кнопка «Проверить теплозащиту этой стены →» в расчёте объёмов открывает теплотехнику с той же маркой и толщиной.</div>
+  <p class="note">Результаты справочные и не заменяют проектный теплотехнический расчёт. Подробнее об ограничениях — в README репозитория.</p>
+</div>
+</body>
+</html>
