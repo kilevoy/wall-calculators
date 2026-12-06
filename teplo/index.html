@@ -418,7 +418,7 @@ body.mode-full #quickCard { display: none !important; }
 .q-ico { display: block; width: 100%; height: 44px; border-bottom: 1px solid var(--line);
   -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .q-tile-t { display: flex; flex-direction: column; gap: 1px; padding: var(--s2) var(--s3) var(--s3); }
-.q-tile-n { font-size: var(--fs-2); font-weight: var(--w-medium); line-height: 1.25; }
+.q-tile-n { font-size: var(--fs-2); font-weight: var(--w-medium); line-height: 1.25; hyphens: auto; overflow-wrap: anywhere; }
 .q-tile-s { font-size: 12px; color: var(--muted); line-height: 1.3; }
 .q-tile.active .q-tile-t { background: var(--surface-soft); }
 .q-thick { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
@@ -603,6 +603,8 @@ table th{color:var(--muted);font-weight:var(--w-medium);}
   .btn,a.btn{white-space:normal;height:auto;min-height:44px;padding:10px 16px;line-height:1.3;}
   .card table th,.card table td{white-space:normal;padding-left:4px;padding-right:4px;}
   #openFacTable{width:100%;font-size:14px;}
+  details.method{padding:var(--s3);}
+  details.method th,details.method td{white-space:normal;overflow-wrap:anywhere;padding-left:4px;padding-right:4px;}
 }
 
 </style>

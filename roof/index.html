@@ -987,7 +987,7 @@ function render() {
     <tr><td>Стоимость утеплителя</td><td class="r">${pI > 0 ? rub(cm.vS * pI) : "—"}</td><td class="r">${pI > 0 ? rub(cm.vC * pI) : "—"}</td></tr></tbody></table>
     <p class="note">Чердак нежилой — утепляйте перекрытие: площадь меньше, норма для чердачного перекрытия ниже, чем для покрытия. Мансарда (жилое помещение под крышей) — утепляйте скаты. ${pI > 0 ? "" : "Стоимость появится после ввода цены утеплителя в смете."}</p>`;
   // водосток
-  $("drainOut").innerHTML = r.drain ? `<p class="note"><b>${r.drain.funnels} воронок и стояков</b>, система ${r.drain.name} мм (${r.drain.mat}), желоба ${fmt1(r.drain.len)} м. Источник: таблица Grand Line — до ${fmt0(r.drain.aPer)} м² кровли и ${fmt0(r.drain.lMax)} м желоба на воронку; данные можно заменить в «Параметрах элементов».</p>` : "";
+  $("drainOut").innerHTML = r.drain ? `<p class="note"><b>${r.drain.funnels} ${r.drain.funnels % 10 === 1 && r.drain.funnels % 100 !== 11 ? "воронка и стояк" : (r.drain.funnels % 10 >= 2 && r.drain.funnels % 10 <= 4 && (r.drain.funnels % 100 < 12 || r.drain.funnels % 100 > 14) ? "воронки и стояка" : "воронок и стояков")}</b>, система ${r.drain.name} мм (${r.drain.mat}), желоба ${fmt1(r.drain.len)} м. Источник: таблица Grand Line — до ${fmt0(r.drain.aPer)} м² кровли и ${fmt0(r.drain.lMax)} м желоба на воронку; данные можно заменить в «Параметрах элементов».</p>` : "";
   tkRequest();
   // схемы
   $("planSvg").innerHTML = svgPlan(g);
@@ -1170,7 +1170,7 @@ function load() {
     if (L > 0) state.L = L; if (W > 0) state.W = W;
     if (a > 0) { state.ang = a; state.slopeMode = "deg"; }
     if (q.get("type") && TYPES.some((t) => t.id === q.get("type"))) state.type = q.get("type");
-    const from = q.get("from") === "gazobeton" ? "из расчёта объёмов газобетона" : "из ссылки";
+    const from = q.get("from") === "gazobeton" ? "из расчёта объёмов газобетона" : (q.get("from") === "ai" ? "со страницы распознавания проекта" : "из ссылки");
     const box = $("fromGb"); box.hidden = false;
     box.innerHTML = `<b>Размеры подставлены ${from}:</b> дом ${L > 0 ? fmt(L, 2) : "—"} × ${W > 0 ? fmt(W, 2) : "—"} м${a > 0 ? `, уклон ${fmt1(a)}°` : ""}. Свесы, материал и цены — ваши сохранённые или по умолчанию.`;
     save();
