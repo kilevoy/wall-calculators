@@ -677,7 +677,8 @@ function featPos(x, len) { var fw = x.width || Math.min(3, len), u0 = x.offset !
 function svgFacade(f) {
   var L = D.house.length.value || 10, W = D.house.width.value || 8, n = Math.max(1, Math.round(D.house.floors.value || 1));
   var fh = D.house.floorHeight.value || D.house.ceilingHeight.value || 3, len = (f === "A" || f === "C") ? L : W, H = n * fh;
-  var S = 300 / Math.max(L, W, H), m = 18, w = len * S, h = H * S, top0 = 26, VW = w + 2 * m, VH = h + top0 + 26;
+  // один масштаб и одна ширина рисунка для всех фасадов: высота дома и линия земли совпадают, ширина стены — настоящая
+  var S = 300 / Math.max(L, W, H), w = len * S, h = H * S, top0 = 26, VW = Math.max(L, W) * S + 36, m = (VW - w) / 2, VH = h + top0 + 40;
   var Y = function (z) { return top0 + h - z * S; }, X = function (u) { return m + u * S; };
   var s = '<svg viewBox="0 0 ' + VW.toFixed(0) + " " + VH.toFixed(0) + '" role="img" aria-label="Фасад ' + LETTER[f] + ', схема" font-family="Segoe UI,Arial,sans-serif">';
   s += '<rect x="' + m + '" y="' + top0 + '" width="' + w + '" height="' + h + '" fill="#f3f4f6" stroke="#334155" stroke-width="2"/>';
