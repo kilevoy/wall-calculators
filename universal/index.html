@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Универсальный расчёт стен и сравнение материалов</title>
+<meta name="description" content="Объём кладки, штуки, вес, клей или раствор и стоимость стены из газобетона, керамического блока, кирпича, керамзитобетона, арболита, полистиролбетона или бруса. Сравнение материалов при равной теплозащите для вашего города." />
+<style>
+:root{--bg:#fff;--soft:#f5f6f7;--line:#dcdfe4;--line-strong:#858d9b;--ink:#16181d;--ink-2:#3d434d;--muted:#545b68;--focus:#2f6fed;
+--ok-bg:#eef8f1;--ok-line:#8cc9a0;--ok-ink:#17663a;--warn-bg:#fff7e6;--warn-line:#e3b55a;--warn-ink:#8a5a00;--err-bg:#fdf0ef;--err-line:#e39b94;--err-ink:#a12a20;
+--r:12px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1180px;margin:0 auto;padding:var(--s5) var(--s4) 48px}
+a{color:var(--ink)}
+.top{background:var(--ink);color:#fff;border-radius:var(--r);padding:var(--s5);margin-bottom:var(--s5)}
+.top h1{margin:0 0 var(--s2);font-size:26px;line-height:1.2;font-weight:600}
+.top p{margin:0;color:#c9ced6;font-size:15px}
+.nav{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
+.nav a{color:#fff;text-decoration:none;border:1px solid #4a505b;border-radius:8px;padding:6px 12px;font-size:14px}
+.nav a:hover{border-color:#9aa2ae}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:var(--s5);margin-bottom:var(--s4);background:#fff}
+.card h2{margin:0 0 var(--s3);font-size:19px;font-weight:600;line-height:1.3}
+.card h2 .n{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px}
+.hint{color:var(--muted);font-size:14px;margin:var(--s2) 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s3)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--s3)}
+.mt{margin-top:var(--s3)}.mt2{margin-top:var(--s4)}
+label.f{display:block;font-size:14px;color:var(--ink-2)}
+label.f>input,label.f>select,.inp{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid var(--line-strong);border-radius:8px;padding:9px 10px;min-height:44px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.ori{display:inline-block;font-size:11px;line-height:1;padding:3px 5px;border-radius:4px;background:#fff3d6;color:#7a5200;margin-left:4px;vertical-align:1px;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.seg button{font:inherit;font-size:15px;border:0;background:#fff;color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--s2)}
+.chips button{font:inherit;font-size:14px;border:1px solid var(--line-strong);background:#fff;border-radius:8px;padding:6px 12px;min-height:36px;cursor:pointer;color:var(--ink)}
+.chips button[aria-pressed="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.modebar{display:flex;flex-wrap:wrap;gap:var(--s3);align-items:center;margin:var(--s5) 0 var(--s4)}
+.modebar .seg button{font-size:16px;padding:12px 18px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:var(--s2)}
+.tile{font:inherit;text-align:left;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0;overflow:hidden;cursor:pointer;color:var(--ink);display:flex;flex-direction:column}
+.tile svg{display:block;width:100%;height:54px}
+.tile span{padding:8px 10px;font-size:14px;line-height:1.3;font-weight:600}
+.tile[aria-pressed="true"]{border:2px solid var(--ink);box-shadow:0 2px 10px rgba(22,24,29,.12)}
+.tile:hover{border-color:var(--line-strong)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:var(--s4);align-items:start}
+.side{position:sticky;top:12px}
+.res{background:var(--ink);color:#fff;border-radius:var(--r);padding:var(--s5);margin-bottom:var(--s4)}
+.res h2{margin:0 0 var(--s3);font-size:18px;font-weight:600}
+.res .big{font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.res .big small{font-size:16px;font-weight:400;color:#c9ced6}
+.res dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:var(--s4) 0 0;font-size:15px}
+.res dt{color:#c9ced6}.res dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.res .sep{grid-column:1/-1;border-top:1px solid #3a3f48;margin:4px 0}
+.res .tot dt,.res .tot dd{color:#fff;font-size:17px}
+.res .note{font-size:13px;color:#aab1bc;margin:var(--s3) 0 0}
+.verdict{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:var(--soft)}
+.verdict.ok{border-color:var(--ok-line);background:var(--ok-bg)}.verdict.warn{border-color:var(--warn-line);background:var(--warn-bg)}.verdict.err{border-color:var(--err-line);background:var(--err-bg)}
+.verdict .st{font-weight:700}
+.verdict.ok .st{color:var(--ok-ink)}.verdict.warn .st{color:var(--warn-ink)}.verdict.err .st{color:var(--err-ink)}
+.verdict ul{margin:6px 0 0;padding:0;list-style:none;font-size:14px}.verdict li{margin:3px 0}
+.btn{display:inline-block;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;text-decoration:none;cursor:pointer;text-align:center}
+.btn.dark{background:var(--ink);color:#fff}
+.btns{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s3)}
+.sec{display:block;width:100%;height:auto;border-radius:6px}
+.combo{position:relative}
+.dd{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:#fff;border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 8px 24px rgba(22,24,29,.14);max-height:320px;overflow-y:auto}
+.dd li{padding:8px 12px;cursor:pointer;font-size:15px;line-height:1.3}.dd li small{display:block;color:var(--muted);font-size:13px}
+.dd li.act,.dd li:hover{background:var(--soft)}.dd li.none{cursor:default;color:var(--muted)}
+.cityline{font-size:14px;color:var(--muted);margin-top:6px}
+.warn41{margin-top:var(--s2);font-size:14px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:8px;padding:8px 12px;color:#5c3d00}
+.open-row{display:grid;grid-template-columns:90px repeat(3,1fr);gap:var(--s2);align-items:end}
+.open-row .lbl{font-size:14px;font-weight:600;padding-bottom:12px}
+.mini{font-size:12px;color:var(--muted)}
+/* сравнение */
+.cmp-summary{border:1px solid var(--ok-line);background:var(--ok-bg);border-radius:var(--r);padding:var(--s4) var(--s5);margin-bottom:var(--s4)}
+.cmp-summary b{font-weight:700}
+.cmp-summary ul{margin:6px 0 0;padding-left:20px}
+.bars{display:grid;grid-template-columns:200px 1fr;gap:6px 12px;align-items:center}
+.bars .bl{font-size:14px;line-height:1.25}
+.bars .bl small{display:block;color:var(--muted);font-size:12px}
+.bars .bw{display:flex;align-items:center;gap:8px;min-width:0}
+.bars .bw svg{height:34px;flex:none;border-radius:4px}
+.bars .bw b{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl-wrap{overflow-x:auto}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:8px 8px;vertical-align:top;text-align:left}
+table.cmp th{font-size:13px;color:var(--muted);font-weight:600;background:var(--soft);position:sticky;top:0}
+table.cmp td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.cmp tr.best td{background:#f3faf5}
+table.cmp tr.off td{color:var(--muted)}
+.mname{font-weight:600}
+.mname .sw{display:inline-block;width:28px;height:18px;border-radius:3px;vertical-align:-4px;margin-right:6px;border:1px solid rgba(22,24,29,.3);overflow:hidden}
+.mname .sw svg{width:28px;height:18px;display:block}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:2px 6px;white-space:nowrap}
+.tag.ok{background:var(--ok-bg);color:var(--ok-ink);border:1px solid var(--ok-line)}
+.tag.warn{background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line)}
+.tag.err{background:var(--err-bg);color:var(--err-ink);border:1px solid var(--err-line)}
+.tag.best{background:var(--ink);color:#fff}
+.cell-in{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.cell-in input{width:88px;min-height:36px;font:inherit;font-size:15px;border:1px solid var(--line-strong);border-radius:6px;padding:4px 6px}
+.cell-in select{min-height:36px;font:inherit;font-size:14px;border:1px solid var(--line-strong);border-radius:6px;padding:4px}
+table.cmp select.var{max-width:170px;min-height:34px;font:inherit;font-size:13px;border:1px solid var(--line-strong);border-radius:6px;margin-top:4px}
+.chk{display:flex;align-items:center;gap:6px}
+.chk input{width:20px;height:20px}
+details.more{margin-top:var(--s3)}
+details.more summary{cursor:pointer;font-weight:600;font-size:15px;min-height:32px}
+.foot{font-size:13px;color:var(--muted);margin-top:var(--s5)}
+.foot p{margin:6px 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media (max-width:960px){.layout{grid-template-columns:1fr}.side{position:static}}
+@media (max-width:720px){
+  .wrap{padding:var(--s3) var(--s3) 40px}.top{padding:var(--s4)}.top h1{font-size:21px}
+  .card{padding:var(--s4)}
+  .grid3,.grid4{grid-template-columns:1fr 1fr}
+  .open-row{grid-template-columns:1fr 1fr 1fr}.open-row .lbl{grid-column:1/-1;padding:0}
+  .bars{grid-template-columns:1fr}.bars .bl{margin-top:6px}
+  table.cmp thead{display:none}
+  table.cmp,table.cmp tbody,table.cmp tr,table.cmp td{display:block;width:100%}
+  table.cmp tr{border:1px solid var(--line);border-radius:10px;margin-bottom:var(--s3);padding:6px 10px}
+  table.cmp tr.best{border:2px solid var(--ok-ink)}
+  table.cmp td{border:0;padding:4px 0;display:flex;justify-content:space-between;gap:12px;text-align:right}
+  table.cmp td.num{text-align:right}
+  table.cmp td::before{content:attr(data-l);color:var(--muted);font-size:13px;text-align:left;flex:none;max-width:45%}
+  table.cmp td.first{display:block;text-align:left}table.cmp td.first::before{content:none}
+  table.cmp td .v{min-width:0;text-align:right}table.cmp td.first .v{text-align:left}
+  table.cmp td .cell-in{justify-content:flex-end}
+  .modebar .seg{display:grid;grid-template-columns:1fr 1fr;width:100%}.modebar .seg button{font-size:15px;padding:10px 8px}
+  .nav a{font-size:13px;padding:5px 10px}
+  table.cmp tr.best td{background:none}
+}
+@media print{.nav,.modebar,.btns,.no-print{display:none!important}.side{position:static}.layout{grid-template-columns:1fr}.res{color:#000;background:#fff;border:1px solid #000}.res dt,.res dd,.res .note{color:#000}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Универсальный расчёт стен и сравнение материалов</h1>
+    <p>Объём кладки, количество, вес, клей или раствор и стоимость стены из разных материалов. Проходит ли стена по теплозащите в вашем городе, считает теплотехнический калькулятор этого сайта. Данные никуда не отправляются.</p>
+    <nav class="nav" aria-label="Калькуляторы сайта">
+      <a href="../">← Все калькуляторы</a>
+      <a href="../teplo/">Теплотехнический расчёт</a>
+      <a href="../gazobeton/">Расчёт объёмов газобетона</a>
+    </nav>
+  </header>
+
+  <div class="modebar no-print">
+    <div class="seg" role="group" aria-label="Режим">
+      <button type="button" data-mode="one">Один материал</button>
+      <button type="button" data-mode="cmp">Сравнить материалы при равной теплозащите</button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="main">
+      <section class="card" id="cityCard">
+        <h2><span class="n">1</span>Город и отделка фасада</h2>
+        <label class="f" for="city">Город строительства</label>
+        <div class="combo">
+          <input class="inp" id="city" role="combobox" aria-expanded="false" aria-controls="cityDD" aria-autocomplete="list" autocomplete="off" placeholder="Начните вводить город или регион">
+          <ul class="dd" id="cityDD" role="listbox" hidden></ul>
+        </div>
+        <div class="cityline" id="cityLine"></div>
+        <div id="warn41" class="warn41" hidden></div>
+        <label class="f mt">Отделка фасада<select id="facade"></select></label>
+        <p class="hint">Стена считается без утеплителя: так видно, какой толщины должна быть стена из самого материала. Внутри — гипсовая штукатурка 15 мм, как по умолчанию в теплотехническом калькуляторе. Утеплитель можно добавить в подробном теплотехническом расчёте.</p>
+      </section>
+
+      <section class="card" id="geoCard">
+        <h2><span class="n">2</span>Стены дома</h2>
+        <div class="seg" role="group" aria-label="Как задать стены">
+          <button type="button" data-geo="house">По размерам дома</button>
+          <button type="button" data-geo="area">Площадь стен</button>
+        </div>
+        <div id="geoHouse" class="mt2">
+          <div class="grid4">
+            <label class="f">Длина дома, м<input class="inp" data-k="geo.L" inputmode="decimal"></label>
+            <label class="f">Ширина дома, м<input class="inp" data-k="geo.W" inputmode="decimal"></label>
+            <label class="f">Высота этажа, м<input class="inp" data-k="geo.H" inputmode="decimal"></label>
+            <label class="f">Этажей<input class="inp" data-k="geo.floors" inputmode="numeric"></label>
+          </div>
+          <p class="hint">Размеры по наружному контуру стен. Углы не задваиваются: периметр считается по оси стены.</p>
+        </div>
+        <div id="geoArea" class="mt2">
+          <label class="f">Площадь наружных стен без вычета проёмов, м²<input class="inp" data-k="geo.area" inputmode="decimal"></label>
+        </div>
+        <div class="mt2">
+          <div class="open-row"><span class="lbl">Окна</span>
+            <label class="f">шт.<input class="inp" data-k="geo.winN" inputmode="numeric"></label>
+            <label class="f">ширина, м<input class="inp" data-k="geo.winW" inputmode="decimal"></label>
+            <label class="f">высота, м<input class="inp" data-k="geo.winH" inputmode="decimal"></label>
+          </div>
+          <div class="open-row mt"><span class="lbl">Двери</span>
+            <label class="f">шт.<input class="inp" data-k="geo.doorN" inputmode="numeric"></label>
+            <label class="f">ширина, м<input class="inp" data-k="geo.doorW" inputmode="decimal"></label>
+            <label class="f">высота, м<input class="inp" data-k="geo.doorH" inputmode="decimal"></label>
+          </div>
+        </div>
+        <div class="grid2 mt2">
+          <label class="f">Запас на подрезку и бой, %<span class="ori">ориентир.</span><input class="inp" data-k="geo.reserve" inputmode="decimal"></label>
+        </div>
+        <div class="cityline" id="geoLine"></div>
+      </section>
+
+      <section class="card" id="matCard">
+        <h2><span class="n">3</span>Материал стены</h2>
+        <div class="tiles" id="tiles" role="group" aria-label="Материал стены"></div>
+        <div id="matBody" class="mt2"></div>
+      </section>
+    </div>
+
+    <aside class="side" id="side">
+      <section class="res" aria-live="polite">
+        <h2 id="resTitle">Результат</h2>
+        <div id="resBody"></div>
+      </section>
+      <section class="card">
+        <h2>Теплозащита стены</h2>
+        <div id="verdict" class="verdict" aria-live="polite"><div class="st">Подключаю теплотехнический расчёт…</div></div>
+        <div class="btns no-print">
+          <a class="btn" id="toTeplo" href="../teplo/" target="_blank">Подробный теплотехнический расчёт →</a>
+          <a class="btn" id="toGazo" href="../gazobeton/" target="_blank" hidden>Подробный расчёт газобетона →</a>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <section id="cmpSec" hidden>
+    <div class="card">
+      <h2>Сравнение при равной теплозащите</h2>
+      <p class="hint" style="margin-top:0" id="cmpIntro"></p>
+      <div id="cmpSummary"></div>
+      <h3 style="font-size:16px;margin:var(--s4) 0 var(--s2)">Толщина стены, при которой она проходит норму (в одном масштабе)</h3>
+      <div class="bars" id="bars"></div>
+    </div>
+    <div class="card">
+      <h2>Таблица: объёмы и стоимость стены</h2>
+      <p class="hint" style="margin-top:0">Объёмы посчитаны при толщине «для нормы». Цены вводите свои: стоимость и «что дешевле» появятся сразу. Размеры изделий, швы и расход клея меняются в режиме «Один материал».</p>
+      <div class="tbl-wrap"><table class="cmp" id="cmpTable"></table></div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <p>Теплопроводность λ материалов в условиях эксплуатации А/Б — из справочника теплотехнического калькулятора (СП 50.13330.2024, Табл. М.1). Условия А или Б по городу и влажностному режиму определяет он же. Поризованного керамического блока в Табл. М.1 нет, его λ вводится по паспорту производителя.</p>
+    <p>Размеры изделий, толщина швов, расход клея, запас и цены — ориентировочные значения по умолчанию, их можно менять. Вес блоков — по плотности из Табл. М.1, без клея и раствора; вес кирпичной кладки — по плотности кладки из Табл. М.1.</p>
+    <p>Результаты справочные и не заменяют проектный расчёт.</p>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<iframe id="teploFrame" title="Теплотехнический расчёт (служебный)" aria-hidden="true" tabindex="-1" style="display:none"></iframe>
+
+<script>
+(function () {
+"use strict";
+const TEPLO_URL = "../teplo/";      // относительные пути: сайт можно переносить целиком
+const GAZO_URL = "../gazobeton/";
+const STORE = "wallcalc_universal_v1";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const parseNum = (v) => { if (typeof v === "number") return v; const x = parseFloat(String(v || "").replace(/\s/g, "").replace(",", ".")); return isFinite(x) ? x : NaN; };
+const num = (v) => { const x = parseNum(v); return isFinite(x) ? x : 0; };
+const fmt = (v, d = 0) => (isFinite(v) ? v : 0).toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+const fmtIn = (v) => (v === "" || v === null || v === undefined || !isFinite(parseNum(v))) ? "" : String(parseNum(v)).replace(".", ",");
+const rub = (v) => fmt(Math.round(v)) + " ₽";
+
+/* ---------- материалы: только интерфейс и размеры изделий; λ и плотность берутся из теплового калькулятора ---------- */
+// kind: block — изделие на всю толщину стены (L×H в плоскости стены); brick — кирпич L×W×H; beam — брус (сечение H × толщина, длина L)
+const MATS = [
+  { key: "aac", name: "Газобетон", teplo: "aac", vars: ["D300", "D400", "D500", "D600", "D400_non", "D600_non"], kind: "block", L: 625, H: 250, j: 2, binder: "glue", rate: 20, sec: "aac" },
+  { key: "ceramic", name: "Керамический блок (поризованный)", teplo: "brick", vars: ["k1000"], custom: true, kind: "block", L: 250, H: 219, j: 10, binder: "mortar", sec: "ceramic", thicks: [380, 440, 510] },
+  { key: "brickH", name: "Кирпич керамический пустотный", teplo: "brick", vars: ["k1000", "k1300", "k1400"], kind: "brick", L: 250, W: 120, H: 88, j: 10, binder: "mortar", sec: "brickH" },
+  { key: "brickS", name: "Кирпич керамический полнотелый", teplo: "brick", vars: ["solid"], kind: "brick", L: 250, W: 120, H: 65, j: 10, binder: "mortar", sec: "brick" },
+  { key: "silicate", name: "Кирпич силикатный", teplo: "silicate", vars: ["sil14", "sil11", "silFull"], kind: "brick", L: 250, W: 120, H: 88, j: 10, binder: "mortar", sec: "silicate" },
+  { key: "keramzit", name: "Керамзитобетонный блок", teplo: "keramzit", vars: ["K600", "K800", "K1000", "K1200"], kind: "block", L: 390, H: 188, j: 10, binder: "mortar", sec: "keramzit" },
+  { key: "arbolit", name: "Арболит", teplo: "arbolit", vars: ["A400", "A450", "A500"], kind: "block", L: 500, H: 200, j: 10, binder: "mortar", sec: "arbolit" },
+  { key: "polystyrene", name: "Полистиролбетон", teplo: "polystyrene", vars: ["P400", "P500", "P600"], kind: "block", L: 600, H: 300, j: 3, binder: "glue", rate: 20, sec: "polystyrene" },
+  { key: "wood", name: "Брус", teplo: "wood", vars: ["pine", "oak"], kind: "beam", L: 6000, H: 150, j: 0, binder: "none", sec: "wood" },
+];
+const MAT = Object.fromEntries(MATS.map((m) => [m.key, m]));
+
+/* ---------- образцы материалов в разрезе (узоры в миллиметрах, как в теплотехническом калькуляторе) ---------- */
+const rnd = (seed) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+function dots(n, w, h, rMin, rMax, fill, seed) { const R = rnd(seed); let o = ""; for (let i = 0; i < n; i++) o += `<circle cx="${(R() * w).toFixed(1)}" cy="${(R() * h).toFixed(1)}" r="${(rMin + R() * (rMax - rMin)).toFixed(2)}" fill="${fill}"/>`; return o; }
+// кирпичи с перевязкой: ряд h мм + шов j мм; voids — шаг и ширина пустот (вертикальные пустоты видны в разрезе полосами)
+function bricks(h, j, face, mortar, voids) {
+  const H = 2 * (h + j), rows = [[0, 0, 250], [-130, h + j, 250], [130, h + j, 250]];
+  let o = `<rect width="260" height="${H}" fill="${mortar}"/>`;
+  rows.forEach(([x, y, w]) => { o += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${face}"/>`;
+    if (voids) for (let vx = x + voids[0]; vx + voids[1] < x + w - 8; vx += voids[0]) o += `<rect x="${vx}" y="${y + 6}" width="${voids[1]}" height="${h - 12}" rx="2" fill="${voids[2]}"/>`; });
+  return [260, H, o];
+}
+const SEC = {
+  aac: () => [60, 60, `<rect width="60" height="60" fill="#e7e9ec"/>${dots(26, 60, 60, .5, 1.8, "#c8cdd4", 7)}${dots(14, 60, 60, .3, .9, "#f7f8f9", 11)}`],
+  brick: () => bricks(65, 12, "#b9533a", "#d8cfc4"),
+  brickH: () => bricks(88, 12, "#bd5b3d", "#d8cfc4", [26, 11, "#8e3f2a"]),
+  silicate: () => bricks(88, 12, "#e4e6e9", "#c3c7cd", [26, 11, "#b9bec6"]),
+  // поризованный блок: ряды 219 мм на растворе 12 мм, много узких вертикальных пустот
+  ceramic: () => { let o = '<rect width="36" height="231" fill="#d8cfc4"/><rect width="36" height="219" fill="#c4643f"/>';
+    [3, 15, 27].forEach((x) => { o += `<rect x="${x}" y="6" width="7" height="207" rx="1.5" fill="#8f3f28"/>`; }); return [36, 231, o]; },
+  keramzit: () => [80, 80, `<rect width="80" height="80" fill="#bdb8b0"/>${dots(18, 80, 80, 2.5, 6, "#a77a5c", 5)}${dots(10, 80, 80, 1, 2.5, "#8a8f96", 9)}`],
+  polystyrene: () => [40, 40, `<rect width="40" height="40" fill="#c7cbd0"/>${dots(30, 40, 40, .8, 2.4, "#ffffff", 3)}`],
+  arbolit: () => { const R = rnd(13); let o = '<rect width="80" height="80" fill="#cfc7b6"/>';
+    for (let i = 0; i < 22; i++) { const x = R() * 80, y = R() * 80, a = R() * Math.PI, l = 8 + R() * 16;
+      o += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}" stroke="#9f8255" stroke-width="2.2" stroke-linecap="round"/>`; }
+    return [80, 80, o]; },
+  wood: (th) => { let o = `<rect width="${th}" height="150" fill="#e2c08d"/>`;
+    for (let r = 8; r < Math.max(th, 150) * .75; r += 9) o += `<circle cx="${th / 2}" cy="75" r="${r}" fill="none" stroke="#c39a5e" stroke-width="1.6"/>`;
+    o += `<circle cx="${th / 2}" cy="75" r="3" fill="#a87a43"/><path d="M0 .5H${th}" stroke="#7d5a2e" stroke-width="2"/>`; return [th, 150, o]; },
+  plaster: () => [10, 10, `<rect width="10" height="10" fill="#efe8da"/>${dots(4, 10, 10, .2, .45, "#cfc2a5", 29)}`],
+};
+let secSeq = 0;
+// разрез: слева внутри, справа снаружи; масштаб k (ед. на мм) одинаковый по горизонтали и вертикали
+function sectionSvg(key, th, W, H, cls, aria) {
+  const k = W / th, id = "us" + (++secSeq);
+  const [pw, ph, inner] = SEC[key](th);
+  return `<svg viewBox="0 0 ${W.toFixed(1)} ${H}" ${cls ? `class="${cls}"` : ""} width="${W.toFixed(1)}" height="${H}" ${aria ? `role="img" aria-label="${esc(aria)}"` : 'aria-hidden="true" focusable="false"'} preserveAspectRatio="none"><defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="${pw}" height="${ph}" patternTransform="scale(${k.toFixed(5)})">${inner}</pattern></defs><rect width="${W.toFixed(1)}" height="${H}" fill="url(#${id})"/><rect x=".5" y=".5" width="${(W - 1).toFixed(1)}" height="${H - 1}" fill="none" stroke="rgba(22,24,29,.55)"/></svg>`;
+}
+const swatch = (key, w, h, thMm) => sectionSvg(key, thMm || 300, w, h);
+
+/* ---------- состояние ---------- */
+function defaults() {
+  const m = {};
+  MATS.forEach((x) => { m[x.key] = { v: x.vars.includes("D400") ? "D400" : "", th: "", L: x.L, W: x.W || "", H: x.H, j: x.j, rate: x.rate || "", bag: 25,
+    lam: "", rho: "", price: "", unit: x.kind === "brick" ? "pc" : "m3", bPrice: "", on: true }; });
+  return { mode: "one", mat: "aac", locId: "", facadeId: "wet",
+    geo: { mode: "house", L: 10, W: 10, H: 3, floors: 1, area: 120, winN: 6, winW: 1.5, winH: 1.4, doorN: 1, doorW: 1, doorH: 2.1, reserve: 5 }, m };
+}
+let S = defaults();
+try { const raw = localStorage.getItem(STORE); if (raw) { const d = JSON.parse(raw); const def = defaults();
+  S = Object.assign(def, d); S.geo = Object.assign(def.geo, d.geo || {}); S.m = def.m; Object.keys(def.m).forEach((k) => { S.m[k] = Object.assign(def.m[k], (d.m || {})[k] || {}); });
+  if (!MAT[S.mat]) S.mat = "aac"; } } catch (e) {}
+const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} };
+const getK = (path) => path.split(".").reduce((o, k) => o[k], S);
+const setK = (path, v) => { const p = path.split("."), last = p.pop(); p.reduce((o, k) => o[k], S)[last] = v; };
+
+let toastT; function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2600); }
+
+/* ---------- связь с теплотехническим калькулятором (скрытый iframe, postMessage) ---------- */
+const T = { frame: $("teploFrame"), ready: false, failed: false, list: null, mats: null, seq: 0, wait: new Map() };
+function ask(type, params) {
+  return new Promise((res) => { const id = ++T.seq; T.wait.set(id, res); T.frame.contentWindow.postMessage({ type, id, params }, "*"); });
+}
+window.addEventListener("message", (e) => {
+  if (!T.frame.contentWindow || e.source !== T.frame.contentWindow) return; // только наш iframe
+  const m = e.data || {};
+  if (m.type === "teplo:ready") { T.ready = true; clearTimeout(T.failT);
+    Promise.all([ask("teplo:list"), ask("teplo:wlist")]).then(([l, w]) => { T.list = l; T.mats = w.mats; onLists(); }); return; }
+  if (T.wait.has(m.id)) { const f = T.wait.get(m.id); T.wait.delete(m.id); f(m); }
+});
+T.failT = setTimeout(() => { if (!T.ready) { T.failed = true; renderAll(); } }, 10000);
+T.frame.src = TEPLO_URL + "?embed=1";
+
+const tm = (key) => T.mats && T.mats[MAT[key].teplo];
+const tvar = (key) => { const t = tm(key); if (!t) return null; const st = S.m[key]; return t.variants.find((v) => v.id === st.v) || t.variants.find((v) => v.id === MAT[key].vars[0]) || t.variants[0]; };
+function thicksOf(key) { const M = MAT[key]; if (M.thicks) return M.thicks; const t = tm(key); return t ? t.thicks : []; }
+function thOf(key) { const v = num(S.m[key].th); if (v > 0) return v; const M = MAT[key]; if (M.thicks) return M.thicks[0]; const t = tm(key); return t ? t.defaultTh : 300; }
+function wallParams(key, th) {
+  const M = MAT[key], st = S.m[key], v = tvar(key);
+  const p = { locId: S.locId, facadeId: S.facadeId, wallMat: M.teplo, wallVar: v ? v.id : M.vars[0], wallTh: th };
+  if (M.custom) p.customLambda = num(st.lam);
+  return p;
+}
+const needsLam = (key) => MAT[key].custom && !(num(S.m[key].lam) > 0.01);
+
+/* ---------- геометрия и материалы (наш расчёт: объёмы, штуки, вес, клей) ---------- */
+function geom(thMm) {
+  const g = S.geo, t = thMm / 1000;
+  let gross, per = 0;
+  if (g.mode === "house") { per = Math.max(0, 2 * (num(g.L) + num(g.W)) - 4 * t); gross = per * num(g.H) * Math.max(0, Math.round(num(g.floors))); }
+  else gross = num(g.area);
+  const open = num(g.winN) * num(g.winW) * num(g.winH) + num(g.doorN) * num(g.doorW) * num(g.doorH);
+  const net = Math.max(0, gross - open);
+  return { per, gross, open, net, V: net * t };
+}
+function matCalc(key, thMm, teploRes) {
+  const M = MAT[key], st = S.m[key], v = tvar(key);
+  const G = geom(thMm), t = thMm / 1000, k = 1 + num(S.geo.reserve) / 100;
+  const L = num(st.L) / 1000, H = num(st.H) / 1000, W = num(st.W) / 1000, j = num(st.j) / 1000;
+  let unitV = 0, cellV = 0, unitLabel = "";
+  if (M.kind === "block") { unitV = L * H * t; cellV = (L + j) * (H + j) * t; unitLabel = `${fmt(num(st.L))}×${fmt(num(st.H))}×${fmt(thMm)} мм`; }
+  else if (M.kind === "brick") { unitV = L * W * H; cellV = (L + j) * (W + j) * (H + j); unitLabel = `${fmt(num(st.L))}×${fmt(num(st.W))}×${fmt(num(st.H))} мм`; }
+  else { unitV = L * H * t; cellV = unitV; unitLabel = `${fmt(num(st.H))}×${fmt(thMm)} мм, длина ${fmt(num(st.L) / 1000, 1)} м`; }
+  const ok = unitV > 0 && cellV > 0;
+  const pcsExact = ok ? G.V / cellV : 0;
+  const pcs = Math.ceil(pcsExact * k);
+  const vSolid = pcsExact * unitV;                 // объём самих изделий без швов
+  const vBuy = G.V * k;                            // объём кладки с запасом
+  const vMortar = M.binder === "mortar" ? Math.max(0, G.V - vSolid) * k : 0;
+  const glueKg = M.binder === "glue" ? G.V * num(st.rate) * k : 0;
+  const bags = M.binder === "glue" && num(st.bag) > 0 ? Math.ceil(glueKg / num(st.bag)) : 0;
+  const rho = M.custom ? num(st.rho) : (v ? v.rho : 0);
+  // в Табл. М.1 у кирпича — плотность кладки, у блоков — плотность материала
+  const weightT = rho > 0 ? (M.kind === "brick" ? vBuy : vSolid * k) * rho / 1000 : NaN;
+  const price = num(st.price), bPrice = num(st.bPrice);
+  let matCost = NaN; if (price > 0) matCost = st.unit === "pc" ? pcs * price : vBuy * price;
+  let bCost = 0; if (M.binder === "glue") bCost = bags * bPrice; else if (M.binder === "mortar") bCost = vMortar * bPrice;
+  const binderNeedsPrice = M.binder !== "none" && !(bPrice > 0);
+  const cost = isFinite(matCost) ? matCost + bCost : NaN;
+  return { G, th: thMm, pcs, pcsExact, vBuy, vSolid, vMortar, glueKg, bags, rho, weightT, matCost, bCost, cost, binderNeedsPrice, unitLabel, perM3: ok ? 1 / cellV : 0, ok };
+}
+const binderText = (M, r) => M.binder === "glue" ? `${fmt(r.glueKg)} кг (${fmt(r.bags)} меш.)` : (M.binder === "mortar" ? `${fmt(r.vMortar, 2)} м³ раствора` : "не нужен");
+
+/* ---------- интерфейс: город ---------- */
+const cityLabel = (c) => `${c[1]}, ${c[2]}`;
+const normS = (x) => String(x).toLowerCase().replace(/ё/g, "е").replace(/[\s\-–—.,()]+/g, " ").trim();
+function citySearch(q) {
+  const L = T.list; if (!L) return []; const n = normS(q); if (!n) return []; const words = n.split(" "); const out = [];
+  for (const c of L.cities) { const nm = normS(c[1]), rg = normS(c[2]); let sc = null;
+    if (nm === n) sc = 0; else if (nm.startsWith(n)) sc = 1; else if ((" " + nm).includes(" " + n)) sc = 2; else if (nm.includes(n)) sc = 3;
+    else if (words.length > 1 && words.every((w) => (nm + " " + rg).includes(w))) sc = 4; else if (rg.startsWith(n) || (" " + rg).includes(" " + n)) sc = 5;
+    if (sc !== null) out.push([sc + (c[3] ? 0.5 : 0), c]); }
+  out.sort((a, b) => a[0] - b[0] || a[1][1].localeCompare(b[1][1], "ru"));
+  return out.slice(0, 40).map((x) => x[1]);
+}
+function comboInit() {
+  const inp = $("city"), dd = $("cityDD"); let items = [], act = -1;
+  const close = () => { dd.hidden = true; inp.setAttribute("aria-expanded", "false"); };
+  const draw = () => { items = citySearch(inp.value); act = items.length ? 0 : -1;
+    dd.innerHTML = items.length ? items.map((c, i) => `<li role="option" data-i="${i}" class="${i === act ? "act" : ""}">${esc(c[1])}<small>${esc(c[2])}${c[3] ? " · по метеостанции " + esc(c[3]) : ""}</small></li>`).join("")
+      : (normS(inp.value) ? '<li class="none">Не найдено. Проверьте название или введите регион</li>' : "");
+    dd.hidden = !dd.innerHTML; inp.setAttribute("aria-expanded", dd.hidden ? "false" : "true"); };
+  const pick = (c) => { if (!c) return; inp.value = cityLabel(c); close(); if (S.locId !== c[0]) { S.locId = c[0]; save(); recalc(); } };
+  const restore = () => { const c = T.list && T.list.cities.find((x) => x[0] === S.locId); if (c) inp.value = cityLabel(c); };
+  inp.addEventListener("focus", () => inp.select());
+  inp.addEventListener("input", draw);
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (dd.hidden) draw(); if (!items.length) return; e.preventDefault();
+      act = (act + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      dd.querySelectorAll("li[data-i]").forEach((li, i) => li.classList.toggle("act", i === act)); const a = dd.querySelector("li.act"); if (a) a.scrollIntoView({ block: "nearest" }); }
+    else if (e.key === "Enter") { if (!dd.hidden && act >= 0) { e.preventDefault(); pick(items[act]); } }
+    else if (e.key === "Escape") { close(); restore(); } });
+  dd.addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(items[+li.dataset.i]); } });
+  inp.addEventListener("blur", () => setTimeout(() => { close(); restore(); }, 120));
+}
+function onLists() {
+  const L = T.list;
+  if (!S.locId || !L.cities.some((c) => c[0] === S.locId)) S.locId = L.defaultLocId;
+  $("facade").innerHTML = L.facades.map((f) => `<option value="${esc(f[0])}">${esc(f[1])}${f[2] ? " — " + esc(f[2]) : ""}</option>`).join("");
+  $("facade").value = S.facadeId;
+  const c = L.cities.find((x) => x[0] === S.locId); if (c) $("city").value = cityLabel(c);
+  MATS.forEach((M) => { const st = S.m[M.key]; const t = tm(M.key); if (t && !M.vars.includes(st.v)) st.v = M.vars.includes(t.defaultVar) ? t.defaultVar : M.vars[0]; });
+  renderMatBody(); renderTiles(); recalc();
+}
+
+/* ---------- интерфейс: материал ---------- */
+function renderTiles() {
+  $("tiles").innerHTML = MATS.map((M) => `<button type="button" class="tile" data-mat="${M.key}" aria-pressed="${S.mat === M.key}">${swatch(M.sec, 160, 54, M.kind === "beam" ? 150 : 400)}<span>${esc(M.name)}</span></button>`).join("");
+}
+function inp(k, label, mode, extra) {
+  return `<label class="f">${label}${extra || ""}<input class="inp" data-k="${k}" inputmode="${mode || "decimal"}" value="${esc(fmtIn(getK(k)))}"></label>`;
+}
+function renderMatBody() {
+  const key = S.mat, M = MAT[key], st = S.m[key], P = "m." + key + ".";
+  const t = tm(key);
+  let h = "";
+  if (!M.custom) {
+    const opts = t ? M.vars.map((id) => t.variants.find((v) => v.id === id)).filter(Boolean)
+      .map((v) => `<option value="${v.id}" ${v.id === st.v ? "selected" : ""}>${esc(v.label)} · λ А/Б ${fmt(v.lA, 3)}/${fmt(v.lB, 3)}</option>`).join("") : "";
+    h += `<label class="f">Марка / вид (Табл. М.1)<select class="inp" data-k="${P}v">${opts}</select></label>`;
+  } else {
+    h += `<p class="hint" style="margin-top:0">Поризованного керамического блока нет в СП 50.13330.2024, Табл. М.1. Введите λ и плотность из паспорта или протокола испытаний производителя (для кладки на растворе в условиях А или Б вашего города).</p>
+      <div class="grid2">${inp(P + "lam", "λ по паспорту, Вт/(м·°С)", "decimal")}${inp(P + "rho", "Плотность, кг/м³ (по паспорту)", "numeric")}</div>`;
+  }
+  const th = thOf(key);
+  h += `<div class="mt2"><label class="f">Толщина стены, мм<input class="inp" data-k="${P}th" inputmode="numeric" value="${fmtIn(th)}"></label>
+    <div class="chips" aria-label="Типовая толщина">${thicksOf(key).map((x) => `<button type="button" data-th="${x}" aria-pressed="${x === th}">${x}</button>`).join("")}</div></div>`;
+  if (M.kind === "block") h += `<div class="grid3 mt2">${inp(P + "L", "Длина блока, мм", "numeric", '<span class="ori">ориентир.</span>')}${inp(P + "H", "Высота блока, мм", "numeric")}${inp(P + "j", "Шов, мм", "decimal")}</div><p class="hint">Блок кладётся на всю толщину стены: его ширина равна толщине.</p>`;
+  else if (M.kind === "brick") h += `<div class="grid4 mt2">${inp(P + "L", "Длина, мм", "numeric", '<span class="ori">ориентир.</span>')}${inp(P + "W", "Ширина, мм", "numeric")}${inp(P + "H", "Высота, мм", "numeric")}${inp(P + "j", "Шов, мм", "decimal")}</div><p class="hint">Одинарный кирпич 250×120×65, полуторный 250×120×88. Количество — на объём кладки с учётом швов.</p>`;
+  else h += `<div class="grid2 mt2">${inp(P + "H", "Высота бруса, мм", "numeric", '<span class="ori">ориентир.</span>')}${inp(P + "L", "Длина бруса, мм", "numeric")}</div><p class="hint">Ширина бруса равна толщине стены. Межвенцовый утеплитель и усадку калькулятор не учитывает.</p>`;
+  if (M.binder === "glue") h += `<div class="grid2 mt2">${inp(P + "rate", "Расход клея, кг на 1 м³ кладки", "decimal", '<span class="ori">ориентир.</span>')}${inp(P + "bag", "Мешок клея, кг", "decimal")}</div>`;
+  else if (M.binder === "mortar") h += `<p class="hint">Раствор считается по объёму швов: кладка минус изделия. Расход зависит от шва, его можно поменять.</p>`;
+  h += `<div class="grid2 mt2"><label class="f">Цена материала<span class="ori">вводите свою</span><span class="cell-in" style="margin-top:4px"><input class="inp" style="flex:1;margin:0" data-k="${P}price" inputmode="decimal" value="${esc(fmtIn(st.price))}" placeholder="0"><select class="inp" style="width:auto;margin:0" data-k="${P}unit"><option value="m3" ${st.unit === "m3" ? "selected" : ""}>₽/м³</option><option value="pc" ${st.unit === "pc" ? "selected" : ""}>₽/шт</option></select></span></label>`;
+  if (M.binder !== "none") h += inp(P + "bPrice", M.binder === "glue" ? "Цена клея, ₽ за мешок" : "Цена раствора, ₽/м³", "decimal", '<span class="ori">вводите свою</span>');
+  h += `</div>`;
+  $("matBody").innerHTML = h;
+}
+
+/* ---------- пересчёт ---------- */
+let gen = 0, rT = null;
+function recalc() { clearTimeout(rT); rT = setTimeout(run, 80); renderAll(); }
+const cache = { one: null, cmp: null };
+async function run() {
+  const g = ++gen;
+  if (!T.ready || !T.list || !T.mats) { renderAll(); return; }
+  if (S.mode === "one") {
+    const key = S.mat, th = thOf(key);
+    cache.one = { key, th, res: needsLam(key) ? null : await ask("teplo:wcalc", wallParams(key, th)) };
+  } else {
+    const rows = [];
+    for (const M of MATS) {
+      const key = M.key, st = S.m[key];
+      if (needsLam(key)) { rows.push({ key, noLam: true }); continue; }
+      const typ = await ask("teplo:wcalc", wallParams(key, thOf(key)));
+      const need = await ask("teplo:need", wallParams(key, 100));
+      // равная теплозащита: сравниваем при найденной толщине (шаг 10 мм); ближайшую типовую показываем справочно
+      const list = thicksOf(key); const tStd = list.find((x) => x >= need.need);
+      rows.push({ key, typ, need, acc: need.need, accRes: need, tStd, over: !tStd && list.length > 0, maxStd: list[list.length - 1] });
+    }
+    cache.cmp = rows;
+  }
+  if (g === gen) renderAll();
+}
+
+/* ---------- вывод ---------- */
+function geoLine() {
+  const th = S.mode === "one" ? thOf(S.mat) : 400; const G = geom(th);
+  $("geoLine").textContent = S.geo.mode === "house"
+    ? `Периметр по оси ${fmt(G.per, 2)} м (при толщине ${th} мм), стены ${fmt(G.gross, 1)} м², проёмы ${fmt(G.open, 1)} м², кладка ${fmt(G.net, 1)} м².`
+    : `Проёмы ${fmt(G.open, 1)} м², кладка ${fmt(G.net, 1)} м².`;
+  if (G.open > G.gross) $("geoLine").textContent += " Проёмов больше, чем стен: проверьте размеры.";
+}
+function cityInfo(r) {
+  if (!r || r.error) return;
+  $("cityLine").textContent = `${r.isAlias ? r.city + " (по метеостанции " + r.stationName + ")" : r.city}: условия эксплуатации ${r.cond === "A" ? "А" : "Б"}, ГСОП ${fmt(r.gsop)} °С·сут, требуемое R₀тр = ${fmt(r.rReq, 2)} (м²·°С)/Вт.`;
+  $("warn41").hidden = !r.aliasWarn;
+  if (r.aliasWarn) $("warn41").textContent = `⚠️ ${r.city}: ближайшая опорная метеостанция ${r.stationName} (~${r.distKm} км). По п. 4.1 СП 131.13330.2025 климат для такого пункта берут у территориального УГМС, значения здесь ориентировочные.`;
+}
+const b64 = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+function verdictHtml(r, M) {
+  const head = r.status === "ok" ? "✓ Стена проходит по теплозащите" : (r.status === "warn" ? "⚡ Ниже R₀тр, но выше 0,63·R₀тр: допустимо только при выполнении п. 10.1" : "✕ Стена не проходит по теплозащите");
+  const diff = r.rPr - r.rReq;
+  return `<div class="st">${head}</div><ul>
+    <li>R₀пр = <b>${fmt(r.rPr, 2)}</b> при требуемом R₀тр = <b>${fmt(r.rReq, 2)}</b> (м²·°С)/Вт, ${fmt(r.rPr / r.rReq * 100)} %${diff >= 0 ? `, запас +${fmt(diff, 2)}` : ""}</li>
+    <li>λ = ${fmt(r.lambda, 3)} Вт/(м·°С), условия ${r.cond === "A" ? "А" : "Б"}${M.custom ? " (по паспорту)" : ""}; r = ${fmt(r.homog, 2)}</li>
+    <li>τв = ${fmt(r.tauIn, 1)} °С, точка росы при φв ${r.rhNorm} % = ${fmt(r.tDewNorm, 1)} °С: ${r.tauIn >= r.tDewNorm ? "п. 5.7 выполнен" : "п. 5.7 не выполнен"}</li></ul>`;
+}
+function renderOne() {
+  const key = S.mat, M = MAT[key], th = thOf(key), st = S.m[key];
+  const c = cache.one && cache.one.key === key && cache.one.th === th ? cache.one : null;
+  const r = matCalc(key, th);
+  const v = tvar(key);
+  $("resTitle").textContent = `${M.name}${!M.custom && v ? ", " + v.label.split(" (")[0] : ""}, ${th} мм`;
+  let h = `<div class="big">${fmt(r.vBuy, 2)} <small>м³ кладки с запасом ${fmtIn(S.geo.reserve) || 0} %</small></div>`;
+  h += `<div style="margin-top:12px">${sectionSvg(M.sec, th, Math.min(340, Math.max(60, th * 0.6)), 90, "sec", `Разрез стены: ${M.name}, ${th} мм`)}</div>`;
+  h += `<dl><dt>Площадь кладки</dt><dd>${fmt(r.G.net, 1)} м²</dd><dt>Объём без запаса</dt><dd>${fmt(r.G.V, 2)} м³</dd>
+    <dt>${M.kind === "beam" ? "Брус" : M.kind === "brick" ? "Кирпич" : "Блоки"} ${esc(r.unitLabel)}</dt><dd>${r.ok ? fmt(r.pcs) + " шт" : "—"}</dd>
+    <dt>В 1 м³ кладки</dt><dd>${r.ok ? fmt(r.perM3, 1) + " шт" : "—"}</dd>
+    <dt>${M.binder === "glue" ? "Клей" : M.binder === "mortar" ? "Раствор" : "Клей / раствор"}</dt><dd>${binderText(M, r)}</dd>
+    <dt>Вес ${M.kind === "brick" ? "кладки" : "материала"}</dt><dd>${isFinite(r.weightT) ? fmt(r.weightT, 1) + " т" : "—"}</dd>
+    <dt class="sep"></dt><dd class="sep" style="display:none"></dd>
+    <dt>Материал</dt><dd>${isFinite(r.matCost) ? rub(r.matCost) : "—"}</dd>
+    ${M.binder !== "none" ? `<dt>${M.binder === "glue" ? "Клей" : "Раствор"}</dt><dd>${r.binderNeedsPrice ? "—" : rub(r.bCost)}</dd>` : ""}
+    <div class="tot" style="display:contents"><dt>Стоимость стены</dt><dd>${isFinite(r.cost) ? rub(r.cost) : "введите цену"}</dd></div></dl>`;
+  h += `<p class="note">${isFinite(r.weightT) ? (M.kind === "brick" ? "Вес кладки — по плотности кладки из Табл. М.1. " : "Вес — по плотности материала, без клея и раствора. ") : (M.custom ? "Для веса введите плотность по паспорту. " : "")}Размеры изделий, швы, расход и цены ориентировочные — их можно поменять слева.</p>`;
+  $("resBody").innerHTML = h;
+  // вердикт
+  const box = $("verdict"); box.className = "verdict";
+  const toT = $("toTeplo"), toG = $("toGazo");
+  toG.hidden = key !== "aac";
+  if (key === "aac") toG.href = GAZO_URL + "#s=" + b64({ wallMat: "aac", wallVar: (tvar(key) || {}).id, wallTh: th, locId: S.locId, facadeId: S.facadeId, hasInsul: false });
+  if (T.failed) { box.innerHTML = '<div class="st">Встроенный расчёт не загрузился.</div><ul><li>Так бывает, если страница открыта отдельно от папки сайта. Кнопка ниже откроет теплотехнический калькулятор.</li></ul>'; toT.href = TEPLO_URL; return; }
+  if (needsLam(key)) { box.innerHTML = '<div class="st">Введите λ по паспорту блока, чтобы проверить теплозащиту.</div>'; toT.href = TEPLO_URL; return; }
+  if (!c || !c.res) { box.innerHTML = '<div class="st">Считаю…</div>'; return; }
+  const tr = c.res; if (tr.error) { box.innerHTML = '<div class="st">Не удалось посчитать: проверьте толщину.</div>'; return; }
+  cityInfo(tr);
+  box.className = "verdict " + tr.status; box.innerHTML = verdictHtml(tr, M);
+  toT.href = TEPLO_URL + "#s=" + b64(tr.snapshot);
+}
+function renderCmp() {
+  const rows = cache.cmp;
+  $("cmpIntro").textContent = "Для каждого материала теплотехнический калькулятор подбирает наименьшую толщину (шаг 10 мм), при которой стена с выбранной отделкой проходит норму в выбранном городе. Объёмы, вес и стоимость посчитаны при этой толщине, чтобы сравнение было честным; ближайшая типовая толщина показана справочно. Внутренняя отделка — гипсовая штукатурка 15 мм, как по умолчанию в теплотехническом калькуляторе.";
+  if (T.failed) { $("cmpSummary").innerHTML = '<div class="verdict err"><div class="st">Встроенный теплотехнический расчёт не загрузился — сравнение невозможно.</div></div>'; $("bars").innerHTML = ""; $("cmpTable").innerHTML = ""; return; }
+  if (!rows) { $("cmpSummary").innerHTML = '<div class="verdict"><div class="st">Считаю…</div></div>'; return; }
+  const first = rows.find((x) => x.typ); if (first) cityInfo(first.typ);
+  const calc = rows.map((x) => { if (x.noLam || !S.m[x.key].on) return Object.assign({}, x); return Object.assign({}, x, { mc: matCalc(x.key, x.acc) }); });
+  const live = calc.filter((x) => x.mc);
+  const maxTh = Math.max(...live.map((x) => x.acc), 1);
+  // полосы толщин в одном масштабе
+  const W = Math.min(560, (document.querySelector(".wrap").clientWidth || 900) - (innerWidth < 720 ? 110 : 330));
+  $("bars").innerHTML = calc.map((x) => { const M = MAT[x.key], v = tvar(x.key);
+    if (x.noLam) return `<div class="bl">${esc(M.name)}<small>введите λ по паспорту в таблице</small></div><div class="bw mini">—</div>`;
+    if (!S.m[x.key].on) return "";
+    const w = Math.max(6, W * x.acc / maxTh);
+    return `<div class="bl">${esc(M.name)}<small>${M.custom ? "λ по паспорту " + fmt(num(S.m[x.key].lam), 3) : esc(v.label.split(" (")[0])}</small></div><div class="bw">${sectionSvg(M.sec, x.acc, w, 34, "", `${M.name}: ${x.acc} мм`)}<b>${fmt(x.acc)} мм</b></div>`; }).join("");
+  // итог
+  const priced = live.filter((x) => isFinite(x.mc.cost) && x.mc.cost > 0).sort((a, b) => a.mc.cost - b.mc.cost);
+  const thin = live.slice().sort((a, b) => a.acc - b.acc)[0];
+  const light = live.filter((x) => isFinite(x.mc.weightT)).sort((a, b) => a.mc.weightT - b.mc.weightT)[0];
+  let s = "<ul>";
+  if (priced.length) { const b = priced[0], n = priced[1];
+    s += `<li>Дешевле всех при равной теплозащите: <b>${esc(MAT[b.key].name)}</b>, ${fmt(b.acc)} мм — <b>${rub(b.mc.cost)}</b>${n ? `; следующий — ${esc(MAT[n.key].name)}, дороже на ${rub(n.mc.cost - b.mc.cost)} (${fmt((n.mc.cost / b.mc.cost - 1) * 100)} %)` : ""}.${MAT[b.key].binder !== "none" && b.mc.binderNeedsPrice ? " Цена клея/раствора не введена." : ""}</li>`;
+    if (priced.length < live.length) s += `<li>Цены введены для ${priced.length} из ${live.length} материалов — остальные в сравнении стоимости не участвуют.</li>`;
+  } else s += "<li>Введите цены материалов в таблице ниже — здесь появится, что дешевле.</li>";
+  if (thin) s += `<li>Самая тонкая стена: ${esc(MAT[thin.key].name)}, ${fmt(thin.acc)} мм.</li>`;
+  if (light) s += `<li>Самая лёгкая: ${esc(MAT[light.key].name)}, ${fmt(light.mc.weightT, 1)} т.</li>`;
+  const over = live.filter((x) => x.over);
+  if (over.length) s += `<li>Толще типовых размеров: ${over.map((x) => esc(MAT[x.key].name)).join(", ")}. На практике такие стены утепляют — проверьте вариант с утеплителем в теплотехническом расчёте.</li>`;
+  s += "</ul>";
+  $("cmpSummary").innerHTML = `<div class="cmp-summary">${s}</div>`;
+  // таблица
+  const best = priced.length ? priced[0].key : null;
+  let h = `<thead><tr><th>Материал</th><th>λ, Вт/(м·°С)</th><th>Типовая стена</th><th>Толщина для нормы</th><th>Кладка, м³</th><th>Количество</th><th>Вес</th><th>Клей / раствор</th><th>Цена (ваша)</th><th>Стоимость стены</th><th></th></tr></thead><tbody>`;
+  calc.forEach((x) => { const M = MAT[x.key], st = S.m[x.key], P = "m." + x.key + ".", t = tm(x.key);
+    const varSel = M.custom ? "" : `<br><select class="var" data-k="${P}v" aria-label="Марка: ${esc(M.name)}">${t ? M.vars.map((id) => t.variants.find((v) => v.id === id)).filter(Boolean).map((v) => `<option value="${v.id}" ${v.id === (tvar(x.key) || {}).id ? "selected" : ""}>${esc(v.label.split(" (")[0])}</option>`).join("") : ""}</select>`;
+    const name = `<td class="first"><label class="chk"><input type="checkbox" data-on="${x.key}" ${st.on ? "checked" : ""} aria-label="Сравнивать: ${esc(M.name)}"><span class="mname"><span class="sw">${swatch(M.sec, 28, 18, M.kind === "beam" ? 150 : 400)}</span>${esc(M.name)}</span></label>${varSel}</td>`;
+    if (x.noLam) { h += `<tr class="off">${name}<td data-l="λ по паспорту" colspan="10"><span class="cell-in"><input data-k="${P}lam" inputmode="decimal" placeholder="λ" aria-label="λ по паспорту, Вт/(м·°С)"> Вт/(м·°С) — в Табл. М.1 нет, введите по паспорту производителя</span></td></tr>`; return; }
+    if (!st.on) { h += `<tr class="off">${name}<td colspan="10" data-l="">не сравнивается</td></tr>`; return; }
+    const mc = x.mc, ty = x.typ;
+    const tag = (r) => `<span class="tag ${r.status}">${r.status === "ok" ? "проходит" : r.status === "warn" ? "≥ 0,63·R₀тр" : "не проходит"}</span>`;
+    const lamCell = M.custom ? `<span class="cell-in"><input data-k="${P}lam" inputmode="decimal" value="${esc(fmtIn(st.lam))}" aria-label="λ по паспорту"></span><span class="mini">по паспорту</span>` : `${fmt(ty.lambda, 3)}<br><span class="mini">усл. ${ty.cond === "A" ? "А" : "Б"}, М.1 поз. ${tvar(x.key).m1}</span>`;
+    const price = `<span class="cell-in"><input data-k="${P}price" inputmode="decimal" value="${esc(fmtIn(st.price))}" placeholder="0" aria-label="Цена: ${esc(M.name)}"><select data-k="${P}unit" aria-label="Единица цены"><option value="m3" ${st.unit === "m3" ? "selected" : ""}>₽/м³</option><option value="pc" ${st.unit === "pc" ? "selected" : ""}>₽/шт</option></select></span>` +
+      (M.binder !== "none" ? `<span class="cell-in" style="margin-top:4px"><input data-k="${P}bPrice" inputmode="decimal" value="${esc(fmtIn(st.bPrice))}" placeholder="0" aria-label="${M.binder === "glue" ? "Цена клея за мешок" : "Цена раствора за м³"}"><span class="mini">${M.binder === "glue" ? "₽/меш. клея" : "₽/м³ р-ра"}</span></span>` : "");
+    const thTxt = `<b>${fmt(x.acc)} мм</b><br><span class="mini">${x.tStd ? (x.tStd === x.acc ? "типовая" : `ближайшая типовая ${fmt(x.tStd)} мм`) : (x.over ? `толще типовых (до ${fmt(x.maxStd)} мм)` : "")}</span><br>${tag(x.accRes)} <span class="mini">R₀пр ${fmt(x.accRes.rPr, 2)}</span>`;
+    h += `<tr class="${x.key === best ? "best" : ""}">${name}
+      <td data-l="λ">${lamCell}</td>
+      <td data-l="Типовая стена">${fmt(thOf(x.key))} мм ${tag(ty)}<br><span class="mini">R₀пр ${fmt(ty.rPr, 2)} из ${fmt(ty.rReq, 2)}</span></td>
+      <td data-l="Толщина для нормы">${thTxt}</td>
+      <td class="num" data-l="Кладка с запасом">${fmt(mc.vBuy, 2)} м³</td>
+      <td class="num" data-l="Количество">${mc.ok ? fmt(mc.pcs) + " шт" : "—"}</td>
+      <td class="num" data-l="Вес">${isFinite(mc.weightT) ? fmt(mc.weightT, 1) + " т" : "—"}</td>
+      <td class="num" data-l="Клей / раствор">${binderText(M, mc)}</td>
+      <td data-l="Цена (ваша)">${price}</td>
+      <td class="num" data-l="Стоимость стены">${isFinite(mc.cost) ? `<b>${rub(mc.cost)}</b>${mc.binderNeedsPrice ? '<br><span class="mini">без клея/раствора</span>' : ""}` : '<span class="mini">введите цену</span>'}${x.key === best ? '<br><span class="tag best">дешевле всех</span>' : ""}</td>
+      <td data-l=""><a href="${TEPLO_URL}#s=${b64(x.accRes.snapshot)}" target="_blank" class="mini">подробно →</a></td></tr>`; });
+  $("cmpTable").innerHTML = (h + "</tbody>").replace(/(<td[^>]*>)([\s\S]*?)<\/td>/g, '$1<div class="v">$2</div></td>');
+}
+function renderAll() {
+  document.querySelectorAll("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === S.mode)));
+  document.querySelectorAll("[data-geo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.geo === S.geo.mode)));
+  $("geoHouse").hidden = S.geo.mode !== "house"; $("geoArea").hidden = S.geo.mode !== "area";
+  const one = S.mode === "one";
+  $("matCard").hidden = !one; $("side").hidden = !one; $("cmpSec").hidden = one;
+  document.querySelector(".layout").style.gridTemplateColumns = one ? "" : "1fr";
+  geoLine();
+  if (one) renderOne(); else renderCmp();
+}
+
+/* ---------- события ---------- */
+function syncGeoInputs() { document.querySelectorAll('#geoCard [data-k]').forEach((el) => { if (document.activeElement !== el) el.value = fmtIn(getK(el.dataset.k)); }); }
+document.addEventListener("input", (e) => {
+  const el = e.target; if (!el.dataset || !el.dataset.k) return;
+  if (el.tagName === "SELECT") return;
+  const v = parseNum(el.value);
+  setK(el.dataset.k, el.value.trim() === "" ? "" : (isFinite(v) ? v : getK(el.dataset.k)));
+  if (/\.th$/.test(el.dataset.k)) document.querySelectorAll("[data-th]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.th === num(getK(el.dataset.k)))));
+  save(); recalc();
+});
+document.addEventListener("change", (e) => {
+  const el = e.target;
+  if (el.dataset && el.dataset.on) { S.m[el.dataset.on].on = el.checked; save(); recalc(); return; }
+  if (el.id === "facade") { S.facadeId = el.value; save(); recalc(); return; }
+  if (el.tagName === "SELECT" && el.dataset.k) { setK(el.dataset.k, el.value); save(); if (S.mode === "one") renderMatBody(); recalc(); return; }
+  if (el.tagName === "INPUT" && el.dataset.k && S.mode === "cmp") renderAll(); // перерисовать таблицу после ухода из поля
+});
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.mode) { S.mode = b.dataset.mode; save(); if (S.mode === "one") renderMatBody(); recalc(); }
+  else if (b.dataset.geo) { S.geo.mode = b.dataset.geo; save(); syncGeoInputs(); recalc(); }
+  else if (b.dataset.mat) { S.mat = b.dataset.mat; save(); renderTiles(); renderMatBody(); recalc(); }
+  else if (b.dataset.th) { S.m[S.mat].th = +b.dataset.th; save(); renderMatBody(); recalc(); }
+});
+// в таблице сравнения пересчёт идёт на лету, но таблицу не перерисовываем, пока курсор в поле цены
+const __renderCmp = renderCmp;
+renderCmp = function () { const a = document.activeElement; if (a && a.closest && a.closest("#cmpTable") && a.tagName === "INPUT") { refreshCmpLight(); return; } __renderCmp(); };
+function refreshCmpLight() { // обновить только итог, не трогая поле ввода
+  const a = document.activeElement; const k = a.dataset.k, raw = a.value, pos = a.selectionStart;
+  __renderCmp(); const el = document.querySelector(`#cmpTable [data-k="${k}"]`);
+  if (el) { el.value = raw; el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} } // сохраняем набранный текст как есть (например «0,»)
+}
+
+syncGeoInputs(); renderTiles(); renderMatBody(); comboInit(); renderAll();
+window.__uni = { get S() { return S; }, T, cache, matCalc, geom, thOf, MAT };
+})();
+</script>
+</body>
+</html>
