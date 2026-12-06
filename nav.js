@@ -15,7 +15,8 @@
     { path: "teplo-krovlya/", title: "Теплозащита кровли", icon: "temp", result: ["#resBox"] },
     { path: "universal/", title: "Сравнение стен",   icon: "compare", result: ["#resBody"], hideOn: ["gazobeton/"] },
     { path: "ai/",        title: "Распознавание",    icon: "scan",    result: ["#stepOut"], copy: false, note: "Распознавание приблизительное, проверьте данные." },
-    { path: "about/",     title: "О расчётах",       icon: "info", menu: false }  // ссылка в подвале каждой страницы
+    { path: "about/",     title: "О расчётах",       icon: "info", menu: false },  // ссылка в подвале каждой страницы
+    { path: "prices/",    title: "Прайс",            icon: "info", menu: false }   // служебная страница прайса: без пункта меню, ссылка не публикуется
   ];
   var DISCLAIMER = "Предварительный расчёт. Не заменяет проект: количества и выводы по теплозащите уточняет проектировщик.";
   window.WC_DISCLAIMER = DISCLAIMER;

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Прайс для калькуляторов (служебная страница)</title>
+<style>
+:root{--page:#f5f6f8;--surface:#fff;--surface-soft:#f7f8fa;--surface-sunk:#eef1f4;--line:#e1e5ea;--line-strong:#8a93a1;--ink:#1b1f26;--ink-2:#3b424d;--muted:#565e6b;
+--acc:#334155;--acc-hover:#1e293b;--acc-soft:#eef1f5;--acc-line:#c4ccd8;--acc-ink:#1e293b;--focus:#2f6fed;--shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+--ok-solid:#1f7a45;--warn-solid:#b45309;--err-solid:#b91c1c;--r:12px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 "Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 16px 48px}
+a{color:var(--acc-ink)}
+.top{padding:8px 0 12px}
+.top h1{margin:0 0 8px;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.015em}
+.top p{margin:0;color:var(--ink-2);max-width:820px}
+.nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nav a{color:var(--acc-ink);text-decoration:none;border:1px solid var(--acc-line);background:var(--surface);border-radius:8px;padding:6px 12px;font-size:15px;min-height:40px;display:inline-flex;align-items:center}
+.nav a:hover{border-color:var(--acc);background:var(--acc-soft)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start;margin-top:16px}
+.side{position:sticky;top:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-bottom:16px;box-shadow:var(--shadow);min-width:0}
+.card h2{margin:0 0 12px;font-size:20px;font-weight:600;line-height:1.3}
+.card h2 .n{display:inline-flex;min-width:28px;height:28px;border-radius:8px;background:var(--acc-soft);color:var(--acc-ink);border:1px solid var(--acc-line);font-size:15px;align-items:center;justify-content:center;margin-right:8px;vertical-align:2px}
+.card h3{margin:20px 0 8px;font-size:17px;font-weight:600}
+.hint{color:var(--muted);font-size:14px;margin:8px 0 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mt{margin-top:12px}.mt2{margin-top:20px}
+label.f{display:block;font-size:14px;color:var(--ink-2)}
+label.f>input,label.f>select{display:block;width:100%;margin-top:4px;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:9px 10px;min-height:44px}
+label.chk{display:flex;gap:10px;align-items:center;font-size:16px;min-height:44px;cursor:pointer}
+label.chk input{width:20px;height:20px;accent-color:var(--acc)}
+input:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:1px}
+.ori{display:inline-block;font-size:11px;line-height:1;padding:3px 5px;border-radius:4px;background:#fff3d6;color:#7a5200;margin-left:4px;vertical-align:1px;font-weight:600;white-space:nowrap}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--acc-line);border-radius:10px;overflow:hidden;background:var(--surface)}
+.seg button{font:inherit;font-size:15px;border:0;background:var(--surface);color:var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--acc);color:#fff;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{font:inherit;text-align:left;border:1px solid var(--acc-line);border-radius:10px;background:var(--surface);padding:0;overflow:hidden;cursor:pointer;color:var(--ink);display:flex;flex-direction:column}
+.tile svg{display:block;width:100%;height:96px;padding:6px 0;background:var(--surface-soft)}
+.tile span{padding:8px 10px;font-size:15px;line-height:1.3;font-weight:600}
+.tile[aria-pressed="true"]{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.res{background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+.res h2{margin:0 0 4px;font-size:18px;font-weight:600}
+.res .big{font-size:32px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums}
+.res .big small{font-size:16px;font-weight:400;color:var(--muted)}
+.res dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 0;font-size:15px}
+.res dt{color:var(--muted)}.res dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.res .sep{grid-column:1/-1;border-top:1px solid var(--line);margin:4px 0}
+.res .tot dt,.res .tot dd{color:var(--ink);font-size:17px}
+.note{font-size:14px;color:var(--muted);margin:12px 0 0}
+.warnbox{border:1px solid var(--line);border-left:6px solid var(--warn-solid);background:var(--surface);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:15px}
+.errbox{border:1px solid var(--line);border-left:6px solid var(--err-solid);background:var(--surface);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:15px}
+.infobox{border:1px solid var(--line);border-left:6px solid var(--acc);background:var(--surface-soft);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:15px}
+.big-warn{border:2px solid var(--err-solid);border-radius:10px;padding:14px 16px;margin-top:12px;font-size:16px;background:var(--surface)}
+.big-warn b{color:var(--err-solid)}
+.warnbox p,.errbox p,.infobox p,.big-warn p{margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--acc);background:var(--surface);color:var(--acc-ink);border-radius:8px;padding:10px 14px;min-height:44px;text-decoration:none;cursor:pointer;text-align:center}
+.btn.dark{background:var(--acc);color:#fff}
+.btn.dark:hover{background:var(--acc-hover)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+table.t{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:middle}
+table.t th{font-weight:600;font-size:14px;color:var(--ink-2);background:var(--surface-soft)}
+table.t td.r,table.t th.r{text-align:right}
+table.t tr.sum td{font-weight:700;border-bottom:0;font-size:16px}
+table.t tr.grp td{font-weight:600;background:var(--surface-sunk);font-size:14px;color:var(--ink-2)}
+table.t input{width:110px;font:inherit;font-size:16px;padding:6px 8px;min-height:40px;border:1px solid var(--line-strong);border-radius:6px;text-align:right;background:var(--surface);color:var(--ink)}
+table.t .sub{display:block;font-size:13px;color:var(--muted)}
+table.t .um{display:none}
+details.more{border:1px solid var(--line);border-radius:10px;padding:0 16px;margin-top:12px;background:var(--surface)}
+details.more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.more[open]{padding-bottom:12px}
+.svgbox{border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);padding:8px}
+.svgbox svg{display:block;width:100%;height:auto}
+.schemes{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.cap{font-size:14px;color:var(--muted);margin:6px 2px 0}
+.faces{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mini{font-size:13px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;font-size:15px;z-index:50;display:none}
+.combo{position:relative}
+.dd{position:absolute;z-index:30;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px 0;list-style:none;background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;box-shadow:0 8px 24px rgba(22,24,29,.14);max-height:320px;overflow-y:auto}
+.dd li{padding:10px 12px;cursor:pointer;font-size:16px;line-height:1.3}.dd li small{display:block;color:var(--muted);font-size:14px}
+.dd li.act,.dd li:hover{background:var(--surface-soft)}.dd li.none{cursor:default;color:var(--muted)}
+.tile small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.from-gb{margin-top:12px}
+.print-only{display:none}
+.foot{font-size:14px;color:var(--muted);margin-top:24px}
+@media (max-width:980px){.layout{grid-template-columns:1fr}.side{position:static}}
+@media (max-width:760px){
+  .wrap{padding:16px 12px 40px}
+  .top h1{font-size:24px}
+  .card{padding:16px}
+  .grid2,.grid3,.grid4,.schemes{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .nav a{min-height:44px}
+  .hint,.note{font-size:15px}
+  label.f{font-size:15px}
+  .mini{font-size:14px}
+  .ori{font-size:12px}
+  .seg{display:flex}.seg button{flex:1 1 auto}
+  table.t.stack thead{display:none}
+  table.t.stack,table.t.stack tbody,table.t.stack tr,table.t.stack td{display:block;width:100%}
+  table.t.stack tr{border-bottom:1px solid var(--line);padding:8px 0;display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;align-items:center}
+  table.t.stack tr.grp{display:block}
+  table.t.stack td{border:0;padding:3px 0;text-align:left!important;font-size:16px;width:auto}
+  table.t.stack td:first-child{grid-column:1/-1}
+  table.t.stack td.u{display:none}
+  table.t.stack td.pr{grid-column:1/-1;order:5}
+  table.t.stack tr.sum{display:flex;justify-content:space-between}
+  table.t.stack tr.sum td{width:auto}
+  table.t.stack tr.sum td[data-l]::before{content:none}
+  table.t .um{display:inline}
+  table.t .sub{font-size:14px}
+  table.t.stack td[data-l]::before{content:attr(data-l) ": ";color:var(--muted);font-size:15px}
+  table.t.stack tr.grp td{padding:6px 8px}
+  table.t.stack tr.sum td{font-size:17px}
+  table.t input{width:140px;min-height:44px}
+}
+@media print{
+  body{background:#fff;font-size:12px}
+  .no-print,.nav,.theme-bar,details.more:not(.pr){display:none!important}
+  .layout{display:block}.card,.res{box-shadow:none;break-inside:avoid;border-color:#bbb}
+  .print-only{display:block}
+  table.t input{border:0;width:auto;padding:0;min-height:0}
+}
+
+/* выравнивание полей в строке: поля и списки по нижнему краю на одной линии, одна высота */
+.grid2,.grid3,.grid4{align-items:end}
+.grid2>label.f>input,.grid2>label.f>select,.grid3>label.f>input,.grid3>label.f>select,.grid4>label.f>input,.grid4>label.f>select{height:44px;min-height:44px;box-sizing:border-box}
+
+/* служебная страница прайса — дополнение к roof.css */
+textarea{display:block;width:100%;margin-top:4px;font:14px/1.4 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:9px 10px;min-height:120px;resize:vertical}
+.infobox{background:var(--acc-soft);border:1px solid var(--acc-line);border-radius:10px;padding:12px 14px;font-size:15px}
+.btn.danger{border-color:var(--err-solid);color:var(--err-solid)}
+.file-btn{position:relative;overflow:hidden}
+.row-chk{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:8px}
+details.more summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details.more ul{padding-left:20px}
+table.pt td{vertical-align:top}
+table.pt td:first-child{min-width:260px}
+table.pt .var{display:inline-block;font-size:13px;line-height:1.3;padding:2px 6px;border-radius:5px;background:var(--surface-sunk);color:var(--ink-2);margin-left:2px}
+table.pt .flag{display:block;font-size:13px;color:var(--warn-solid);margin-top:2px}
+table.pt td.un{white-space:nowrap}
+table.pt td.us select{width:100%;max-width:260px;font:inherit;font-size:14px;min-height:40px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface);color:var(--ink);padding:6px 8px}
+table.pt td.del{width:44px;text-align:center}
+table.pt .x{width:40px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font-size:20px;line-height:1;cursor:pointer}
+table.pt .x:hover{border-color:var(--err-solid);color:var(--err-solid)}
+@media (max-width:760px){
+  .grid3{grid-template-columns:1fr}
+  table.t.stack.pt tr{grid-template-columns:1fr auto}
+  table.t.stack.pt td.un{order:4}
+  table.t.stack.pt td.pr{grid-column:1/2;order:5}
+  table.t.stack.pt td.pr input{width:100%}
+  table.t.stack.pt td.del{grid-column:2/3;order:5;align-self:end;width:auto}
+  table.t.stack.pt td.us{grid-column:1/-1;order:6}
+  table.t.stack.pt td.us select{max-width:none}
+  table.t.stack.pt td[data-l]::before{content:attr(data-l);display:block;font-size:13px;color:var(--muted)}
+  table.t.stack.pt td.un::before{display:inline;content:attr(data-l) ": "}
+  .btns .btn{flex:1 1 100%}
+}
+</style>
+<!-- wc-theme:start -->
+<style id="wc-theme">
+/* ===== Оформление сайта: темы А (нейтральная, по умолчанию) и Г (газобетон). Расчёт не затрагивается. ===== */
+:root{
+  --page:#f5f6f8; --surface:#fff; --surface-soft:#f7f8fa; --surface-sunk:#eef1f4;
+  --line:#e1e5ea; --line-strong:#8a93a1; --ink:#1b1f26; --ink-2:#3b424d; --muted:#565e6b;
+  --acc:#334155; --acc-hover:#1e293b; --acc-soft:#eef1f5; --acc-line:#c4ccd8; --acc-ink:#1e293b;
+  --focus:#2f6fed; --shadow:0 1px 2px rgba(16,24,40,.04),0 1px 3px rgba(16,24,40,.06);
+  --ok-solid:#1f7a45; --warn-solid:#b45309; --err-solid:#b91c1c;
+}
+/* тема «Газобетон»: тёплый серый фон, оливковый акцент */
+html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surface-sunk:#efede5;--acc:#55622a;--acc-hover:#434e1f;--acc-soft:#f0f2e4;--acc-line:#cdd3ad;--acc-ink:#3b4519;--focus:#2f6fed;}
+
+.theme-switch{display:inline-flex;align-items:center;gap:6px;font:500 13px/1.2 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--muted)}
+.theme-switch .ts-seg{display:inline-flex;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.theme-switch button{font:inherit;min-height:30px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);cursor:pointer}
+.theme-switch button[aria-pressed="true"]{background:var(--acc);color:#fff}
+.theme-switch button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.theme-bar{display:flex;justify-content:flex-end;margin:0 0 8px}
+@media (max-width:760px){.theme-switch button{min-height:44px;padding:0 14px;font-size:15px}}
+@media print{.theme-switch,.theme-bar{display:none!important}}
+
+/* ---- кровля: стиль страницы уже на токенах темы ---- */
+
+</style>
+<script>(function(){try{var t=localStorage.getItem("wc-theme");if(t==="g")document.documentElement.setAttribute("data-theme","g");}catch(e){}})();
+</script>
+<!-- wc-theme:end -->
+</head>
+<body>
+<!-- wc-nav:start --><script src="../nav.js"></script><!-- wc-nav:end -->
+<div class="wrap">
+<header class="top">
+  <h1>Прайс для калькуляторов</h1>
+  <p>Служебная страница. Здесь загружается и правится прайс-лист, из которого калькуляторы берут цены для сметы. Страница работает в браузере, прайс никуда не отправляется.</p>
+</header>
+
+<section class="card" id="sSrc">
+  <h2><span class="n">1</span>Текущий прайс</h2>
+  <div class="infobox" id="srcBox" role="status"></div>
+  <div class="grid3 mt">
+    <label class="f">Название прайса<input id="docTitle" autocomplete="off"></label>
+    <label class="f">Дата прайса<input id="docDate" type="date"></label>
+    <label class="f">Примечание<input id="docNote" autocomplete="off"></label>
+  </div>
+  <div class="btns">
+    <label class="btn dark file-btn">Открыть файл прайса (.json или .csv)<input type="file" id="fileIn" accept=".json,.csv,.txt,application/json,text/csv" hidden></label>
+    <button type="button" class="btn" id="dlJson">Скачать prices.json</button>
+    <button type="button" class="btn" id="dlCsv">Скачать таблицу для Excel (.csv)</button>
+    <button type="button" class="btn" id="siteBtn">Взять общий файл сайта</button>
+    <button type="button" class="btn danger" id="clearBtn">Удалить прайс из этого браузера</button>
+  </div>
+  <details class="more mt">
+    <summary>Как это работает и где хранится</summary>
+    <ul class="hint">
+      <li>Прайс, открытый или исправленный здесь, сохраняется <b>только в этом браузере</b>. Калькуляторы на этом же устройстве сразу берут цены отсюда.</li>
+      <li>Чтобы цены видели все посетители сайта, скачайте <b>prices.json</b> и положите его в папку <b>prices/</b> сайта. Репозиторий сайта публичный: файл увидит любой, кто откроет адрес.</li>
+      <li>Калькулятор кровли предлагает позиции по колонке «Для расчёта». Цена из прайса подставляется, пока вы не впишете в смете свою — тогда берётся ваша.</li>
+      <li>Единица цены должна совпадать с единицей в смете: лист — м², доборные и водосток — шт, плёнки — рулон (проверьте площадь рулона).</li>
+    </ul>
+  </details>
+</section>
+
+<section class="card" id="sPaste">
+  <h2><span class="n">2</span>Вставить из Excel</h2>
+  <p class="hint">Скопируйте в Excel строки с колонками <b>Группа · Наименование · Вариант (покрытие, толщина) · Ед. · Цена · Для расчёта</b> и вставьте сюда. Первая строка с заголовками необязательна. Колонку «Для расчёта» можно оставить пустой и заполнить в таблице ниже.</p>
+  <label class="f mt">Строки из Excel или CSV<textarea id="pasteIn" rows="6" spellcheck="false" placeholder="Металлочерепица	Металлочерепица МП Монтерроса	NormanMP 0,5	м²	910	sheets_tile"></textarea></label>
+  <div class="seg mt" role="group" aria-label="Что сделать со вставленными строками" id="modeSeg">
+    <button type="button" data-v="merge" aria-pressed="true">Обновить цены и добавить новые</button><button type="button" data-v="replace" aria-pressed="false">Заменить весь прайс</button>
+  </div>
+  <div class="btns">
+    <button type="button" class="btn dark" id="pasteBtn">Разобрать и применить</button>
+  </div>
+  <p class="hint" id="pasteRes" role="status"></p>
+</section>
+
+<section class="card" id="sTable">
+  <h2><span class="n">3</span>Позиции прайса</h2>
+  <div class="grid3">
+    <label class="f">Поиск<input id="q" type="search" placeholder="например, Монтерроса NormanMP" autocomplete="off"></label>
+    <label class="f">Группа<select id="grpSel"></select></label>
+    <label class="f">Для расчёта<select id="useSel"></select></label>
+  </div>
+  <div class="row-chk">
+    <label class="chk"><input type="checkbox" id="onlyFlag"> Только с пометкой «проверить»</label>
+    <label class="chk"><input type="checkbox" id="onlyEmpty"> Только без цены</label>
+  </div>
+  <p class="hint" id="cnt"></p>
+  <table class="t stack pt" id="itTbl">
+    <thead><tr><th>Позиция</th><th>Ед.</th><th class="r">Цена, ₽</th><th>Для расчёта</th><th></th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="btns">
+    <button type="button" class="btn" id="moreBtn" hidden>Показать ещё</button>
+    <button type="button" class="btn" id="addBtn">Добавить позицию</button>
+  </div>
+</section>
+
+<section class="card" id="sAdd" hidden>
+  <h2>Новая позиция</h2>
+  <div class="grid3">
+    <label class="f">Группа<input id="nGroup" list="grpList" autocomplete="off"></label>
+    <label class="f">Наименование<input id="nName" autocomplete="off"></label>
+    <label class="f">Вариант (покрытие, толщина)<input id="nVar" autocomplete="off"></label>
+    <label class="f">Ед.<input id="nUnit" list="unitList" autocomplete="off"></label>
+    <label class="f">Цена, ₽<input id="nPrice" inputmode="decimal" autocomplete="off"></label>
+    <label class="f">Для расчёта<select id="nUse"></select></label>
+  </div>
+  <datalist id="grpList"></datalist>
+  <datalist id="unitList"><option value="м²"><option value="шт"><option value="рул."><option value="м"><option value="м³"><option value="уп."><option value="кг"><option value="л"></datalist>
+  <div class="btns"><button type="button" class="btn dark" id="nSave">Добавить</button><button type="button" class="btn" id="nCancel">Отмена</button></div>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="prices.js"></script>
+<script>
+/* Служебная страница прайса: загрузка, вставка из Excel, правка, выгрузка prices.json. Хранение — WCPrices (prices.js). */
+"use strict";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// коды позиций калькуляторов (кровля). Новый калькулятор — новые коды здесь и в его странице.
+const USES = [
+  ["sheets_tile", "Кровля: металлочерепица, м²"], ["sheets_prof", "Кровля: профнастил, м²"], ["sheets_seam", "Кровля: фальцевые картины, м²"],
+  ["soft", "Кровля: мягкая черепица, уп."], ["rcTile", "Кровля: коньково-карнизная черепица, уп."], ["under", "Кровля: подкладочный ковёр, рул."], ["valleyC", "Кровля: ендовный ковёр, рул."],
+  ["osb", "Кровля: OSB / фанера, шт"], ["nails", "Кровля: гвозди, кг"], ["mastic", "Кровля: мастика, л"], ["klam", "Кровля: кляммеры, шт"], ["sep", "Кровля: разделительный слой (фальц), рул."],
+  ["ridge", "Кровля: конёк, шт"], ["valleyB", "Кровля: ендова нижняя, шт"], ["valleyT", "Кровля: ендова верхняя, шт"], ["wind", "Кровля: ветровая (торцевая) планка, шт"],
+  ["eave", "Кровля: карнизная планка, шт"], ["abutP", "Кровля: планка примыкания, шт"], ["scr", "Кровля: саморезы кровельные, шт"], ["scr2", "Кровля: саморезы для доборных, шт"],
+  ["hydro", "Кровля: гидро-ветрозащита, рул."], ["vapor", "Кровля: пароизоляция, рул."], ["ins", "Кровля: утеплитель, м³"],
+  ["rafters", "Кровля: стропила, м³"], ["hips", "Кровля: диагональные стропила, м³"], ["mauer", "Кровля: мауэрлат, м³"], ["purlin", "Кровля: коньковый прогон, м³"], ["lath", "Кровля: обрешётка, м³"], ["cnt", "Кровля: контробрешётка, м³"],
+  ["gut", "Водосток: желоб, шт"], ["gutCon", "Водосток: соединитель желоба, шт"], ["gutCap", "Водосток: заглушка желоба, шт"], ["gutCor", "Водосток: угол желоба, шт"], ["funnel", "Водосток: воронка, шт"],
+  ["pipe", "Водосток: труба, шт"], ["elbow", "Водосток: колено / слив, шт"], ["hook", "Водосток: кронштейн желоба, шт"], ["clamp", "Водосток: хомут трубы, шт"],
+  ["wRaft", "Работы: стропильная система, м²"], ["wLath", "Работы: плёнки и обрешётка, м²"], ["wRoof", "Работы: кровельное покрытие, м²"], ["wIns", "Работы: утепление, м²"], ["wDrain", "Работы: водосток, м"]
+];
+const USE_NAME = Object.fromEntries(USES);
+const PAGE = 100;
+let doc = null, from = "", shown = PAGE, mode = "merge";
+
+function num(v) { if (v === "" || v == null) return NaN; const t = String(v).replace(/[\s\u00a0]/g, "").replace(/₽|руб\.?/gi, "").replace(",", "."); return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; }
+function fmtP(x) { return typeof x === "number" ? String(x).replace(".", ",") : ""; }
+function toast(t) { const el = $("toast"); el.textContent = t; el.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => { el.style.display = "none"; }, 2400); }
+function emptyDoc() { return { format: "wc-prices", version: 1, title: "", date: "", note: "", items: [] }; }
+function newId(it) { return "u-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7); }
+function store() {
+  try { WCPrices.save(doc); from = "local"; showSrc(); return true; }
+  catch (e) { toast("Не удалось сохранить в браузере: " + (e && e.name === "QuotaExceededError" ? "не хватает места" : "ошибка")); return false; }
+}
+function showSrc() {
+  const box = $("srcBox");
+  if (!doc || !doc.items.length) { box.innerHTML = "<b>Прайс не загружен.</b> Калькуляторы считают по ценам, которые вы вписываете в смету вручную. Откройте файл прайса или вставьте строки из Excel."; return; }
+  const priced = doc.items.filter((i) => typeof i.price === "number").length;
+  const tagged = doc.items.filter((i) => i.use).length;
+  const flagged = doc.items.filter((i) => i.flag).length;
+  const where = from === "local" ? "Сохранён в этом браузере — калькуляторы на этом устройстве берут цены отсюда." : "Это общий файл сайта (prices/prices.json). Любая правка создаст копию в этом браузере.";
+  const d = doc.date ? new Date(doc.date + "T00:00:00") : null;
+  box.innerHTML = `<b>${esc(doc.title || "Прайс")}${d && !isNaN(d) ? " от " + d.toLocaleDateString("ru-RU") : ""}</b>: позиций ${doc.items.length}, с ценой ${priced}, привязано к расчёту ${tagged}${flagged ? `, с пометкой «проверить» ${flagged}` : ""}. ${where}`;
+}
+function fillMeta() { $("docTitle").value = doc ? doc.title || "" : ""; $("docDate").value = doc ? doc.date || "" : ""; $("docNote").value = doc ? doc.note || "" : ""; }
+function useOptions(sel, withAll) {
+  const used = new Set(doc ? doc.items.map((i) => i.use || "") : []);
+  let h = withAll ? `<option value="*">Все</option><option value="+">Привязанные к расчёту</option><option value="">Не привязанные</option>` : `<option value="">—</option>`;
+  h += USES.filter(([k]) => !withAll || used.has(k)).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
+  sel.innerHTML = h;
+}
+function fillFilters() {
+  const g = $("grpSel").value || "*", u = $("useSel").value;
+  const groups = doc ? [...new Set(doc.items.map((i) => i.group || ""))] : [];
+  $("grpSel").innerHTML = `<option value="*">Все группы</option>` + groups.map((x) => `<option value="${esc(x)}">${esc(x || "без группы")}</option>`).join("");
+  $("grpSel").value = groups.includes(g) ? g : "*";
+  useOptions($("useSel"), true); $("useSel").value = u && [...$("useSel").options].some((o) => o.value === u) ? u : "*";
+  $("grpList").innerHTML = groups.map((x) => `<option value="${esc(x)}">`).join("");
+  useOptions($("nUse"), false);
+}
+function filtered() {
+  if (!doc) return [];
+  const q = $("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const g = $("grpSel").value, u = $("useSel").value, fl = $("onlyFlag").checked, em = $("onlyEmpty").checked;
+  return doc.items.filter((i) => {
+    if (g !== "*" && (i.group || "") !== g) return false;
+    if (u === "+" ? !i.use : u !== "*" && (i.use || "") !== u) return false;
+    if (fl && !i.flag) return false;
+    if (em && typeof i.price === "number") return false;
+    if (q.length) { const t = `${i.group} ${i.name} ${i.variant} ${i.src || ""}`.toLowerCase(); if (!q.every((w) => t.includes(w))) return false; }
+    return true;
+  });
+}
+function renderTable() {
+  const list = filtered();
+  $("cnt").textContent = doc && doc.items.length ? `Найдено ${list.length} из ${doc.items.length}.` : "";
+  const rows = list.slice(0, shown).map((i) => {
+    const opts = `<option value="">—</option>` + USES.map(([k, n]) => `<option value="${k}"${i.use === k ? " selected" : ""}>${esc(n)}</option>`).join("") + (i.use && !USE_NAME[i.use] ? `<option value="${esc(i.use)}" selected>${esc(i.use)}</option>` : "");
+    const meta = [i.group, i.src].filter(Boolean).map(esc).join(" · ");
+    return `<tr data-id="${esc(i.id)}"><td><b>${esc(i.name)}</b>${i.variant ? ` <span class="var">${esc(i.variant)}</span>` : ""}<span class="sub">${meta}</span>${i.flag ? `<span class="flag">Проверить: ${esc(i.flag)}</span>` : ""}${i.note ? `<span class="sub">${esc(i.note)}</span>` : ""}</td>`
+      + `<td class="un" data-l="Ед.">${esc(i.unit)}</td>`
+      + `<td class="r pr" data-l="Цена, ₽ за ${esc(i.unit || "ед.")}"><input data-f="price" inputmode="decimal" value="${fmtP(i.price)}" aria-label="Цена: ${esc(i.name)} ${esc(i.variant)}"></td>`
+      + `<td class="us" data-l="Для расчёта"><select data-f="use" aria-label="Для расчёта: ${esc(i.name)}">${opts}</select></td>`
+      + `<td class="del"><button type="button" class="x" data-del="1" aria-label="Удалить позицию ${esc(i.name)}" title="Удалить позицию">×</button></td></tr>`;
+  });
+  $("itTbl").querySelector("tbody").innerHTML = rows.join("") || `<tr><td colspan="5" class="hint">${doc && doc.items.length ? "Ничего не найдено." : "Позиций пока нет."}</td></tr>`;
+  $("moreBtn").hidden = list.length <= shown;
+  $("moreBtn").textContent = `Показать ещё (${Math.min(PAGE, list.length - shown)} из ${list.length - shown})`;
+}
+function all() { showSrc(); fillMeta(); fillFilters(); renderTable(); }
+function ensureLocal() { if (!doc) doc = emptyDoc(); }
+
+/* ---------- разбор CSV / Excel ---------- */
+function splitRows(text) {
+  const t = text.replace(/\r\n?/g, "\n");
+  const first = t.split("\n").find((l) => l.trim()) || "";
+  const sep = first.includes("\t") ? "\t" : first.split(";").length >= first.split(",").length ? ";" : ",";
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; continue; }
+    if (c === '"' && cell === "") { q = true; continue; }
+    if (c === sep) { row.push(cell); cell = ""; continue; }
+    if (c === "\n") { row.push(cell); rows.push(row); row = []; cell = ""; continue; }
+    cell += c;
+  }
+  row.push(cell); rows.push(row);
+  return rows.map((r) => r.map((x) => x.trim())).filter((r) => r.some(Boolean));
+}
+const HEAD = { group: /^групп/i, name: /^наимен|^позиц|^товар/i, variant: /^вариант|^покрыт/i, unit: /^ед/i, price: /^цен/i, use: /^для расч|^код|^use$/i, id: /^id$/i, src: /^источ|^src$/i, flag: /^провер|^flag$/i, note: /^примеч|^note$/i };
+function parseTable(text) {
+  const rows = splitRows(text);
+  if (!rows.length) return [];
+  let map = ["group", "name", "variant", "unit", "price", "use"];
+  const h = rows[0];
+  if (h.some((c) => HEAD.name.test(c)) || h.some((c) => HEAD.price.test(c))) {
+    map = h.map((c) => Object.keys(HEAD).find((k) => HEAD[k].test(c)) || "");
+    rows.shift();
+  } else if (rows[0].length === 3) map = ["name", "unit", "price"];
+  else if (rows[0].length === 4) map = ["name", "variant", "unit", "price"];
+  const useByName = Object.fromEntries(USES.map(([k, n]) => [n.toLowerCase(), k]));
+  return rows.map((r) => {
+    const it = {};
+    map.forEach((k, j) => { if (k && r[j] != null) it[k] = r[j]; });
+    const p = num(it.price);
+    it.price = isFinite(p) ? p : null;
+    if (it.use) it.use = USE_NAME[it.use] ? it.use : useByName[it.use.toLowerCase()] || "";
+    if (!it.use) delete it.use;
+    ["group", "name", "variant", "unit"].forEach((k) => { it[k] = it[k] || ""; });
+    return it;
+  }).filter((it) => it.name);
+}
+const keyOf = (i) => `${i.group}|${i.name}|${i.variant}`.toLowerCase().replace(/\s+/g, " ");
+function applyRows(list, replace) {
+  ensureLocal();
+  if (replace) { doc.items = list.map((it) => Object.assign({ id: it.id || newId() }, it)); return { added: list.length, updated: 0 }; }
+  const byId = new Map(doc.items.map((i) => [i.id, i])), byKey = new Map(doc.items.map((i) => [keyOf(i), i]));
+  let added = 0, updated = 0;
+  list.forEach((it) => {
+    const cur = (it.id && byId.get(it.id)) || byKey.get(keyOf(it));
+    if (cur) { if (it.price != null) cur.price = it.price; if (it.unit) cur.unit = it.unit; if (it.use) cur.use = it.use; delete cur.flag; updated++; }
+    else { const n = Object.assign({ id: it.id || newId() }, it); doc.items.push(n); byKey.set(keyOf(n), n); added++; }
+  });
+  return { added, updated };
+}
+
+/* ---------- файлы ---------- */
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], { type }));
+  a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function csvCell(v) { const s = v == null ? "" : String(v); return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }
+function toCsv() {
+  const head = ["id", "Группа", "Наименование", "Вариант", "Ед.", "Цена", "Для расчёта", "Источник", "Проверить", "Примечание"];
+  const lines = [head.join(";")].concat(doc.items.map((i) => [i.id, i.group, i.name, i.variant, i.unit, fmtP(i.price), i.use || "", i.src || "", i.flag || "", i.note || ""].map(csvCell).join(";")));
+  return "﻿" + lines.join("\r\n");
+}
+function openFile(f) {
+  const r = new FileReader();
+  r.onload = () => {
+    const text = String(r.result || "").replace(/^﻿/, "");
+    let d = null;
+    if (/^\s*\{/.test(text)) { try { d = JSON.parse(text); } catch (e) { toast("Файл не читается как JSON"); return; } if (!WCPrices.valid(d)) { toast("Это не файл прайса калькуляторов (нет format: wc-prices)"); return; } }
+    else { const list = parseTable(text); if (!list.length) { toast("В файле не нашлось строк с наименованием"); return; } d = emptyDoc(); d.title = f.name.replace(/\.[^.]+$/, ""); d.items = list.map((it) => Object.assign({ id: it.id || newId() }, it)); }
+    doc = d; shown = PAGE;
+    if (store()) { all(); toast(`Загружено позиций: ${doc.items.length}`); }
+  };
+  r.readAsText(f, "utf-8");
+}
+
+/* ---------- события ---------- */
+function bind() {
+  $("fileIn").addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; if (f) openFile(f); e.target.value = ""; });
+  $("dlJson").addEventListener("click", () => { if (!doc || !doc.items.length) { toast("Прайс пуст"); return; } download("prices.json", JSON.stringify(doc, null, 1), "application/json"); });
+  $("dlCsv").addEventListener("click", () => { if (!doc || !doc.items.length) { toast("Прайс пуст"); return; } download("prices.csv", toCsv(), "text/csv;charset=utf-8"); });
+  $("siteBtn").addEventListener("click", () => {
+    WCPrices.site().then((d) => {
+      if (!d || !d.items.length) { toast("Общий файл сайта пуст или недоступен"); return; }
+      if (doc && from === "local" && doc.items.length && !confirm("Заменить прайс этого браузера общим файлом сайта?")) return;
+      WCPrices.clear(); doc = d; from = "site"; shown = PAGE; all(); toast("Открыт общий файл сайта");
+    });
+  });
+  $("clearBtn").addEventListener("click", () => {
+    if (!confirm("Удалить прайс из этого браузера? Калькуляторы перейдут на общий файл сайта или ручные цены.")) return;
+    WCPrices.clear(); doc = null; from = ""; init2(); toast("Прайс удалён из браузера");
+  });
+  ["docTitle", "docDate", "docNote"].forEach((id) => $(id).addEventListener("change", () => { ensureLocal(); doc[{ docTitle: "title", docDate: "date", docNote: "note" }[id]] = $(id).value.trim(); store(); }));
+  $("modeSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mode = b.dataset.v; $("modeSeg").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+  $("pasteBtn").addEventListener("click", () => {
+    const list = parseTable($("pasteIn").value);
+    if (!list.length) { $("pasteRes").textContent = "Не нашлось строк с наименованием. Проверьте порядок колонок."; return; }
+    if (mode === "replace" && doc && doc.items.length && !confirm(`Заменить весь прайс (${doc.items.length} поз.) вставленными строками (${list.length})?`)) return;
+    const r = applyRows(list, mode === "replace");
+    const noPrice = list.filter((x) => x.price == null).length;
+    if (store()) { shown = PAGE; all(); $("pasteRes").textContent = `Разобрано строк: ${list.length}. Добавлено: ${r.added}, обновлено: ${r.updated}.${noPrice ? ` Без цены: ${noPrice}.` : ""}`; $("pasteIn").value = ""; }
+  });
+  ["q", "grpSel", "useSel", "onlyFlag", "onlyEmpty"].forEach((id) => $(id).addEventListener("input", () => { shown = PAGE; renderTable(); }));
+  $("moreBtn").addEventListener("click", () => { shown += PAGE; renderTable(); });
+  const tb = $("itTbl").querySelector("tbody");
+  tb.addEventListener("change", (e) => {
+    const tr = e.target.closest("tr[data-id]"); if (!tr || !doc) return;
+    const it = doc.items.find((x) => x.id === tr.dataset.id); if (!it) return;
+    if (e.target.dataset.f === "price") { const p = num(e.target.value); it.price = isFinite(p) ? p : null; e.target.value = fmtP(it.price); }
+    if (e.target.dataset.f === "use") { if (e.target.value) it.use = e.target.value; else delete it.use; }
+    if (store()) toast("Сохранено");
+  });
+  tb.addEventListener("click", (e) => {
+    if (!e.target.dataset.del) return;
+    const tr = e.target.closest("tr[data-id]"); if (!tr || !doc) return;
+    const it = doc.items.find((x) => x.id === tr.dataset.id);
+    if (!it || !confirm(`Удалить позицию «${it.name}${it.variant ? " " + it.variant : ""}»?`)) return;
+    doc.items = doc.items.filter((x) => x !== it); if (store()) { fillFilters(); renderTable(); toast("Позиция удалена"); }
+  });
+  $("addBtn").addEventListener("click", () => { $("sAdd").hidden = false; $("nGroup").value = $("grpSel").value !== "*" ? $("grpSel").value : ""; $("nName").focus(); });
+  $("nCancel").addEventListener("click", () => { $("sAdd").hidden = true; });
+  $("nSave").addEventListener("click", () => {
+    const name = $("nName").value.trim(); if (!name) { toast("Впишите наименование"); return; }
+    ensureLocal();
+    const p = num($("nPrice").value);
+    const it = { id: newId(), group: $("nGroup").value.trim(), name, variant: $("nVar").value.trim(), unit: $("nUnit").value.trim(), price: isFinite(p) ? p : null };
+    if ($("nUse").value) it.use = $("nUse").value;
+    doc.items.unshift(it);
+    if (store()) { ["nName", "nVar", "nPrice"].forEach((id) => { $(id).value = ""; }); $("sAdd").hidden = true; shown = PAGE; all(); toast("Позиция добавлена"); }
+  });
+}
+function init2() {
+  const l = WCPrices.local();
+  if (l) { doc = l; from = "local"; all(); return; }
+  all();
+  WCPrices.site().then((d) => { if (d && d.items.length && !doc) { doc = d; from = "site"; all(); } });
+}
+bind(); init2();
+</script>
+<!-- wc-theme-js:start -->
+<script>(function(){
+  if (/[?&]embed=1\b/.test(location.search) && window.parent !== window) return;
+  var KEY="wc-theme", root=document.documentElement;
+  function cur(){return root.getAttribute("data-theme")==="g"?"g":"a";}
+  function set(t,save){ if(t==="g") root.setAttribute("data-theme","g"); else root.removeAttribute("data-theme");
+    if(save){try{localStorage.setItem(KEY,t);}catch(e){}}
+    var bs=document.querySelectorAll(".theme-switch button[data-theme-v]");
+    for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", String(bs[i].getAttribute("data-theme-v")===t)); }
+  function init(){
+    var bar=document.querySelector(".theme-bar");
+    if(!bar){ bar=document.createElement("div"); bar.className="theme-bar no-print";
+      bar.innerHTML='<div class="theme-switch" role="group" aria-label="Оформление сайта"><span>Оформление</span><span class="ts-seg"><button type="button" data-theme-v="a">Нейтральное</button><button type="button" data-theme-v="g">Газобетон</button></span></div>';
+      var host=document.querySelector(".wrap")||document.body; host.insertBefore(bar, host.firstChild); }
+    bar.addEventListener("click",function(e){var b=e.target.closest("button[data-theme-v]"); if(b) set(b.getAttribute("data-theme-v"),true);});
+    set(cur(),false);
+    window.addEventListener("storage",function(e){ if(e.key===KEY) set(e.newValue==="g"?"g":"a",false); });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",init); else init();
+})();
+</script>
+<!-- wc-theme-js:end -->
+</body>
+</html>

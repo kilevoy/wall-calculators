@@ -135,6 +135,12 @@ details.more[open]{padding-bottom:12px}
 /* выравнивание полей в строке: поля и списки по нижнему краю на одной линии, одна высота */
 .grid2,.grid3,.grid4{align-items:end}
 .grid2>label.f>input,.grid2>label.f>select,.grid3>label.f>input,.grid3>label.f>select,.grid4>label.f>input,.grid4>label.f>select{height:44px;min-height:44px;box-sizing:border-box}
+/* смета: цены из прайса сайта (prices/prices.js) */
+table.t td.pr .psel{display:block;width:100%;max-width:240px;margin:4px 0 0 auto;font:inherit;font-size:13px;min-height:36px;padding:4px 6px;border:1px solid var(--acc-line);border-radius:6px;background:var(--surface);color:var(--ink-2)}
+table.t .sub.pfrom{color:var(--acc-ink)}
+#priceInfo{margin:8px 0 0;font-size:14px}
+@media (max-width:760px){table.t.stack td.pr .psel{max-width:none;min-height:44px;font-size:15px;margin-left:0}}
+@media print{.psel{display:none!important}}
 </style>
 <!-- wc-theme:start -->
 <style id="wc-theme">
@@ -385,6 +391,7 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
   <section class="card" id="sSpec">
     <h2><span class="n">9</span>Спецификация и смета</h2>
     <p class="hint no-print">Цены вводите свои (₽ за единицу из колонки «Ед.»). Пустая цена — позиция в сумму не входит. Цены сохраняются в этом браузере.</p>
+    <p class="infobox no-print" id="priceInfo" hidden></p>
     <table class="t stack" id="specTbl">
       <thead><tr><th>Позиция</th><th class="r">Кол-во</th><th>Ед.</th><th class="r">Цена, ₽</th><th class="r">Сумма, ₽</th></tr></thead>
       <tbody></tbody>
@@ -424,6 +431,7 @@ html[data-theme="g"]{--page:#f6f5f0;--line:#e3e0d6;--surface-soft:#f9f8f4;--surf
 <div class="toast" id="toast" role="status"></div>
 <iframe id="tkFrame" title="Теплозащита кровли (расчёт)" src="../teplo-krovlya/?embed=1" style="position:absolute;width:1px;height:1px;border:0;left:-9999px;top:0" tabindex="-1" aria-hidden="true"></iframe>
 </div>
+<script src="../prices/prices.js"></script>
 <script>
 "use strict";
 /* Расчёт кровли (wall-calculators/roof). Один файл, без зависимостей. */
@@ -477,10 +485,13 @@ function defaults() {
     osbSize: "2,5×1,25", osbWaste: 10, osbTh: 9,
     insMode: "slope", bB: 50, bStep: 600, locId: "", insId: "mw70",
     drainOn: true, drainSys: "auto", drainMat: "металл", drainH: 3, aPer125: 70, aPer150: 133, lMaxS: "10/15", gutPiece: 3, pipePiece: 3, hookStep: 0.6, clampStep: 1, elbows: 3,
-    prices: {}
+    prices: {}, priceSrc: {}
   };
 }
 let state = defaults();
+/* прайс сайта (prices/prices.js): { doc, from: "local" | "site" } или null — тогда цены только ручные */
+let PRICE = null;
+const useKey = (k, s) => (k === "sheets" ? "sheets_" + (s || state).mat : k);
 
 /* ---------- утилиты ---------- */
 const $ = (id) => document.getElementById(id);
@@ -1023,26 +1034,60 @@ function render() {
   let sumM = 0, sumW = 0, priced = 0;
   const tb = rows.map((x) => {
     if (x.grp) return `<tr class="grp"><td colspan="5">${esc(x.grp)}</td></tr>`;
+    const pl = priceLink(s, x);
     const p = num(s.prices[x.k]);
     const sum = p > 0 ? p * x.q : NaN;
     if (p > 0) { priced++; if (x.work) sumW += sum; else sumM += sum; }
     const q = x.u === "шт" || x.u === "рул." ? fmt0(x.q) : fmt(x.q, x.d || 2);
-    return `<tr><td>${esc(x.name)}${x.sub ? `<span class="sub">${esc(x.sub)}</span>` : ""}</td><td class="r" data-l="Кол-во">${q}<span class="um"> ${x.u}</span></td><td class="u">${x.u}</td><td class="r pr" data-l="Цена, ₽ за ${x.u}"><input data-price="${x.k}" inputmode="decimal" value="${s.prices[x.k] != null ? esc(s.prices[x.k]) : ""}" aria-label="Цена: ${esc(x.name)}, ₽ за ${x.u}"></td><td class="r sm" data-l="Сумма">${isFinite(sum) ? rub(sum) : "—"}</td></tr>`;
+    return `<tr><td>${esc(x.name)}${x.sub ? `<span class="sub">${esc(x.sub)}</span>` : ""}${pl.item ? `<span class="sub pfrom">Цена из прайса: ${esc(pl.item.name)}${pl.item.variant ? " · " + esc(pl.item.variant) : ""}</span>` : ""}</td><td class="r" data-l="Кол-во">${q}<span class="um"> ${x.u}</span></td><td class="u">${x.u}</td><td class="r pr" data-l="Цена, ₽ за ${x.u}"><input data-price="${x.k}" inputmode="decimal" value="${s.prices[x.k] != null ? esc(s.prices[x.k]) : ""}" aria-label="Цена: ${esc(x.name)}, ₽ за ${x.u}">${pl.html}</td><td class="r sm" data-l="Сумма">${isFinite(sum) ? rub(sum) : "—"}</td></tr>`;
   });
   tb.push(`<tr class="sum"><td colspan="4">Материалы</td><td class="r" data-l="Материалы">${rub(sumM)}</td></tr>`);
   tb.push(`<tr class="sum"><td colspan="4">Работы</td><td class="r" data-l="Работы">${rub(sumW)}</td></tr>`);
   tb.push(`<tr class="sum"><td colspan="4">Итого</td><td class="r" data-l="Итого">${rub(sumM + sumW)}</td></tr>`);
   const tbody = $("specTbl").querySelector("tbody");
-  const active = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.price : null;
+  const ds = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset : {};
+  const active = ds.price || null, activeSel = ds.psrc || null;
   const selStart = active ? document.activeElement.selectionStart : null;
   tbody.innerHTML = tb.join("");
   if (active) { const el = tbody.querySelector(`input[data-price="${active}"]`); if (el) { el.focus(); try { el.setSelectionRange(selStart, selStart); } catch (e) {} } }
+  if (activeSel) { const el = tbody.querySelector(`select[data-psrc="${activeSel}"]`); if (el) el.focus(); }
+  priceInfo();
   $("costBox").innerHTML = `<h2>Смета</h2>
     <dl><dt>Материалы</dt><dd>${rub(sumM)}</dd><dt>Работы</dt><dd>${rub(sumW)}</dd><div class="sep"></div><div class="tot" style="display:contents"><dt>Итого</dt><dd>${rub(sumM + sumW)}</dd></div></dl>
     <p class="note">${priced ? "" : "Цены не введены — заполните их в разделе 8 «Спецификация и смета». "}За м² кровли: ${g.area > 0 && priced ? rub((sumM + sumW) / g.area) : "—"}</p>
     <div class="btns"><a class="btn" href="#sSpec">К смете ↓</a></div>`;
   // промежуточные
   $("inter").innerHTML = interHtml(s, r);
+}
+/* ---------- прайс: варианты цены для строки сметы ---------- */
+function priceLink(s, x) {
+  const doc = PRICE && PRICE.doc, WP = window.WCPrices;
+  if (!doc || !WP) return { html: "", item: null };
+  const use = useKey(x.k, s);
+  const cands = WP.forUse(doc, use);
+  let item = s.priceSrc[use] ? WP.byId(doc, s.priceSrc[use]) : null;
+  if (item && !(item.price > 0)) item = null;
+  // выбранная позиция прайса: цена берётся из прайса (обновится вместе с прайсом)
+  if (item) { const v = String(item.price).replace(".", ","); if (s.prices[x.k] !== v) { s.prices[x.k] = v; priceLink.dirty = true; } }
+  if (!cands.length) return { html: "", item };
+  const groups = {};
+  cands.forEach((c) => { (groups[c.group || "Прайс"] = groups[c.group || "Прайс"] || []).push(c); });
+  const opts = Object.keys(groups).map((g) => `<optgroup label="${esc(g)}">${groups[g].map((c) => `<option value="${esc(c.id)}"${item && item.id === c.id ? " selected" : ""}>${esc(c.name)}${c.variant ? " · " + esc(c.variant) : ""} — ${fmt(c.price, c.price % 1 ? 2 : 0)} ₽/${esc(c.unit || x.u)}</option>`).join("")}</optgroup>`).join("");
+  const lbl = item ? "Своя цена" : `Из прайса: ${cands.length}`;
+  return { html: `<select class="psel no-print" data-psrc="${esc(use)}" data-pk="${esc(x.k)}" aria-label="Цена из прайса: ${esc(x.name)}"><option value="">${lbl}</option>${opts}</select>`, item };
+}
+function priceInfo() {
+  const el = $("priceInfo"); if (!el) return;
+  if (!PRICE || !PRICE.doc) { el.hidden = true; return; }
+  const d = PRICE.doc, dt = d.date ? new Date(d.date + "T00:00:00") : null;
+  const n = d.items.filter((i) => i.use && i.price > 0).length;
+  el.hidden = false;
+  el.innerHTML = `<b>Прайс${d.title ? ": " + esc(d.title) : ""}${dt && !isNaN(dt) ? ", " + dt.toLocaleDateString("ru-RU") : ""}.</b> Позиций прайса для этого расчёта: ${n}. Под ценой выберите позицию прайса — цена подставится и будет обновляться вместе с прайсом. Впишете свою — возьмётся ваша.`
+    + (PRICE.from === "local" ? ` <a href="../prices/">Изменить прайс</a>` : "");
+}
+function loadPrices() {
+  if (!window.WCPrices) return;
+  WCPrices.load().then((r) => { PRICE = r; priceLink.dirty = false; render(); if (priceLink.dirty) save(); });
 }
 function interHtml(s, r) {
   const { g, sh, rf, lt } = r;
@@ -1162,7 +1207,7 @@ function toast(t) { const el = $("toast"); el.textContent = t; el.style.display 
 /* ---------- состояние ---------- */
 function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
 function load() {
-  try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const d = JSON.parse(raw); state = Object.assign(defaults(), d); state.prices = Object.assign({}, d.prices || {}); } } catch (e) {}
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) { const d = JSON.parse(raw); state = Object.assign(defaults(), d); state.prices = Object.assign({}, d.prices || {}); state.priceSrc = Object.assign({}, d.priceSrc || {}); } } catch (e) {}
   // параметры из адреса: ?L=10&W=8&a=30&from=gazobeton (пути относительные, адрес сайта не зашит)
   const q = new URLSearchParams(location.search);
   const L = num(q.get("L")), W = num(q.get("W")), a = num(q.get("a"));
@@ -1201,6 +1246,8 @@ function init() {
   document.querySelectorAll("select.gostH").forEach((s) => { s.innerHTML = GOST_H.map((x) => `<option value="${x}">${x}</option>`).join(""); });
   load();
   fillProfiles(); syncInputs(); render();
+  loadPrices();
+  window.addEventListener("storage", (e) => { if (window.WCPrices && e.key === WCPrices.KEY) loadPrices(); });
   $("insSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; state.insMode = b.dataset.v; save(); render(); });
   tkInit();
   $("typeTiles").addEventListener("click", (e) => { const b = e.target.closest(".tile"); if (!b) return; state.type = b.dataset.v; save(); render(); });
@@ -1220,7 +1267,13 @@ function init() {
   });
   document.addEventListener("input", (e) => {
     const el = e.target;
-    if (el.dataset.price) { state.prices[el.dataset.price] = el.value; save(); render(); return; }
+    if (el.dataset.price) { state.prices[el.dataset.price] = el.value; delete state.priceSrc[useKey(el.dataset.price)]; save(); render(); return; }
+    if (el.dataset.psrc) {
+      const it = el.value && window.WCPrices && PRICE ? WCPrices.byId(PRICE.doc, el.value) : null;
+      if (it) { state.priceSrc[el.dataset.psrc] = it.id; state.prices[el.dataset.pk] = String(it.price).replace(".", ","); }
+      else delete state.priceSrc[el.dataset.psrc];
+      save(); render(); return;
+    }
     const k = el.dataset.k; if (!k) return;
     if (el.type === "checkbox") state[k] = el.checked;
     else if (el.tagName === "SELECT") state[k] = isNaN(+el.value) ? el.value : +el.value;
@@ -1240,7 +1293,7 @@ function init() {
     catch (e) { const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Заявка скопирована"); } catch (e2) { toast("Не удалось скопировать"); } ta.remove(); }
   });
   $("printBtn").addEventListener("click", () => { $("interBox").open = true; window.print(); });
-  $("resetBtn").addEventListener("click", () => { const p = state.prices; state = defaults(); state.prices = p; fillProfiles(); syncInputs(); save(); render(); toast("Параметры сброшены, цены сохранены"); });
+  $("resetBtn").addEventListener("click", () => { const p = state.prices, ps = state.priceSrc; state = defaults(); state.prices = p; state.priceSrc = ps; fillProfiles(); syncInputs(); save(); render(); toast("Параметры сброшены, цены сохранены"); });
 }
 // для проверки из тестов
 window.__roof = { calc, geometry, defaults, get state() { return state; }, set state(v) { state = v; } };
