@@ -2937,5 +2937,71 @@ renderAll();
   window.parent.postMessage({ type: "teplo:ready" }, "*");
 })();
 </script>
+<script>
+/* wall-calculators: обмен с универсальным расчётом стен (universal/) через postMessage.
+   Любой стеновой материал из справочника этого калькулятора (Табл. М.1), расчёт — та же calculate().
+   Отвечаем только родительской странице, адрес сайта не зашит. */
+(function () {
+  if (window.parent === window) return;
+  const reply = (e, msg) => e.source.postMessage(msg, (e.origin && e.origin !== "null") ? e.origin : "*");
+  function setWall(p) {
+    const wm = WALL_MATERIALS[p.wallMat];
+    if (!wm) return "bad-mat";
+    const v = wm.variants.find(x => x.id === p.wallVar);
+    if (!v) return "bad-var";
+    state.manualClimate = false;
+    state.locId = LOC_BY_ID[p.locId] ? p.locId : DEFAULT_LOC.id;
+    state.wallMat = p.wallMat; state.wallVar = v.id; state.homog = wm.defaultR;
+    state.wallCustomLambda = +p.customLambda > 0.01; if (state.wallCustomLambda) state.wallCustomLambdaVal = +p.customLambda;
+    state.hasInsul = false; state.insulCustomLambda = false;
+    state.facadeId = FACADES.some(f => f.id === p.facadeId) ? p.facadeId : "wet";
+    return "";
+  }
+  // вердикт — по тем же условиям, что и в основном окне калькулятора
+  function verdict(th) {
+    state.wallTh = th;
+    const res = calculate(), norm = res.norm, sanOk = res.tauIn >= res.tDewNorm;
+    const status = (res.rPr >= norm.rReq && sanOk) ? "ok" : ((res.rPr >= norm.rMin && sanOk) ? "warn" : "err");
+    const main = res.layers.find(l => l.role === "main");
+    const clim = res.clim;
+    return { status, th, rPr: res.rPr, rUsl: res.rUsl, rReq: norm.rReq, rMin: norm.rMin, tauIn: res.tauIn, tDewNorm: res.tDewNorm, rhNorm: res.rhNorm,
+      gsop: norm.gsop, cond: state.cond, lambda: main.lambda, homog: state.homog, rWall: main.R, lamSrc: main.src,
+      city: clim.name, region: clim.region, isAlias: !!clim.isAlias, stationName: clim.stationName, distKm: clim.distKm || 0,
+      aliasWarn: !!clim.isAlias && (clim.distKm > 100 || !!(clim.note && (clim.note.includes("500 м") || clim.note.includes(">100")))),
+      snapshot: stateSnapshot() };
+  }
+  window.addEventListener("message", (e) => {
+    if (e.source !== window.parent) return;
+    const m = e.data || {};
+    if (m.type === "teplo:wlist") {
+      const mats = {};
+      Object.keys(WALL_MATERIALS).forEach(k => { const w = WALL_MATERIALS[k];
+        mats[k] = { name: w.name, defaultR: w.defaultR, thicks: w.thicks, defaultTh: w.defaultTh, defaultVar: w.defaultVar,
+          variants: w.variants.map(v => ({ id: v.id, label: v.label, m1: v.m1, lA: v.lA, lB: v.lB, rho: v.rho, src: v.src })) }; });
+      reply(e, { type: "teplo:wlist", id: m.id, mats });
+      return;
+    }
+    if (m.type !== "teplo:wcalc" && m.type !== "teplo:need") return;
+    const p = m.params || {};
+    const err = setWall(p);
+    if (err) { reply(e, { type: m.type, id: m.id, error: err }); return; }
+    if (m.type === "teplo:wcalc") {
+      if (!(+p.wallTh > 0)) { reply(e, { type: m.type, id: m.id, error: "bad-th" }); return; }
+      reply(e, Object.assign({ type: m.type, id: m.id }, verdict(+p.wallTh)));
+      return;
+    }
+    // teplo:need — наименьшая толщина (шаг 10 мм), при которой стена проходит; оценка δ = (R₀усл.тр − R прочих слоёв) × λ, затем проверка calculate()
+    const r0 = verdict(100);
+    const rRest = r0.rUsl - r0.rWall;
+    const rUslReq = rUslForPr(r0.rReq);
+    let th = Math.max(10, Math.ceil(Math.max(0, (rUslReq - rRest) * r0.lambda * 1000) / 10) * 10);
+    let r = verdict(th), guard = 0;
+    while (r.status !== "ok" && th < 5000 && guard++ < 500) { th += 10; r = verdict(th); }
+    while (th > 10) { const r2 = verdict(th - 10); if (r2.status === "ok") { th -= 10; r = r2; } else break; }
+    r = verdict(th);
+    reply(e, Object.assign({ type: m.type, id: m.id, rUslReq, rRest, exact: (rUslReq - rRest) * r0.lambda * 1000 }, r, { need: th, found: r.status === "ok" }));
+  });
+})();
+</script>
 </body>
 </html>
