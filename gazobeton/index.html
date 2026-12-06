@@ -432,6 +432,16 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
 .th-lines { margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; }
 .th-lines li { margin: 2px 0; }
 @media (max-width: 640px) { #thermoCard .grid-2 { grid-template-columns: 1fr; } }
+.th-city-field { display: block; }
+.th-combo { position: relative; margin-top: 6px; }
+.th-combo input { width: 100%; }
+.th-dd { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px 0; list-style: none; background: #fff; border: 1px solid var(--line-strong); border-radius: 8px; box-shadow: 0 8px 24px rgba(22,24,29,.14); max-height: 320px; overflow-y: auto; }
+.th-dd li { padding: 8px 12px; cursor: pointer; font-size: 15px; line-height: 1.3; }
+.th-dd li small { display: block; color: var(--muted); font-size: 13px; }
+.th-dd li.act, .th-dd li:hover { background: var(--surface-soft); }
+.th-dd li.none { cursor: default; color: var(--muted); }
+#thermoCard .btn-group { flex-wrap: wrap; }
+@media print { .th-dd { display: none !important; } }
 </style>
 </head>
 <body>
@@ -450,6 +460,37 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
 
   <main class="layout">
     <div class="left-col">
+
+      <!-- 0. Стена и теплозащита: расчёт начинается с неё -->
+      <section class="card" id="thermoCard">
+        <div class="card-head"><h2 class="step-title">Стена и теплозащита</h2></div>
+        <p class="hint" style="margin-top:0">Город, марка и толщина наружных стен, отделка и утеплитель. Проходит ли стена по СП 50.13330.2024 и СП 131.13330.2025, считает теплотехнический калькулятор этого сайта, его расчёт не дублируется.</p>
+        <div class="field th-city-field">Город
+          <div class="th-combo">
+            <input class="txt" id="thCity" role="combobox" aria-expanded="false" aria-controls="thCityDD" aria-autocomplete="list" autocomplete="off" placeholder="Начните вводить город или регион" aria-label="Город строительства">
+            <ul class="th-dd" id="thCityDD" role="listbox" hidden></ul>
+          </div>
+        </div>
+        <div class="grid-2 mt3">
+          <label class="field">Марка газобетона<select data-k="groups.ext.mark"><option value="D300">D300</option><option value="D400">D400</option><option value="D500">D500</option><option value="D600">D600</option><option value="custom">другая</option></select></label>
+          <label class="field">Толщина стены, мм<input class="num" data-k="groups.ext.t" inputmode="numeric"></label>
+        </div>
+        <div class="btn-group mt3" aria-label="Типовая толщина"><button type="button" class="opt-btn" data-k="groups.ext.t" data-v="200">200</button><button type="button" class="opt-btn" data-k="groups.ext.t" data-v="250">250</button><button type="button" class="opt-btn" data-k="groups.ext.t" data-v="300">300</button><button type="button" class="opt-btn" data-k="groups.ext.t" data-v="375">375</button><button type="button" class="opt-btn" data-k="groups.ext.t" data-v="400">400</button><button type="button" class="opt-btn" data-k="groups.ext.t" data-v="500">500</button></div>
+        <div class="grid-2 mt3">
+          <label class="field">Отделка фасада<select id="thFacade"></select></label>
+        </div>
+        <div class="grid-2 mt3">
+          <label class="field">Утеплитель<select id="thInsul"><option value="">Без утеплителя</option></select></label>
+          <label class="field" id="thInsulThWrap">Толщина утеплителя, мм<input class="num" id="thInsulTh" inputmode="numeric"></label>
+        </div>
+        <div class="th-result" id="thResult" aria-live="polite"><div class="th-status">Подключаю теплотехнический расчёт…</div></div>
+        <div class="actions-secondary no-print">
+          <a class="btn" id="toTeploBtn" href="../teplo/" target="_blank" style="text-decoration:none;text-align:center">Подробный теплотехнический расчёт →</a>
+          <p class="hint mt3">Откроет теплотехнический калькулятор в новой вкладке с этими же городом, стеной, утеплителем и отделкой.</p>
+        </div>
+        <iframe id="teploFrame" title="Теплотехнический расчёт (служебный)" aria-hidden="true" tabindex="-1" style="display:none"></iframe>
+      </section>
+
 
       <!-- 1. Дом и наружные стены -->
       <section class="card">
@@ -642,24 +683,6 @@ input.num.bad { border-color: var(--err); box-shadow: 0 0 0 3px rgba(180,35,24,.
         <p class="hint mt3">Кладка стен — наружные и внутренние несущие. Объём работ — кладка нетто (за вычетом проёмов, включая зоны U-блоков), без запаса.</p>
       </section>
 
-      <section class="card import-box" id="thermoCard">
-        <div class="card-head"><h2 class="step-title">Теплозащита наружной стены</h2></div>
-        <p class="hint" style="margin-top:0">Проверка по СП 50.13330.2024 и СП 131.13330.2025 для марки и толщины наружных стен. Считает теплотехнический калькулятор этого сайта, его расчёт не дублируется.</p>
-        <div class="grid-2">
-          <label class="field">Город<input class="txt" id="thCity" list="thCityList" autocomplete="off" placeholder="Начните вводить город" aria-label="Город строительства"><datalist id="thCityList"></datalist></label>
-          <label class="field">Отделка фасада<select id="thFacade"></select></label>
-        </div>
-        <div class="grid-2 mt3">
-          <label class="field">Утеплитель<select id="thInsul"><option value="">Без утеплителя</option></select></label>
-          <label class="field" id="thInsulThWrap">Толщина утеплителя, мм<input class="num" id="thInsulTh" inputmode="numeric"></label>
-        </div>
-        <div class="th-result" id="thResult" aria-live="polite"><div class="th-status">Подключаю теплотехнический расчёт…</div></div>
-        <div class="actions-secondary no-print">
-          <a class="btn" id="toTeploBtn" href="../teplo/" target="_blank" style="text-decoration:none;text-align:center">Подробный теплотехнический расчёт →</a>
-          <p class="hint mt3">Откроет теплотехнический калькулятор в новой вкладке с этими же городом, стеной, утеплителем и отделкой.</p>
-        </div>
-        <iframe id="teploFrame" title="Теплотехнический расчёт (служебный)" aria-hidden="true" tabindex="-1" style="display:none"></iframe>
-      </section>
     </div>
 
     <div class="sticky-col">
@@ -1264,26 +1287,62 @@ function thermoInit() {
   });
   thermo.failTimer = setTimeout(() => { if (!thermo.ready) { thermo.failed = true; thermoRender(); } }, 10000);
   f.src = TEPLO_URL + "?embed=1";
-  thEl("thCity").addEventListener("change", thermoCityChosen);
-  thEl("thCity").addEventListener("input", () => { if (thermoFindCity(thEl("thCity").value)) thermoCityChosen(); });
+  thermoComboInit();
   thEl("thFacade").addEventListener("change", () => { state.thermo.facadeId = thEl("thFacade").value; saveState(); thermoRequest(); });
   thEl("thInsul").addEventListener("change", () => { state.thermo.insulId = thEl("thInsul").value; thermoSyncInputs(); saveState(); thermoRequest(); });
   thEl("thInsulTh").addEventListener("input", () => { const v = parseNum(thEl("thInsulTh").value); if (v > 0) { state.thermo.insulTh = v; saveState(); thermoRequest(); } });
   thEl("toTeploBtn").addEventListener("click", (e) => { e.currentTarget.href = teploLink(); });
   thermoSyncInputs(); thermoRender();
 }
-const cityLabel = (c) => `${c[1]} (${c[2]})`;
-function thermoFindCity(txt) { if (!thermo.list) return null; const s = String(txt).trim().toLowerCase().replace(/ё/g, "е");
-  return thermo.list.cities.find(c => cityLabel(c).toLowerCase().replace(/ё/g, "е") === s) || null; }
-function thermoCityChosen() {
-  const c = thermoFindCity(thEl("thCity").value);
-  if (!c) return;
-  if (state.thermo.locId !== c[0]) { state.thermo.locId = c[0]; saveState(); thermoRequest(); }
+const cityLabel = (c) => `${c[1]}, ${c[2]}`;
+const normS = (x) => String(x).toLowerCase().replace(/ё/g, "е").replace(/[\s\-–—.,()]+/g, " ").trim();
+/* поиск по всей базе теплового калькулятора: сначала начало названия, затем слово в названии, вхождение, регион */
+function thermoSearch(q) {
+  const L = thermo.list; if (!L) return [];
+  const n = normS(q); if (!n) return [];
+  const words = n.split(" ");
+  const out = [];
+  for (const c of L.cities) {
+    const nm = normS(c[1]), rg = normS(c[2]);
+    let sc = null;
+    if (nm === n) sc = 0;
+    else if (nm.startsWith(n)) sc = 1;
+    else if ((" " + nm).includes(" " + n)) sc = 2;
+    else if (nm.includes(n)) sc = 3;
+    else if (words.length > 1 && words.every(w => (nm + " " + rg).includes(w))) sc = 4;
+    else if (rg.startsWith(n) || (" " + rg).includes(" " + n)) sc = 5;
+    if (sc !== null) out.push([sc + (c[3] ? 0.5 : 0), c]);
+  }
+  out.sort((a, b) => a[0] - b[0] || a[1][1].localeCompare(b[1][1], "ru"));
+  return out.slice(0, 40).map(x => x[1]);
+}
+function thermoComboInit() {
+  const inp = thEl("thCity"), dd = thEl("thCityDD"); let items = [], act = -1;
+  const close = () => { dd.hidden = true; inp.setAttribute("aria-expanded", "false"); };
+  const draw = () => {
+    items = thermoSearch(inp.value); act = items.length ? 0 : -1;
+    dd.innerHTML = items.length ? items.map((c, i) => `<li role="option" data-i="${i}" class="${i === act ? "act" : ""}">${c[1]}<small>${c[2]}${c[3] ? " · по метеостанции " + c[3] : ""}</small></li>`).join("")
+      : (normS(inp.value) ? '<li class="none">Не найдено. Проверьте название или введите регион</li>' : "");
+    dd.hidden = !dd.innerHTML; inp.setAttribute("aria-expanded", dd.hidden ? "false" : "true");
+  };
+  const pick = (c) => { if (!c) return; inp.value = cityLabel(c); close(); if (state.thermo.locId !== c[0]) { state.thermo.locId = c[0]; saveState(); thermoRequest(); } };
+  const restore = () => { const L = thermo.list; const c = L && L.cities.find(x => x[0] === state.thermo.locId); if (c) inp.value = cityLabel(c); };
+  inp.addEventListener("focus", () => { inp.select(); });
+  inp.addEventListener("click", () => { if (dd.hidden) inp.select(); });
+  inp.addEventListener("input", draw);
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { if (dd.hidden) draw(); if (!items.length) return; e.preventDefault();
+      act = (act + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+      dd.querySelectorAll("li[data-i]").forEach((li, i) => li.classList.toggle("act", i === act)); const a = dd.querySelector("li.act"); if (a) a.scrollIntoView({ block: "nearest" }); }
+    else if (e.key === "Enter") { if (!dd.hidden && act >= 0) { e.preventDefault(); pick(items[act]); } }
+    else if (e.key === "Escape") { close(); restore(); }
+  });
+  dd.addEventListener("mousedown", (e) => { const li = e.target.closest("li[data-i]"); if (li) { e.preventDefault(); pick(items[+li.dataset.i]); } });
+  inp.addEventListener("blur", () => setTimeout(() => { close(); restore(); }, 120));
 }
 function thermoFillLists() {
   const L = thermo.list;
   if (!state.thermo.locId || !L.cities.some(c => c[0] === state.thermo.locId)) state.thermo.locId = L.defaultLocId;
-  thEl("thCityList").innerHTML = L.cities.map(c => `<option value="${cityLabel(c).replace(/"/g, "&quot;")}"></option>`).join("");
   thEl("thFacade").innerHTML = L.facades.map(f => `<option value="${f[0]}">${f[1]}${f[2] ? " — " + f[2] : ""}</option>`).join("");
   thEl("thInsul").innerHTML = '<option value="">Без утеплителя</option>' + L.insulations.map(i => `<option value="${i[0]}">${i[1]}</option>`).join("");
   thermoSyncInputs();
@@ -1317,11 +1376,12 @@ function thermoRender() {
   const head = r.status === "ok" ? "✓ Стена проходит по теплозащите" : (r.status === "warn" ? "⚡ Ниже R₀тр, но выше 0,63·R₀тр: допустимо только при выполнении п. 10.1" : "✕ Стена не проходит по теплозащите");
   const diff = r.rPr - r.rReq;
   const city = r.isAlias ? `${r.city} (по метеостанции ${r.stationName})` : r.city;
+  const warn41 = r.aliasWarn ? `<li>⚠️ ${r.city}: ближайшая опорная метеостанция ${r.stationName} (~${r.distKm} км). По п. 4.1 СП 131.13330.2025 климат для такого пункта берут у территориального УГМС, значения здесь ориентировочные.</li>` : "";
   box.className = "th-result " + r.status;
   box.innerHTML = `<div class="th-status">${head}</div><ul class="th-lines">
     <li>${city}: R₀пр = <b>${f2(r.rPr)}</b> при требуемом R₀тр = <b>${f2(r.rReq)}</b> (м²·°С)/Вт, ${fmt(r.rPr / r.rReq * 100)} %</li>
     <li>${diff >= 0 ? `Запас +${f2(diff)}` : `Не хватает ${f2(-diff)} (м²·°С)/Вт, это примерно +${r.needMm} мм утеплителя (λ = ${fmt(r.lamAdd, 3)})`}</li>
-    <li>Температура внутренней поверхности τв = ${f1(r.tauIn)} °С, точка росы при φв ${r.rhNorm} % = ${f1(r.tDewNorm)} °С: ${r.tauIn >= r.tDewNorm ? "требование п. 5.7 выполнено" : "требование п. 5.7 не выполнено"}</li>
+    <li>Температура внутренней поверхности τв = ${f1(r.tauIn)} °С, точка росы при φв ${r.rhNorm} % = ${f1(r.tDewNorm)} °С: ${r.tauIn >= r.tDewNorm ? "требование п. 5.7 выполнено" : "требование п. 5.7 не выполнено"}</li>${warn41}
   </ul>`;
 }
 

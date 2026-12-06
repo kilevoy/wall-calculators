@@ -2810,7 +2810,7 @@ renderAll();
     const m = e.data || {};
     if (m.type === "teplo:list") {
       reply(e, { type: "teplo:list", id: m.id,
-        cities: ALL_LOCATIONS.map(l => [l.id, l.name, l.region]),
+        cities: ALL_LOCATIONS.map(l => [l.id, l.name, l.region, l.isAlias ? l.stationName : ""]),
         defaultLocId: DEFAULT_LOC.id,
         facades: FACADES.map(f => [f.id, f.name, f.sub || ""]),
         insulations: INSULATIONS.map(i => [i.id, i.name]),
@@ -2838,6 +2838,7 @@ renderAll();
       rPr: res.rPr, rReq: norm.rReq, rMin: norm.rMin, tauIn: res.tauIn, tDewNorm: res.tDewNorm, rhNorm: res.rhNorm,
       gsop: norm.gsop, cond: state.cond, needMm, lamAdd: res.lamAdd, insulName: res.fit.name,
       city: clim.name, region: clim.region, isAlias: !!clim.isAlias, stationName: clim.stationName, distKm: clim.distKm || 0,
+      aliasWarn: !!clim.isAlias && (clim.distKm > 100 || !!(clim.note && (clim.note.includes("500 м") || clim.note.includes(">100")))), note: clim.note || "",
       snapshot: stateSnapshot() });
   });
   window.parent.postMessage({ type: "teplo:ready" }, "*");
