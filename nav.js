@@ -2,17 +2,22 @@
    Новая страница = одна строка в PAGES (path — папка страницы от корня сайта).
    hideOn — на каких страницах пункт не показывать.
    Подключение в странице (сразу после <body>): <!-- wc-nav:start --><script src="../nav.js"></script><!-- wc-nav:end -->
-   Во встроенном режиме (?embed=1 в скрытом iframe) и при печати меню нет. Адрес сайта не зашит. */
+   Во встроенном режиме (?embed=1 в скрытом iframe) и при печати меню нет. Адрес сайта не зашит.
+   Здесь же общая пометка «Предварительный расчёт» (DISCLAIMER): подвал каждой страницы, полоска в блоке результата
+   (result — селекторы блоков результата страницы), строка в конце копируемых отчётов и заявок (copy: false — не трогать копирование).
+   note — дополнительная оговорка страницы. window.WC_DISCLAIMER — текст для выгрузок (JSON и т. п.). */
 (function () {
   var PAGES = [
     { path: "",           title: "Все калькуляторы", icon: "home" },
-    { path: "teplo/",     title: "Теплотехника",     icon: "temp" },
-    { path: "gazobeton/", title: "Газобетон",        icon: "block" },
-    { path: "roof/",      title: "Кровля",           icon: "roof" },
-    { path: "teplo-krovlya/", title: "Теплозащита кровли", icon: "temp" },
-    { path: "universal/", title: "Сравнение стен",   icon: "compare", hideOn: ["gazobeton/"] },
-    { path: "ai/",        title: "Распознавание",    icon: "scan" }
+    { path: "teplo/",     title: "Теплотехника",     icon: "temp",    result: ["#verdictCard"] },
+    { path: "gazobeton/", title: "Газобетон",        icon: "block",   result: ["#verdictCard", "#thResult"] },
+    { path: "roof/",      title: "Кровля",           icon: "roof",    result: ["#resBox"] },
+    { path: "teplo-krovlya/", title: "Теплозащита кровли", icon: "temp", result: ["#resBox"] },
+    { path: "universal/", title: "Сравнение стен",   icon: "compare", result: ["#resBody"], hideOn: ["gazobeton/"] },
+    { path: "ai/",        title: "Распознавание",    icon: "scan",    result: ["#stepOut"], copy: false, note: "Распознавание приблизительное, проверьте данные." }
   ];
+  var DISCLAIMER = "Предварительный расчёт. Не заменяет проект: количества и выводы по теплозащите уточняет проектировщик.";
+  window.WC_DISCLAIMER = DISCLAIMER;
   // иконки одной линейки: 24×24, контур 1,75, скругления
   var ICONS = {
     home: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
@@ -32,6 +37,45 @@
   var here = location.href.split("#")[0].split("?")[0];
   var cur = "";
   PAGES.forEach(function (p) { if (p.path && here.indexOf(root + p.path) === 0 && p.path.length > cur.length) cur = p.path; });
+  var page = PAGES.filter(function (p) { return p.path === cur; })[0] || {};
+  var discText = DISCLAIMER + (page.note ? " " + page.note : "");
+  /* ---- пометка «Предварительный расчёт»: подвал, полоска в результате, копирование ---- */
+  var dcss = ".wc-disc{display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;padding:8px 12px;border-radius:8px;background:var(--surface-sunk,#eef1f4);color:var(--ink-2,#3b424d);font:400 13px/1.45 \"Segoe UI\",system-ui,-apple-system,Roboto,Arial,sans-serif;text-align:left}"
+    + ".wc-disc svg{flex:none;margin-top:1px;color:var(--warn-solid,#b45309)}.wc-disc b{color:var(--ink,#1b1f26);font-weight:600}"
+    + ".wc-disc-foot{max-width:1240px;margin:24px auto 16px;padding:0 16px}.wc-disc-foot .wc-disc{margin:0}"
+    + "@media (max-width:760px){.wc-disc{font-size:14px}}"
+    + "@media print{.wc-disc{background:none!important;border:1px solid #888;color:#000!important;break-inside:avoid}.wc-disc b{color:#000!important}.wc-disc-foot{display:block!important}}";
+  var dst = document.createElement("style"); dst.id = "wcDiscCss"; dst.textContent = dcss; document.head.appendChild(dst);
+  var ICON_I = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.01"/></svg>';
+  var esc = function (t) { return t.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); };
+  var discHtml = ICON_I + "<span><b>Предварительный расчёт.</b> " + esc(discText.replace(/^Предварительный расчёт\.\s*/, "")) + "</span>";
+  function addDisc() {
+    if (!document.getElementById("wcDiscFoot")) {
+      var f = document.createElement("footer"); f.className = "wc-disc-foot"; f.id = "wcDiscFoot";
+      f.innerHTML = '<div class="wc-disc" role="note">' + discHtml + "</div>"; document.body.appendChild(f);
+    }
+    (page.result || []).forEach(function (sel) {
+      var el = document.querySelector(sel); if (!el || el.querySelector(":scope > .wc-disc")) return;
+      var d = document.createElement("div"); d.className = "wc-disc"; d.setAttribute("role", "note"); d.innerHTML = discHtml; el.appendChild(d);
+    });
+  }
+  // страница может перерисовать блок результата — вернуть полоску
+  function watch() { addDisc(); var t = 0; new MutationObserver(function () { clearTimeout(t); t = setTimeout(addDisc, 50); }).observe(document.body, { childList: true, subtree: true }); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", watch); else watch();
+  // копирование отчётов и заявок: оговорка в конце многострочного текста (ссылки и JSON не трогаем)
+  var needs = function (t) { t = String(t); return t.indexOf("\n") >= 0 && !/^\s*[\[{]/.test(t) && t.indexOf("Предварительный расчёт") < 0; };
+  if (page.copy !== false) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      var w0 = navigator.clipboard.writeText.bind(navigator.clipboard);
+      try { navigator.clipboard.writeText = function (t) { return w0(needs(t) ? String(t).replace(/\s+$/, "") + "\n\n" + discText : t); }; } catch (e) {}
+    }
+    var ex0 = document.execCommand.bind(document);
+    document.execCommand = function (cmd) {
+      var a = document.activeElement;
+      if (String(cmd).toLowerCase() === "copy" && a && a.tagName === "TEXTAREA" && needs(a.value)) { a.value = a.value.replace(/\s+$/, "") + "\n\n" + discText; a.select(); }
+      return ex0.apply(document, arguments);
+    };
+  }
   var css = ".wc-nav{background:var(--surface,#fff);border-bottom:1px solid var(--line,#e1e5ea);font:500 14px/1.2 \"Segoe UI\",system-ui,-apple-system,Roboto,Arial,sans-serif;position:relative;z-index:30}"
     + ".wc-nav-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:8px 16px}"
     + ".wc-nav-links{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}"
